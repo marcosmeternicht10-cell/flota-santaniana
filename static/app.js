@@ -12966,6 +12966,11 @@ function renderRespaldo() {
         <div><b><i class="ti ti-database"></i> La base entera</b><span>Cada tabla completa, para poder restaurar el sistema. Las contraseñas no se copian.</span></div>
       </div></div>
       <div class="card"><div class="card-body">
+        <div class="resp-modo">
+          <label class="resp-op"><input type="radio" name="resp-modo" value="todo" checked onchange="respModo()"> <span><b>Todo</b><small>Todo el sistema desde el principio</small></span></label>
+          <label class="resp-op"><input type="radio" name="resp-modo" value="desde" onchange="respModo()"> <span><b>Solo lo nuevo desde…</b><small>Lo que se cargó o se modificó desde esa fecha</small></span>
+            <input type="date" id="resp-desde" disabled></label>
+        </div>
         <div class="resp-opciones">
           <label class="resp-check"><input type="checkbox" id="resp-fotos" checked> Incluir fotos y archivos <small>(pesa más)</small></label>
           <label class="rv-f resp-clave"><span>Contraseña para el archivo <small>(opcional, recomendada)</small></span>
@@ -12978,11 +12983,19 @@ function renderRespaldo() {
     </div>`;
   respEstado();
 }
+function respModo() {
+  const d = $("#resp-desde"), on = document.querySelector('[name=resp-modo]:checked').value === "desde";
+  d.disabled = !on;
+  if (on && !d.value) d.value = respUltimo || new Date(Date.now() - 7 * 864e5).toISOString().slice(0, 10);
+}
+let respUltimo = "";
 async function respGenerar() {
+  if (document.querySelector('[name=resp-modo]:checked').value === "desde" && !$("#resp-desde").value) { toast("Elegí desde qué fecha", "error"); return; }
   const clave = $("#resp-clave").value;
   if (clave && clave.length < 6) { toast("La contraseña tiene que tener al menos 6 caracteres", "error"); return; }
   const r = await api("/api/respaldo/generar", { method: "POST", headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ fotos: $("#resp-fotos").checked, clave }) }).catch(e => ({ error: e.message }));
+    body: JSON.stringify({ fotos: $("#resp-fotos").checked, clave,
+                           desde: document.querySelector('[name=resp-modo]:checked').value === "desde" ? $("#resp-desde").value : "" }) }).catch(e => ({ error: e.message }));
   if (r && r.error) { toast(r.error, "error"); return; }
   respEstado();
 }
@@ -13003,6 +13016,9 @@ async function respEstado() {
         <span>${mb(e.tam)} · ${e.coches} coches · ${e.tablas} tablas · ${e.filas} filas${e.fotos ? ` · ${e.fotos} fotos` : ""}${e.cifrado ? " · con contraseña" : ""} · tardó ${e.segundos} s</span></div>
         <a class="btn btn-primary" href="/api/respaldo/descargar" onclick="setTimeout(respEstado, 1500)"><i class="ti ti-download"></i> Descargar</a></div>`
     : e.estado === "error" ? `<div class="resp-error"><i class="ti ti-alert-triangle"></i> No se pudo armar: ${esc(e.error)}</div>` : "";
+  // Para «solo lo nuevo»: por defecto, desde el último respaldo
+  const ult = (e.historial || []).find(x => /^Generó/.test(x.accion || "") || /tablas/.test(x.detalle || ""));
+  if (ult) respUltimo = String(ult.fecha_hora).slice(0, 10);
   const h = $("#resp-hist");
   if (h) h.innerHTML = (e.historial || []).length ? (e.historial || []).map(x => `<div class="resp-h"><b>${esc(String(x.fecha_hora).slice(0, 16).replace("T", " "))}</b> <span>${esc(x.usuario)}</span> <small>${esc(x.detalle)}</small></div>`).join("")
     : `<div class="hint">Todavía no se hizo ningún respaldo.</div>`;

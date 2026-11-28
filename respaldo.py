@@ -177,7 +177,11 @@ def _paso(texto, pct):
     _estado.update(paso=texto, pct=round(pct, 1))
 
 
-def generar(ruta, con_fotos=False, clave=""):
+# Columnas que dicen cuándo se creó o se tocó una fila (para «solo lo nuevo»)
+COL_CUANDO = re.compile(r"(fecha|_el$|actualizado|cargado|modificado|editado|ultimo|ultima|_en$|^dia$)", re.I)
+
+
+def generar(ruta, con_fotos=False, clave="", desde=None):
     cifrado = False
     if clave:
         try:
@@ -233,8 +237,18 @@ def generar(ruta, con_fotos=False, clave=""):
             col_ids = [c for c in cols_ok if COL_ID_COCHE.match(c)]
             col_txts = [c for c in cols_ok if COL_TXT_COCHE.match(c)] if t != "vehiculos" else []
             col_fecha = next((c for c in FECHAS if c in cols_ok), None)
+            # «Solo lo nuevo»: entra la fila si se creó o se tocó desde esa fecha.
+            # Las tablas sin ninguna fecha (configuración, catálogos) entran enteras.
+            cols_cuando = [c for c in cols_ok if COL_CUANDO.search(c) and c not in blobs] if desde else []
             filas = []
             for f in _filas(conn, t, cols_ok):
+                # Fecha de la fila (si cuelga de un día de asignación, la de ese día)
+                fecha = str(f.get(col_fecha) or "")[:10] if col_fecha else ""
+                if not fecha and f.get("dia_id"):
+                    fecha = dias.get("corp_asig_dias" if t.startswith("corp_") else "trafico_dias", {}).get(f["dia_id"], "")
+                if desde and (cols_cuando or fecha) and not (
+                        fecha >= desde or any(str(f.get(c) or "")[:10] >= desde for c in cols_cuando)):
+                    continue
                 # ¿De qué coche(s) es?
                 internos = set()
                 for c in col_ids:
@@ -276,10 +290,6 @@ def generar(ruta, con_fotos=False, clave=""):
                     z.writestr(destino, datos)
                     fotos_n += 1
                     f[c] = destino
-                # Fecha (si la fila cuelga de un día de asignación)
-                fecha = str(f.get(col_fecha) or "")[:10] if col_fecha else ""
-                if not fecha and f.get("dia_id"):
-                    fecha = dias.get("corp_asig_dias" if t.startswith("corp_") else "trafico_dias", {}).get(f["dia_id"], "")
                 filas.append(f)
                 for interno in internos:
                     por_coche.setdefault(interno, {}).setdefault(t, []).append(f)
@@ -302,6 +312,8 @@ def generar(ruta, con_fotos=False, clave=""):
         _paso("Armando la carpeta de cada coche", 88)
         for cid, c in coches.items():
             interno = c["interno"]
+            if desde and interno not in por_coche:
+                continue                   # «solo lo nuevo»: coches sin novedades no van
             base = _carpeta(interno)
             ficha = "\n".join(f"{k}: {_txt(v)}" for k, v in c["ficha"].items())
             z.writestr(f"{base}/ficha.txt", f"COCHE {interno}\n{'=' * 40}\n{ficha}\n")
@@ -326,6 +338,7 @@ def generar(ruta, con_fotos=False, clave=""):
         resumen = (f"RESPALDO COMPLETO — La Santaniana\n{'=' * 50}\n"
                    f"Generado: {ahora_iso().replace('T', ' ')}\n"
                    f"Por: {_estado.get('quien', '')}\n"
+                   f"Qué incluye: {'SOLO LO NUEVO desde el ' + desde + ' (lo que se cargó o se modificó desde ese día)' if desde else 'TODO'}\n"
                    f"Fotos y archivos: {'sí (' + str(fotos_n) + ')' if con_fotos else 'no'}\n"
                    f"Cifrado con contraseña: {'sí (AES-256, se abre con 7-Zip o WinRAR)' if cifrado else 'no'}\n\n"
                    "QUÉ HAY ACÁ\n"
@@ -344,22 +357,23 @@ def generar(ruta, con_fotos=False, clave=""):
     finally:
         conn.close()
         z.close()
-    return {"tablas": len(conteos), "filas": sum(conteos.values()), "coches": len(coches), "fotos": fotos_n,
-            "cifrado": cifrado}
+    return {"tablas": len(conteos), "filas": sum(conteos.values()),
+            "coches": len(por_coche) if desde else len(coches), "fotos": fotos_n, "cifrado": cifrado, "desde": desde or ""}
 
 
-def _trabajo(con_fotos, clave, quien):
-    nombre = f"respaldo_santaniana_{ahora_iso()[:16].replace('T', '_').replace(':', '')}.zip"
+def _trabajo(con_fotos, clave, quien, desde=None):
+    nombre = (f"respaldo_santaniana_{ahora_iso()[:16].replace('T', '_').replace(':', '')}"
+              f"{'_desde_' + desde if desde else '_completo'}.zip")
     ruta = os.path.join(tempfile.gettempdir(), nombre)
     t0 = time.time()
     try:
-        r = generar(ruta, con_fotos, clave)
+        r = generar(ruta, con_fotos, clave, desde)
         _estado.update(estado="listo", pct=100, paso="Listo", ruta=ruta, nombre=nombre,
                        tam=os.path.getsize(ruta), segundos=round(time.time() - t0), **r)
         try:
             from database import registrar_auditoria
             registrar_auditoria(usuario=quien or "?", rol="admin", accion="Generó un respaldo completo", categoria="Sistema", detalle=(
-                    f"{r['tablas']} tablas, {r['filas']} filas, {r['coches']} coches, "
+                    f"{'Solo lo nuevo desde ' + desde + ': ' if desde else 'Todo: '}{r['tablas']} tablas, {r['filas']} filas, {r['coches']} coches, "
                     f"{'con ' + str(r['fotos']) + ' fotos' if con_fotos else 'sin fotos'}"
                     f"{', cifrado' if r['cifrado'] else ''} · {os.path.getsize(ruta) // 1024} KB"))
         except Exception:
@@ -396,8 +410,12 @@ def api_generar():
         _estado.clear()
         _estado.update(estado="armando", pct=0, paso="Empezando", quien=session.get("nombre") or session.get("usuario"),
                        inicio=ahora_iso())
+    desde = (d.get("desde") or "").strip()[:10] or None
+    if desde and not re.match(r"^\d{4}-\d{2}-\d{2}$", desde):
+        _estado.update(estado="libre")
+        return jsonify({"error": "Fecha inválida"}), 400
     threading.Thread(target=_trabajo, args=(bool(d.get("fotos")), (d.get("clave") or "").strip(),
-                                            session.get("nombre")), daemon=True).start()
+                                            session.get("nombre"), desde), daemon=True).start()
     return jsonify({"ok": True})
 
 
@@ -410,7 +428,7 @@ def api_estado():
         conn = get_connection()
         try:
             e["historial"] = [dict(r) for r in conn.execute(
-                """SELECT fecha_hora, usuario, detalle FROM auditoria WHERE accion IN
+                """SELECT fecha_hora, usuario, accion, detalle FROM auditoria WHERE accion IN
                    ('Generó un respaldo completo', 'Descargó un respaldo completo') ORDER BY id DESC LIMIT 12""").fetchall()]
         finally:
             conn.close()
