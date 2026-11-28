@@ -8,3 +8,4 @@ psycopg2-binary>=2.9
 pypdfium2>=4.30
 pillow>=10.0
 cryptography>=42
+pyzipper>=0.3

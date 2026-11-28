@@ -247,6 +247,7 @@ function irA(sec) {
     corp_combustible: renderCorpCombustible,
     limpieza: renderLimpieza,
     editor_peliculas: renderEditorPeliculas,
+    respaldo: renderRespaldo,
     integraciones: renderIntegraciones,
     // Salud vive en static/salud.js, que se carga después: se busca recién al entrar
     salud: () => renderSalud(),
@@ -12944,6 +12945,69 @@ async function confirmarLiquidacion(usuario, anio, semana, rango, btn) {
 // ════════════════════════════════════════════════════════════════════════
 // La conversión corre en la computadora de quien lo usa, no en el servidor:
 // acá solo se descarga el programa.
+
+// ════════════════════════════════════════════════════════════════════════
+//  RESPALDO COMPLETO (solo administrador) — respaldo.py
+// ════════════════════════════════════════════════════════════════════════
+let respTimer = null;
+function renderRespaldo() {
+  status("Respaldo completo");
+  const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  content.innerHTML = `
+    <div class="page-header">
+      <h1><i class="ti ti-database-export"></i> Respaldo completo</h1>
+      <p>Una copia de todo el sistema, ordenada por coche y por día, para guardar fuera de la nube</p>
+    </div>
+    <div class="section">
+      <div class="card"><div class="card-body resp-que">
+        <div><b><i class="ti ti-bus"></i> Una carpeta por coche</b><span>Con el historial de todo lo que se le hizo, por fecha: OT, trabajos, materiales, combustible, neumáticos, documentos, servicios… y sus fotos.</span></div>
+        <div><b><i class="ti ti-calendar"></i> Las asignaciones de cada día</b><span>Corporativos y tráfico, una planilla por día, ordenadas por mes.</span></div>
+        <div><b><i class="ti ti-clipboard-check"></i> Las rendiciones</b><span>Lo que rindió cada chofer, una planilla por mes.</span></div>
+        <div><b><i class="ti ti-database"></i> La base entera</b><span>Cada tabla completa, para poder restaurar el sistema. Las contraseñas no se copian.</span></div>
+      </div></div>
+      <div class="card"><div class="card-body">
+        <div class="resp-opciones">
+          <label class="resp-check"><input type="checkbox" id="resp-fotos" checked> Incluir fotos y archivos <small>(pesa más)</small></label>
+          <label class="rv-f resp-clave"><span>Contraseña para el archivo <small>(opcional, recomendada)</small></span>
+            <input type="password" id="resp-clave" placeholder="Se abre con 7-Zip o WinRAR" autocomplete="new-password"></label>
+          <button class="btn btn-primary" id="resp-btn" onclick="respGenerar()"><i class="ti ti-player-play"></i> Generar respaldo</button>
+        </div>
+        <div id="resp-estado"></div>
+      </div></div>
+      <div class="card"><div class="card-head"><i class="ti ti-history"></i> Últimos respaldos</div><div class="card-body" id="resp-hist"></div></div>
+    </div>`;
+  respEstado();
+}
+async function respGenerar() {
+  const clave = $("#resp-clave").value;
+  if (clave && clave.length < 6) { toast("La contraseña tiene que tener al menos 6 caracteres", "error"); return; }
+  const r = await api("/api/respaldo/generar", { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ fotos: $("#resp-fotos").checked, clave }) }).catch(e => ({ error: e.message }));
+  if (r && r.error) { toast(r.error, "error"); return; }
+  respEstado();
+}
+async function respEstado() {
+  clearTimeout(respTimer);
+  const box = $("#resp-estado");
+  if (!box) return;
+  const e = await api("/api/respaldo/estado").catch(() => null);
+  if (!$("#resp-estado") || !e) return;
+  const esc = x => String(x ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const btn = $("#resp-btn");
+  if (btn) btn.disabled = e.estado === "armando";
+  const mb = n => (n / 1048576).toFixed(n > 10485760 ? 0 : 1) + " MB";
+  box.innerHTML = e.estado === "armando"
+    ? `<div class="resp-prog"><div class="resp-barra"><i style="width:${e.pct || 0}%"></i></div><span>${esc(e.paso || "Armando")}… ${Math.round(e.pct || 0)}%</span></div>`
+    : e.estado === "listo"
+    ? `<div class="resp-listo"><i class="ti ti-circle-check"></i><div><b>Listo: ${esc(e.nombre)}</b>
+        <span>${mb(e.tam)} · ${e.coches} coches · ${e.tablas} tablas · ${e.filas} filas${e.fotos ? ` · ${e.fotos} fotos` : ""}${e.cifrado ? " · con contraseña" : ""} · tardó ${e.segundos} s</span></div>
+        <a class="btn btn-primary" href="/api/respaldo/descargar" onclick="setTimeout(respEstado, 1500)"><i class="ti ti-download"></i> Descargar</a></div>`
+    : e.estado === "error" ? `<div class="resp-error"><i class="ti ti-alert-triangle"></i> No se pudo armar: ${esc(e.error)}</div>` : "";
+  const h = $("#resp-hist");
+  if (h) h.innerHTML = (e.historial || []).length ? (e.historial || []).map(x => `<div class="resp-h"><b>${esc(String(x.fecha_hora).slice(0, 16).replace("T", " "))}</b> <span>${esc(x.usuario)}</span> <small>${esc(x.detalle)}</small></div>`).join("")
+    : `<div class="hint">Todavía no se hizo ningún respaldo.</div>`;
+  if (e.estado === "armando") respTimer = setTimeout(respEstado, 1500);
+}
 
 function renderEditorPeliculas() {
   status("Editor de películas");

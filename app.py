@@ -276,6 +276,8 @@ from corp_marcados import bp_corp_marcados
 app.register_blueprint(bp_corp_marcados)
 from corp_propuestas import bp_corp_propuestas
 app.register_blueprint(bp_corp_propuestas)
+from respaldo import bp_respaldo
+app.register_blueprint(bp_respaldo)
 # Agencias de venta de pasajes: fichas, contratos con versiones, papeles y vencimientos
 from agencias import bp_agencias, init_agencias
 init_agencias()
