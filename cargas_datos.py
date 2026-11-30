@@ -145,14 +145,14 @@ def _choferes_corp_nov2026(conn):
     return seed_choferes_corp(["MARTINEZ, CANDIDO", "VELAZQUEZ, ALEJANDRO", "DAVALOS, RICARDO", "MERCADO, MARCOS"])
 
 
-def _unir_choferes_corp_nov2026(conn):
+def _unir_choferes_corp_nov2026(conn, nombres=("MARTINEZ, CANDIDO", "VELAZQUEZ, ALEJANDRO", "DAVALOS, RICARDO", "MERCADO, MARCOS")):
     """Si alguno de los choferes nuevos de corporativos ya entraba a la app con
     un usuario de línea, ese usuario pasa a corporativo (sigue entrando igual)
     y se borra la cuenta corporativa nueva que nunca usó. Solo si la nueva no
     se usó nunca: si no, queda para unir a mano desde Usuarios."""
     from choferes_app import duplicados, unir
     from nombres import clave_persona
-    nuevos = {clave_persona(n) for n in ("MARTINEZ, CANDIDO", "VELAZQUEZ, ALEJANDRO", "DAVALOS, RICARDO", "MERCADO, MARCOS")}
+    nuevos = {clave_persona(n) for n in nombres}
     hechos = []
     for p in duplicados(conn):
         corp = p["queda"] if p["queda"]["rol"] == "chofer_corp" else p["sale"]
@@ -178,6 +178,12 @@ CARGAS = [
      lambda r: ", ".join(f"{n} (usuario {u})" for u, n in r["usuarios"].items()) or "ya tenían cuenta"),
     ("unir_choferes_corp_nov2026", _unir_choferes_corp_nov2026,
      "Pasó a corporativos el usuario de la app de los choferes nuevos", "Corporativos",
+     lambda r: "; ".join(r["hechos"]) or "no hizo falta"),
+    ("chofer_corp_jara_augusto", lambda conn: __import__("corporativos").seed_choferes_corp(["JARA, AUGUSTO"]),
+     "Dio de alta a Augusto Jara en corporativos", "Corporativos",
+     lambda r: ", ".join(f"{n} (usuario {u})" for u, n in r["usuarios"].items()) or "ya tenía cuenta"),
+    ("unir_chofer_corp_jara_augusto", lambda conn: _unir_choferes_corp_nov2026(conn, ("JARA, AUGUSTO",)),
+     "Pasó a corporativos el usuario de la app de Augusto Jara", "Corporativos",
      lambda r: "; ".join(r["hechos"]) or "no hizo falta"),
 ]
 
