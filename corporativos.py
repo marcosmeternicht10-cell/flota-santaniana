@@ -307,7 +307,7 @@ CLIENTES_TRAMOS = {
         "TRAMO 3 / 6:00/18:00 - Mañana", "TRAMO 3 / 18:00/06:00 - Tarde",
         "TRAMO 4 / 6:00/18:00 - Mañana", "TRAMO 4 / 18:00/06:00 - Tarde",
         "TRAMO 5 / 6:00/18:00 - Mañana", "TRAMO 5 / 18:00/6:00 - Tarde",
-        "TRAMO 6 / 6:00/18:00 - Mañana", "TRAMO 6 / 18:00/6:00 - Tarde",
+        # TRAMO 6 (mañana y tarde) se dio de baja el 30/11/2026: lo ya rendido queda en el historial
         "TRAMO 7 / 6:00/18:00 - Mañana", "TRAMO 7 / 18:00/6:00 - Tarde",
         "VARIABLE",
     ],
