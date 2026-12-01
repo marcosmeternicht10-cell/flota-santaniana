@@ -215,6 +215,69 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 @keyframes aparece{from{opacity:0;transform:scale(.7)}to{opacity:1;transform:none}}
 .fin-bts{display:flex;gap:10px;justify-content:center;margin-top:28px;flex-wrap:wrap}
 @media (max-width:760px){.comp-f,.emb{grid-template-columns:1fr}.comp-f b,.emb b{text-align:left}.hoja-fila{flex-direction:column;align-items:flex-start}.hoja-nom{text-align:left;width:auto}.hero-nums{gap:28px}}
+
+/* ---- Power BI como historia ---- */
+.pbi-hero{min-height:auto;padding-top:20px}
+.flujo-pbi{max-width:900px;margin:10px 0 0}
+.tarj-t{display:block;font-size:16px;font-weight:600;color:var(--texto)}
+.estrella svg{max-width:900px;margin:0 auto}
+.linea-mod{stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset 1.4s cubic-bezier(.2,.7,.2,1)}
+.in .linea-mod,.in.linea-mod{stroke-dashoffset:0}
+.cuentas-pbi{display:flex;flex-wrap:wrap;gap:12px 40px;justify-content:center;margin-top:26px}
+.cuentas-pbi div{text-align:center}
+.cuentas-pbi b{display:block;font-size:26px;font-weight:600;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.cuentas-pbi>div>span{color:var(--tenue);font-size:12px;font-family:ui-monospace,Menlo,Consolas,monospace}
+.pasos-pbi{display:flex;flex-direction:column;gap:22px}
+.paso-pbi{display:grid;grid-template-columns:1fr 1.15fr;gap:34px;align-items:center;background:var(--panel);border-radius:20px;padding:30px}
+.pp-txt h3{margin:14px 0 8px;font-size:21px;font-weight:600;letter-spacing:-.02em}
+.pp-txt p{margin:0;color:var(--suave);line-height:1.65;font-size:15px}
+.pp-txt p b{color:var(--texto);font-weight:600}
+.pp-n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--marca);color:#111;font-weight:700}
+.pp-vis{display:flex;justify-content:center}
+.mock-archivo{position:relative;display:flex;flex-direction:column;align-items:center;gap:10px;padding:28px 36px;border-radius:16px;background:var(--panel2);font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.arch-ic{width:64px;height:76px;border-radius:8px;background:#1f2026;border:1px solid #33363e;display:grid;place-items:center;color:#f2c811}
+.arch-ic svg.i{width:30px;height:30px}
+.clic{position:absolute;top:44px;left:50%;width:20px;height:20px;margin-left:-10px;border-radius:50%;border:2px solid var(--marca);opacity:0}
+.paso-pbi.in .clic{animation:clic 1.6s ease-out .6s 2}
+@keyframes clic{0%{opacity:.9;transform:scale(.4)}100%{opacity:0;transform:scale(3)}}
+.ventana{width:100%;max-width:430px;border-radius:12px;background:#f5f6f8;color:#222;box-shadow:0 18px 50px rgba(0,0,0,.45);overflow:hidden;font-size:12.5px}
+.v-barra{display:flex;align-items:center;gap:6px;padding:9px 12px;background:#e7e9ee;border-bottom:1px solid #d5d8de}
+.v-barra i{width:9px;height:9px;border-radius:50%;background:#c9ccd3}
+.v-barra span{margin-left:8px;font-weight:600;color:#333}
+.v-cuerpo{display:grid;grid-template-columns:1fr 1fr;min-height:170px}
+.v-lista{padding:10px;border-right:1px solid #e1e3e8;display:flex;flex-direction:column;gap:6px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px}
+.v-item{display:flex;align-items:center;gap:8px;padding:3px 4px;border-radius:4px}
+.v-check{width:13px;height:13px;border-radius:3px;border:1.5px solid #9aa0aa;background:#fff;position:relative;transition:all .2s ease var(--d)}
+.paso-pbi.in .v-check{background:#f2c811;border-color:#d6ac00}
+.v-check::after{content:"";position:absolute;left:3.5px;top:0;width:3px;height:7px;border:solid #222;border-width:0 2px 2px 0;transform:rotate(45deg) scale(0);transition:transform .2s ease var(--d)}
+.paso-pbi.in .v-check::after{transform:rotate(45deg) scale(1)}
+.v-prev{padding:10px}
+.v-prev-t{font-weight:600;margin-bottom:8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+.v-fila{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:6px}
+.v-fila i{height:7px;border-radius:3px;background:#dfe2e8}
+.v-pie{display:flex;justify-content:flex-end;gap:8px;padding:10px 12px;border-top:1px solid #e1e3e8;background:#fafbfc}
+.v-btn{padding:6px 14px;border-radius:5px;background:#f2c811;color:#222;font-weight:600}
+.v-btn.sec{background:#fff;border:1px solid #c9ccd3;font-weight:500}
+.paso-pbi.in .v-pie .v-btn:not(.sec){animation:latido 1.2s ease 1.8s 2}
+@keyframes latido{50%{box-shadow:0 0 0 5px rgba(242,200,17,.35)}}
+.mini-modelo{max-width:300px}
+.v-ajustes{padding:8px 14px}
+.v-aj{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #e6e8ec;opacity:.25;transition:opacity .4s ease var(--d)}
+.v-aj:last-child{border:0}
+.paso-pbi.in .v-aj{opacity:1}
+.v-aj b{font-weight:600}
+.toggle{display:inline-block;width:34px;height:18px;border-radius:9px;background:#c9ccd3;position:relative;transition:background .3s ease 1.1s;vertical-align:middle}
+.toggle::after{content:"";position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left .3s ease 1.1s}
+.paso-pbi.in .toggle{background:#3ecf8e}.paso-pbi.in .toggle::after{left:18px}
+.ciclo{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;margin-top:30px}
+.ciclo-n{flex:1;min-width:170px;background:var(--panel);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:8px;border:1px solid transparent}
+.ciclo-n b{font-size:15px}
+.ciclo-n .ico-c{background:var(--panel2);color:var(--suave)}
+.ciclo.in .ciclo-n{animation:turno 3.6s ease-in-out infinite;animation-delay:var(--d)}
+@keyframes turno{0%,30%{border-color:rgba(215,137,47,.7);box-shadow:0 0 0 1px rgba(215,137,47,.25)}31%,100%{border-color:transparent;box-shadow:none}}
+.ciclo-f{display:flex;align-items:center;color:var(--tenue)}
+@media (max-width:860px){.paso-pbi{grid-template-columns:1fr}.ciclo-f{transform:rotate(90deg);justify-content:center;width:100%}}
+@media (prefers-reduced-motion:reduce){.linea-mod{stroke-dashoffset:0}.v-aj{opacity:1}}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2c33;border-radius:8px}
 @media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--linea)}nav{flex-direction:row;overflow-x:auto;width:100%}aside .pie{display:none}.contenido{padding:22px 16px}.grid,.antes-despues{grid-template-columns:1fr}.kpi+.kpi{border-left:0;padding-left:0}.top h1{font-size:26px}.insight{font-size:18px}}
 </style>
@@ -1066,49 +1129,131 @@ function copiar(txt,btn){ const ok=()=>{ const t=btn.textContent; btn.textConten
   if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(ok,()=>fallback()); else fallback();
   function fallback(){ const ta=el('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity=0; document.body.append(ta); ta.select(); try{document.execCommand('copy'); ok();}catch(e){} ta.remove(); } }
 V.powerbi=m=>{
-  const intro=el('p',{class:'insight'}); intro.innerHTML='Su Power BI <b>se sigue usando igual</b>. Lo único que cambia es de dónde lee: en vez de varios Excel pesados, lee <span class="hl">una sola fuente ordenada</span> que nunca se rompe.'; m.append(intro);
-  const g=el('div',{class:'grid'}); m.append(g);
-  const cM=card('Modelo de datos','Así llegan las tablas a Power BI: ya relacionadas, listas para armar tableros'); g.append(cM);
-  cM.append(Object.assign(el('div',{class:'modelo'}),{innerHTML:`
-    <div class="mod-col"><div class="mod-t">Dimensiones</div>${['unidades','conductores','bases','calendario'].map(t=>`<div class="mod-box"><b>${t}</b><span>${Object.keys(PBI_TIPOS[t]).slice(0,3).join(' · ')}…</span></div>`).join('')}</div>
-    <div class="mod-flecha">→</div>
-    <div class="mod-col"><div class="mod-t">Hechos</div>${['operacion_diaria','ordenes_trabajo'].map(t=>`<div class="mod-box hecho"><b>${t}</b><span>${Object.keys(PBI_TIPOS[t]).length} columnas</span></div>`).join('')}
-    <div class="nota" style="margin-top:8px">Se relacionan por <b style="color:var(--texto)">interno</b>, <b style="color:var(--texto)">conductor_id</b>, <b style="color:var(--texto)">base</b> y <b style="color:var(--texto)">fecha</b>.</div></div>`}));
-  const cP=card('Por qué no se rompe más','Lo que cambia frente a los Excel'); g.append(cP);
-  cP.append(Object.assign(el('ul',{class:'alertas'}),{innerHTML:[
-    ['Sin límite de filas','Una hoja de Excel tiene un tope de 1.048.576 filas. La base no.'],
-    ['Datos ya validados','Lo que llega a Power BI pasó los controles al cargarse: no hay internos inventados ni fechas mal escritas.'],
-    ['Sin gateway','La conexión es web por https, así que el refresco programado de Power BI funciona sin instalar nada en una PC de la empresa.'],
-    ['Filtro por fecha','Se puede pedir solo un período (desde/hasta), así el modelo de Power BI no crece de más.']].map(([a,b])=>`<li><span class="ico" style="background:var(--ok)"></span><div><b>${a}</b>. ${b}</div></li>`).join('')}));
-  const cC=card('Conectar Power BI','Esto es una conexión real: Power BI Desktop puede leer estas tablas ahora mismo'); cC.style.gridColumn='1/-1'; g.append(cC);
-  const cuerpo=el('div'); cC.append(cuerpo);
-  const enServidor=/^https?:$/.test(location.protocol) && location.pathname.startsWith('/demo/anjoro');
-  if(!enServidor){ cuerpo.innerHTML='<p class="nota">Esta copia se abrió como archivo, sin el servidor. Para ver la conexión en vivo, abrí la demo desde el sistema (menú Proyectos → Demo ANJORO).</p>'; return; }
-  cuerpo.innerHTML='<p class="nota">Cargando la conexión…</p>';
+  const res=el('div',{class:'historia'}); m.append(res);
+  const sec=(cls,html)=>{ const x=el('section',{class:'st-sec '+(cls||'')}); x.innerHTML=html; res.append(x); return x; };
+  const TABLAS_PBI=[['operacion_diaria','Hechos','Un registro por camión y día: km, litros, horas, velocidad'],['ordenes_trabajo','Hechos','Cada trabajo del taller, con costo y días parada'],
+    ['unidades','Dimensión','Los camiones'],['conductores','Dimensión','Los conductores'],['bases','Dimensión','Bases y país'],['calendario','Dimensión','Los días, con mes y semana']];
+
+  // 0 · portada con el recorrido de los datos
+  sec('st-hero pbi-hero',`
+    <div class="rev"><div class="st-eye">${ICONO.pbi} Power BI</div>
+    <h2 class="st-h1" style="margin-bottom:16px">De la web a Power BI,<br>sin pasar por Excel</h2>
+    <p class="st-lead">El sistema queda en el medio: recibe los datos de donde vengan, los controla y Power BI los lee ya limpios. Su Power BI y sus tableros siguen siendo los mismos.</p></div>
+    <div class="rev d1">
+    <svg class="flujo-pbi" viewBox="0 0 900 260" role="img" aria-label="Los datos van de las fuentes al sistema y del sistema a Power BI">
+      <defs><linearGradient id="fp-g" x1="0" x2="1"><stop offset="0" stop-color="#d7892f" stop-opacity=".15"/><stop offset="1" stop-color="#d7892f" stop-opacity=".6"/></linearGradient></defs>
+      ${[[40,'Excel de cada área'],[115,'Planillas web'],[190,'GPS y surtidor']].map(([y,t],i)=>`
+        <g><rect x="20" y="${y}" width="190" height="46" rx="12" fill="#16171b" stroke="#2a2c33"/><text x="115" y="${y+28}" text-anchor="middle" fill="#a3a7b0" font-size="14">${t}</text>
+        <path id="fp${i}" d="M210 ${y+23} C 300 ${y+23}, 300 130, 372 130" fill="none" stroke="url(#fp-g)" stroke-width="2"/>
+        <circle r="4.5" fill="#d7892f"><animateMotion dur="2.4s" begin="${i*.6}s" repeatCount="indefinite"><mpath href="#fp${i}"/></animateMotion></circle></g>`).join('')}
+      <g><rect x="372" y="88" width="170" height="84" rx="16" fill="rgba(215,137,47,.12)" stroke="#d7892f" stroke-width="2"/>
+        <text x="457" y="124" text-anchor="middle" fill="#f3f3f4" font-size="17" font-weight="600">ANJORO</text>
+        <text x="457" y="146" text-anchor="middle" fill="#a3a7b0" font-size="12.5">controla y guarda</text></g>
+      <path id="fp3" d="M542 130 H 690" fill="none" stroke="#3ecf8e" stroke-opacity=".55" stroke-width="2"/>
+      <circle r="4.5" fill="#3ecf8e"><animateMotion dur="1.6s" repeatCount="indefinite"><mpath href="#fp3"/></animateMotion></circle>
+      <circle r="4.5" fill="#3ecf8e"><animateMotion dur="1.6s" begin=".8s" repeatCount="indefinite"><mpath href="#fp3"/></animateMotion></circle>
+      <g><rect x="690" y="88" width="190" height="84" rx="16" fill="#16171b" stroke="#3ecf8e" stroke-opacity=".6" stroke-width="2"/>
+        <g transform="translate(712 112)" fill="#f2c811"><rect x="0" y="18" width="9" height="20" rx="2"/><rect x="13" y="9" width="9" height="29" rx="2"/><rect x="26" y="0" width="9" height="38" rx="2"/></g>
+        <text x="808" y="126" text-anchor="middle" fill="#f3f3f4" font-size="16" font-weight="600">Power BI</text>
+        <text x="808" y="146" text-anchor="middle" fill="#a3a7b0" font-size="12.5">sus tableros</text></g>
+    </svg></div>
+    <div class="bajar rev d2">${ICONO.abajo}<span>Bajá para ver cómo se conecta</span></div>`);
+
+  // 1 · por qué así
+  sec('',`
+    <div class="rev"><div class="st-eye">01 · Por qué así</div>
+    <h2 class="st-h2">Lo mismo que hoy, pero sin el archivo que se rompe en el medio</h2></div>
+    <div class="tarjetas">${[
+      ['copia','Sin archivos intermedios','Nadie exporta, copia ni manda Excel por WhatsApp. Power BI lee directo del sistema.'],
+      ['ok','Datos que ya pasaron el control','Lo que llega a Power BI está validado: sin subtotales, sin repetidos, sin internos inventados.'],
+      ['base','Sin una PC prendida','La conexión es por internet (https), así que Power BI se puede actualizar solo, sin instalar nada en la empresa.'],
+    ].map(([ic,t,d],i)=>`<div class="tarj rev" style="transition-delay:${i*90}ms"><span class="ico-c verde" style="margin-bottom:16px">${ICONO[ic]}</span><b class="tarj-t">${t}</b><p class="nota" style="font-size:14px;line-height:1.55;margin:6px 0 0">${d}</p></div>`).join('')}</div>`);
+
+  // 2 · qué recibe Power BI
+  const mod=sec('',`
+    <div class="rev"><div class="st-eye">${ICONO.base} 02 · Qué recibe Power BI</div>
+    <h2 class="st-h2">Seis tablas ya ordenadas y relacionadas</h2>
+    <p class="st-lead">Dos con los hechos (lo que pasó cada día) y cuatro para filtrar. Es la forma en que Power BI trabaja mejor.</p></div>
+    <div class="rev estrella">
+    <svg viewBox="0 0 900 400" role="img" aria-label="Modelo de datos: dos tablas de hechos en el centro y cuatro dimensiones alrededor">
+      ${[[150,70],[150,330],[750,70],[750,330]].map(([x,y],i)=>`<path class="linea-mod" style="transition-delay:${.3+i*.15}s" d="M${x<450?x+110:x-110} ${y} C ${x<450?330:570} ${y}, ${x<450?330:570} 200, ${x<450?360:540} 200" fill="none" stroke="#3a3d45" stroke-width="1.6"/>`).join('')}
+      <g><rect x="345" y="130" width="210" height="140" rx="16" fill="rgba(215,137,47,.1)" stroke="#d7892f" stroke-width="2"/>
+        <text x="450" y="166" text-anchor="middle" fill="#d7892f" font-size="11" letter-spacing="2">HECHOS</text>
+        <text x="450" y="200" text-anchor="middle" fill="#f3f3f4" font-size="15" font-weight="600" font-family="ui-monospace,Menlo,monospace">operacion_diaria</text>
+        <text x="450" y="232" text-anchor="middle" fill="#f3f3f4" font-size="15" font-weight="600" font-family="ui-monospace,Menlo,monospace">ordenes_trabajo</text></g>
+      ${[['unidades','interno',40,40],['conductores','conductor_id',40,300],['bases','base',640,40],['calendario','fecha',640,300]].map(([t,k,x,y])=>`
+        <g><rect x="${x}" y="${y}" width="220" height="60" rx="12" fill="#16171b" stroke="#2a2c33"/>
+        <text x="${x+110}" y="${y+27}" text-anchor="middle" fill="#f3f3f4" font-size="14.5" font-weight="600" font-family="ui-monospace,Menlo,monospace">${t}</text>
+        <text x="${x+110}" y="${y+46}" text-anchor="middle" fill="#6c717c" font-size="12">por ${k}</text></g>`).join('')}
+    </svg></div>
+    <div class="cuentas-pbi rev" id="cuentas-pbi"></div>`);
+
+  // 3 · cómo se conecta, paso a paso
+  sec('',`
+    <div class="rev"><div class="st-eye">03 · Cómo se conecta</div>
+    <h2 class="st-h2">Cuatro pasos, una sola vez</h2>
+    <p class="st-lead">Se hace una vez en la PC de quien arma los tableros. Después, Power BI se actualiza solo.</p></div>
+    <div class="pasos-pbi">
+      <div class="paso-pbi rev"><div class="pp-txt"><span class="pp-n">1</span><h3>Abrir la conexión</h3><p>Con el botón <b>Exportar a Power BI</b> (abajo de todo) se baja <b>ANJORO.pbids</b>. Doble clic y se abre Power BI Desktop, ya conectado.</p></div>
+        <div class="pp-vis"><div class="mock-archivo"><div class="arch-ic">${ICONO.pbi}</div><span>ANJORO.pbids</span><div class="clic"></div></div></div></div>
+      <div class="paso-pbi rev"><div class="pp-txt"><span class="pp-n">2</span><h3>Tildar las tablas</h3><p>Power BI muestra las seis tablas en el <b>Navegador</b>. Se tildan todas y se toca <b>Cargar</b>.</p></div>
+        <div class="pp-vis"><div class="ventana"><div class="v-barra"><i></i><i></i><i></i><span>Navegador</span></div>
+          <div class="v-cuerpo"><div class="v-lista">${TABLAS_PBI.map(([t],i)=>`<div class="v-item" style="--d:${.25+i*.22}s"><span class="v-check"></span>${t}</div>`).join('')}</div>
+          <div class="v-prev"><div class="v-prev-t">operacion_diaria</div>${[0,1,2,3,4].map(()=>'<div class="v-fila"><i></i><i></i><i></i><i></i></div>').join('')}</div></div>
+          <div class="v-pie"><span class="v-btn sec">Transformar datos</span><span class="v-btn">Cargar</span></div></div></div></div>
+      <div class="paso-pbi rev"><div class="pp-txt"><span class="pp-n">3</span><h3>Revisar las relaciones</h3><p>Como las columnas se llaman igual en todas las tablas, Power BI suele unirlas solo. En <b>Vista de modelo</b> se ve el dibujo; si falta alguna línea, se arrastra una vez.</p></div>
+        <div class="pp-vis"><svg class="mini-modelo" viewBox="0 0 300 170">${[[40,30],[40,140],[260,30],[260,140]].map(([x,y],i)=>`<line class="linea-mod" style="transition-delay:${.4+i*.2}s" x1="${x}" y1="${y}" x2="150" y2="85" stroke="#d7892f" stroke-opacity=".6" stroke-width="1.5"/><rect x="${x-34}" y="${y-14}" width="68" height="28" rx="7" fill="#1c1d22" stroke="#2a2c33"/>`).join('')}<rect x="104" y="64" width="92" height="42" rx="9" fill="#2b2117" stroke="#d7892f"/></svg></div></div>
+      <div class="paso-pbi rev"><div class="pp-txt"><span class="pp-n">4</span><h3>Publicar y que se actualice solo</h3><p>Se publica como siempre. En la configuración del informe: credenciales <b>Anónimo</b>, privacidad <b>Organizativo</b> y la actualización programada encendida.</p></div>
+        <div class="pp-vis"><div class="ventana"><div class="v-barra"><i></i><i></i><i></i><span>Configuración del modelo</span></div>
+          <div class="v-ajustes">${[['Credenciales','Anónimo'],['Nivel de privacidad','Organizativo'],['Actualización programada','<span class="toggle"></span>'],['Frecuencia','Todos los días']].map(([a,b],i)=>`<div class="v-aj" style="--d:${.3+i*.25}s"><span>${a}</span><b>${b}</b></div>`).join('')}</div></div></div></div>
+    </div>`);
+
+  // 4 · el ciclo de todos los días
+  sec('',`
+    <div class="rev"><div class="st-eye">04 · Después, todos los días</div>
+    <h2 class="st-h2">Cargan los datos y el tablero se pone al día</h2></div>
+    <div class="ciclo rev">${[['hojas','Cargan','Planilla web o su Excel de siempre'],['ok','El sistema controla','Corrige, aparta y avisa errores'],['base','Queda en la base','Un solo lugar, los dos países'],['pbi','Power BI actualiza','Solo, o con el botón Actualizar']].map(([ic,t,d],i)=>`
+      <div class="ciclo-n" style="--d:${i*.9}s"><span class="ico-c">${ICONO[ic]}</span><b>${t}</b><span class="nota">${d}</span></div>${i<3?`<span class="ciclo-f">${ICONO.flecha}</span>`:''}`).join('')}</div>`);
+
+  // 5 · exportar
+  const fin=sec('st-fin','');
+  if(!enServidor){
+    fin.innerHTML=`<div class="rev"><div class="pbi-ic">${ICONO.pbi}</div><h2 class="st-h2">Exportar a Power BI</h2>
+      <p class="st-lead">Esta copia se abrió como archivo, sin el servidor. Abrí la demo desde el sistema (Proyectos → Demo ANJORO) para exportar la conexión real.</p></div>`;
+    animarAlBajar(res); return;
+  }
+  fin.innerHTML='<p class="nota" style="text-align:center">Cargando la conexión…</p>';
   fetch('/demo/anjoro/clave',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(k=>{
-    const host=k.base.replace(/\/demo\/anjoro\/datos$/,'');
-    cuerpo.innerHTML='';
-    const pasos=el('div',{class:'flujo',style:'margin:0 0 18px'});
-    pasos.innerHTML=[['Abrir Power BI Desktop','Inicio → <b>Obtener datos</b> → <b>Consulta en blanco</b>.'],['Pegar la consulta','En <b>Editor avanzado</b>, pegar el código de la tabla (botón Copiar M) y Aceptar.'],['Repetir por tabla','Una consulta por tabla. Power BI arma solo las relaciones por los nombres de columna.'],['Publicar y programar','En el servicio: credenciales <b>Anónimo</b>, privacidad <b>Organizativo</b>. No hace falta gateway.']]
-      .map(([a,b],i)=>`<div class="paso"><div class="num">PASO ${i+1}</div><b>${a}</b><div style="margin-top:6px">${b}</div></div>`).join('');
-    cuerpo.append(pasos);
-    const tw=el('div',{class:'tabla-wrap',style:'max-height:none'}); const t=el('table'); tw.append(t); cuerpo.append(tw);
-    t.innerHTML='<tr><th>Tabla</th><th>Tipo</th><th>Contenido</th><th class="n">Filas</th><th></th></tr>';
-    const url=(tb,f)=>`${k.base}/${tb}.${f}?clave=${k.clave}`;
-    Object.entries(k.tablas).forEach(([tb,info])=>{
-      const r=el('tr'); r.innerHTML=`<td><b style="color:var(--texto)">${tb}</b></td><td>${info.tipo}</td><td>${info.desc}</td><td class="n" data-filas="${tb}">…</td>`;
-      const acc=el('td',{class:'n',style:'white-space:nowrap'});
-      const b1=el('button',{class:'btn sec mini'},'Copiar M'); b1.onclick=()=>copiar(pbiM(host,k.clave,tb),b1);
-      const b2=el('button',{class:'btn sec mini'},'Copiar URL'); b2.onclick=()=>copiar(url(tb,'csv'),b2);
-      const a=el('a',{class:'btn sec mini',href:url(tb,'csv'),target:'_blank',rel:'noopener'},'Ver CSV');
-      acc.append(b1,b2,a); r.append(acc); t.append(r);
-      fetch(url(tb,'csv'),{method:'GET'}).then(x=>{ const n=x.headers.get('X-Filas'); const td=t.querySelector(`[data-filas="${tb}"]`); if(td) td.textContent=n?fmt(+n):'—'; });
-    });
-    const ej=el('details',{class:'codigo'}); ej.innerHTML=`<summary>Ver ejemplo de consulta (operacion_diaria)</summary><pre>${pbiM(host,k.clave,'operacion_diaria').replace(/</g,'&lt;')}</pre>`;
-    cuerpo.append(ej);
-    const nota=el('p',{class:'nota',style:'margin-top:14px'}); nota.innerHTML='Para traer solo un período agregá <b style="color:var(--texto)">desde</b> y <b style="color:var(--texto)">hasta</b> en <i>Query</i>, por ejemplo <code>Query = [clave = "…", desde = "2026-11-01"]</code>. La clave es solo para esta demo; en su sistema cada empresa tiene la suya y se puede cambiar cuando quieran.';
-    cuerpo.append(nota);
-  }).catch(()=>{ cuerpo.innerHTML='<p class="nota">No se pudo obtener la conexión. Entrá con el usuario administrador.</p>'; });
+    const total=Object.values(k.filas).reduce((a,b)=>a+b,0);
+    const cu=document.getElementById('cuentas-pbi');
+    cu.innerHTML=TABLAS_PBI.map(([t,tipo])=>`<div><b>${N(k.filas[t]||0)}</b><span>${t}</span></div>`).join('');
+    fin.innerHTML=`<div class="rev"><div class="pbi-ic">${ICONO.pbi}</div>
+      <h2 class="st-h2">Exportar a Power BI</h2>
+      <p class="st-lead">Un archivo de conexión con las seis tablas (${fmt(total)} filas hoy). No lleva datos adentro: Power BI los lee del sistema cada vez que actualiza.</p>
+      <div style="text-align:center"><button class="btn grande" id="exportar">Exportar a Power BI</button>
+      <p class="nota" style="margin-top:12px">Se abre con doble clic en una PC con Power BI Desktop (Windows).</p></div>
+      <div class="fin-bts"><button class="btn sec" id="copiar-odata">Copiar dirección OData</button><button class="btn sec" id="ver-avz">Otras formas de conectar</button></div>
+      <div id="avanzado" class="oculto"></div></div>`;
+    fin.querySelector('#exportar').onclick=()=>{
+      const pbids={version:'0.1',connections:[{details:{protocol:'odata',address:{url:k.odata}},options:{},mode:'Import'}]};
+      const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(pbids,null,2)],{type:'application/json'})),download:'ANJORO.pbids'}); document.body.append(a); a.click(); a.remove();
+      const b=fin.querySelector('#exportar'); b.textContent='Descargado ✓ — abrilo con doble clic'; setTimeout(()=>b.textContent='Exportar a Power BI',4000);
+    };
+    fin.querySelector('#copiar-odata').onclick=ev=>copiar(k.odata,ev.target);
+    fin.querySelector('#ver-avz').onclick=()=>{
+      const av=fin.querySelector('#avanzado'); if(!av.classList.contains('oculto')){ av.classList.add('oculto'); return; }
+      av.classList.remove('oculto'); av.innerHTML='';
+      const host=k.base.replace(/\/demo\/anjoro\/datos$/,'');
+      const c=card('Otras formas de conectar','Por si en esa PC no se puede usar el archivo de conexión'); c.style.marginTop='22px'; c.style.textAlign='left'; av.append(c);
+      const p=el('p',{class:'nota'}); p.innerHTML='<b style="color:var(--texto)">Con la dirección OData:</b> en Power BI, Obtener datos → <b style="color:var(--texto)">Fuente OData</b>, pegar la dirección, Anónimo, y se ven las seis tablas.<br><b style="color:var(--texto)">Tabla por tabla:</b> Obtener datos → Consulta en blanco → Editor avanzado, y pegar la consulta de cada tabla. Permite traer solo un período con <code>desde</code> y <code>hasta</code>.'; c.append(p);
+      const tw=el('div',{class:'tabla-wrap',style:'max-height:none;margin-top:10px'}); const t=el('table'); tw.append(t); c.append(tw);
+      t.innerHTML='<tr><th>Tabla</th><th>Tipo</th><th class="n">Filas</th><th></th></tr>';
+      TABLAS_PBI.forEach(([tb,tipo])=>{ const r=el('tr'); r.innerHTML=`<td><b style="color:var(--texto)">${tb}</b></td><td>${tipo}</td><td class="n">${fmt(k.filas[tb]||0)}</td>`;
+        const acc=el('td',{class:'n',style:'white-space:nowrap'}); const b1=el('button',{class:'btn sec mini'},'Copiar consulta'); b1.onclick=()=>copiar(pbiM(host,k.clave,tb),b1); acc.append(b1); r.append(acc); t.append(r); });
+    };
+    animarAlBajar(res);
+  }).catch(()=>{ fin.innerHTML='<p class="nota" style="text-align:center">No se pudo obtener la conexión. Entrá con el usuario administrador.</p>'; animarAlBajar(res); });
+  animarAlBajar(res);
 };
 
 function render(){ pintarFiltros(); const m=document.getElementById('main'); m.innerHTML=''; ocultarTip(); V[ST.vista](m); }

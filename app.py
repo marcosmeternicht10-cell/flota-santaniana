@@ -566,7 +566,7 @@ def proteger_rutas():
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
         return None
     # Datos de la demo de ANJORO para Power BI: piden su propia clave (demo_anjoro.py)
-    if p == "/demo/anjoro/datos" or p.startswith("/demo/anjoro/datos/"):
+    if p == "/demo/anjoro/datos" or p.startswith(("/demo/anjoro/datos/", "/demo/anjoro/odata/")):
         return None
     if p.startswith("/static/"):
         return None
