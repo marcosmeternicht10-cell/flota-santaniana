@@ -541,8 +541,11 @@ function numDe(v,st){
   const n=plNum(s); if(isNaN(n)) return NaN; st.numTexto++; return n;
 }
 async function leerLibro(file){
-  if(/\.xlsx$/i.test(file.name)) return await readXlsxFile(file);
-  if(/\.xls$/i.test(file.name)) throw new Error('Es un Excel viejo (.xls). Abrilo y guardalo como .xlsx o .csv.');
+  // se decide por el contenido, no por el nombre: un .xlsx empieza con PK (es un zip)
+  const cab=new Uint8Array(await file.slice(0,8).arrayBuffer());
+  if(cab[0]===0x50&&cab[1]===0x4B) return await readXlsxFile(file);
+  if(cab[0]===0xD0&&cab[1]===0xCF) throw new Error('Es un Excel viejo (.xls). Abrilo y guardalo como .xlsx o .csv.');
+  if(/\.(xlsx|xls|ods|pdf|docx?)$/i.test(file.name)) throw new Error('El archivo no parece un Excel válido. ¿Se descargó completo?');
   const txt=(await file.text()).replace(/^﻿/,''); const l1=txt.split('\n')[0];
   const sep=(l1.match(/;/g)||[]).length>=(l1.match(/,/g)||[]).length?';':',';
   return [{sheet:file.name, data:txt.split(/\r?\n/).map(l=>l.split(sep))}];
@@ -600,14 +603,19 @@ function bajar(nombre,txt){ const a=el('a',{href:URL.createObjectURL(new Blob([t
 V.importar=m=>{
   const intro=el('p',{class:'insight'}); intro.innerHTML='Su Excel tal como está, <b>con todos sus problemas</b>. El sistema lo lee, <span class="hl">corrige lo que puede solo</span>, aparta lo que hay que revisar y deja datos limpios para Power BI.'; m.append(intro);
   const c=card('Importar un Excel','Todas las hojas del archivo, aunque cada una tenga las columnas con otros nombres o en otro orden.'); m.append(c);
-  const d=el('div',{class:'drop'}); d.innerHTML='<div class="ic">↑</div><b>Soltá acá el Excel</b><div class="nota" style="margin-top:6px">o hacé clic para elegirlo · .xlsx o .csv</div>';
-  const inp=el('input',{type:'file',accept:'.csv,.xlsx,.xls',class:'oculto'}); d.onclick=()=>inp.click();
+  const d=el('div',{class:'drop'}); d.innerHTML='<div class="ic">↑</div><b>Soltá acá el Excel</b><div class="nota" style="margin-top:6px">o hacé clic para elegirlo · también podés copiar el archivo y pegarlo acá con Ctrl+V · .xlsx o .csv</div>';
+  // sin filtro de tipo: en Linux el selector a veces esconde los .xlsx
+  const inp=el('input',{type:'file',class:'oculto'}); d.onclick=()=>{ inp.value=''; inp.click(); };
+  const bE=el('button',{class:'btn',style:'margin-top:14px'},'Elegir archivo…'); bE.onclick=ev=>{ ev.stopPropagation(); inp.value=''; inp.click(); };
+  d.append(el('br'),bE);
+  IMP.leer=f=>leer(f);
   d.ondragover=e=>{e.preventDefault();d.classList.add('sobre');}; d.ondragleave=()=>d.classList.remove('sobre');
-  d.ondrop=e=>{e.preventDefault();d.classList.remove('sobre'); if(e.dataTransfer.files[0]) leer(e.dataTransfer.files[0]);};
+  d.ondrop=()=>d.classList.remove('sobre');
   inp.onchange=()=>inp.files[0]&&leer(inp.files[0]);
   c.append(d,inp);
   const res=el('div',{style:'margin-top:18px'}); c.append(res);
   async function leer(file){
+    if(!file){ res.innerHTML='<span class="badge b-mal">No llegó ningún archivo. Probá con el botón Elegir archivo.</span>'; return; }
     res.innerHTML='<p class="nota">Leyendo '+file.name+'…</p>'; const t0=performance.now();
     try{ const libro=await leerLibro(file); IMP.resultado=procesarLibro(libro,file.name); IMP.resultado.ms=performance.now()-t0; IMP.resultado.guardado=null; mostrar(); }
     catch(e){ res.innerHTML='<span class="badge b-mal">No se pudo leer: '+(e.message||e)+'</span>'; }
@@ -891,6 +899,11 @@ function render(){ pintarFiltros(); const m=document.getElementById('main'); m.i
 document.getElementById('l-jor').textContent=CFG.jornadaMax; document.getElementById('l-vel').textContent=CFG.velMax; document.getElementById('l-srv').textContent=CFG.serviceKm.toLocaleString('es');
 render();
 traerImportados();
+// Si sueltan el archivo fuera del recuadro, que no lo abra el navegador: va al importador
+['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{ if(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files')){ e.preventDefault();
+  if(t==='drop'){ const f=e.dataTransfer.files[0]; if(ST.vista!=='importar'){ ST.vista='importar'; render(); } setTimeout(()=>IMP.leer&&IMP.leer(f),0); } } }));
+window.addEventListener('paste',e=>{ const f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0]; if(!f) return;
+  if(ST.vista==='planillas') return; e.preventDefault(); if(ST.vista!=='importar'){ ST.vista='importar'; render(); } setTimeout(()=>IMP.leer&&IMP.leer(f),0); });
 </script>
 </body>
 </html>
