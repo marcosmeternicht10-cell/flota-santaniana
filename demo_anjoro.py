@@ -41,7 +41,13 @@ def _clave_ok():
     return bool(dada) and hmac.compare_digest(dada, _clave())
 
 
-def _datos():
+# Lo que se importa o carga en la demo queda en memoria (no en la base de La
+# Santaniana). Se borra si el servidor se reinicia o se vuelve a publicar.
+_IMPORT = {"operacion": {}, "conductores": {}}
+_MAX_IMPORT = 60000
+
+
+def _base():
     ruta = os.path.join(_DIR, "datos.json")
     m = os.path.getmtime(ruta)
     if _cache["mtime"] != m:
@@ -49,6 +55,24 @@ def _datos():
             _cache["datos"] = json.load(f)
         _cache["mtime"] = m
     return _cache["datos"]
+
+
+def _datos():
+    """Los datos de ejemplo + lo importado, juntos, como los ve Power BI."""
+    d = _base()
+    if not _IMPORT["operacion"]:
+        return d
+    uni = {u["interno"]: u for u in d["unidades"]}
+    extra = []
+    for r in _IMPORT["operacion"].values():
+        u = uni[r["interno"]]
+        extra.append({**r, "pais": u["pais"], "base": u["base"]})
+    fechas = sorted(set(d["fechas"]) | {r["f"] for r in extra})
+    desde = date.fromisoformat(fechas[0])
+    fechas = [(desde + timedelta(days=i)).isoformat()
+              for i in range((date.fromisoformat(fechas[-1]) - desde).days + 1)]
+    return {**d, "fechas": fechas, "reg": d["reg"] + extra,
+            "conductores": d["conductores"] + list(_IMPORT["conductores"].values())}
 
 
 # ── Tablas en forma de "modelo estrella": dimensiones + hechos ────────────────
@@ -103,7 +127,8 @@ def _t_operacion(d, desde, hasta):
         filas.append([r["f"], r["interno"], r["cond"], r["pais"], r["base"], r["km"], r["litros"],
                       round(r["km"] / r["litros"], 3) if r["litros"] else None,
                       round(r["litros"] * _PRECIO_GASOIL_USD[r["pais"]], 2),
-                      r["horas"], int(r["horas"] > 9), r["vmax"], r["excesos"]])
+                      r["horas"], None if r["horas"] is None else int(r["horas"] > 9),
+                      r["vmax"], r["excesos"]])
     filas.sort(key=lambda x: (x[0], x[1]))
     return cols, filas
 
@@ -197,3 +222,55 @@ def demo_anjoro_tabla(tabla, fmt):
     r.headers["X-Robots-Tag"] = "noindex, nofollow"
     r.headers["X-Filas"] = str(len(filas))
     return r
+
+
+def _num(v, lo, hi, opcional=False):
+    if v is None and opcional:
+        return None
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not (lo <= v <= hi):
+        raise ValueError
+    return v
+
+
+@bp_demo_anjoro.route("/demo/anjoro/importar", methods=["GET", "POST", "DELETE"])
+def demo_anjoro_importar():
+    """Recibe filas ya limpias por el importador de la demo (solo admin)."""
+    if session.get("rol") != "admin":
+        return jsonify({"error": "Sin permiso"}), 403
+    if request.method == "GET":
+        return jsonify({"operacion": list(_IMPORT["operacion"].values()),
+                        "conductores": list(_IMPORT["conductores"].values())})
+    if request.method == "DELETE":
+        _IMPORT["operacion"].clear(); _IMPORT["conductores"].clear()
+        return jsonify({"ok": True})
+    j = request.get_json(silent=True) or {}
+    filas, conds = j.get("operacion") or [], j.get("conductores") or []
+    if not isinstance(filas, list) or not isinstance(conds, list):
+        return jsonify({"error": "Formato inválido"}), 400
+    if len(_IMPORT["operacion"]) + len(filas) > _MAX_IMPORT:
+        return jsonify({"error": f"La demo admite hasta {_MAX_IMPORT} filas importadas"}), 413
+    d = _base()
+    internos = {u["interno"] for u in d["unidades"]}
+    base_keys = {(r["f"], r["interno"]) for r in d["reg"]}
+    for c in conds:
+        if isinstance(c, dict) and isinstance(c.get("id"), str) and isinstance(c.get("nombre"), str):
+            _IMPORT["conductores"][c["id"]] = {"id": c["id"][:20], "nombre": c["nombre"][:80],
+                                              "pais": str(c.get("pais", ""))[:2], "base": str(c.get("base", ""))[:40]}
+    nuevas = rechazadas = 0
+    for r in filas:
+        try:
+            f = date.fromisoformat(str(r["f"])[:10]).isoformat()
+            interno = str(r["interno"])
+            if interno not in internos or (f, interno) in base_keys:
+                raise ValueError
+            fila = {"f": f, "interno": interno, "cond": str(r.get("cond") or "")[:20],
+                    "km": _num(r.get("km"), 0.1, 1500), "litros": _num(r.get("litros"), 0.1, 900),
+                    "horas": _num(r.get("horas"), 0, 24, True), "vmax": _num(r.get("vmax"), 0, 180, True),
+                    "excesos": int(_num(r.get("excesos") or 0, 0, 100))}
+        except (KeyError, TypeError, ValueError):
+            rechazadas += 1
+            continue
+        _IMPORT["operacion"][(f, interno)] = fila
+        nuevas += 1
+    return jsonify({"ok": True, "guardadas": nuevas, "rechazadas": rechazadas,
+                    "total_importado": len(_IMPORT["operacion"])})
