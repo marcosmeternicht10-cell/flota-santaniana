@@ -278,8 +278,8 @@ from corp_propuestas import bp_corp_propuestas
 app.register_blueprint(bp_corp_propuestas)
 from respaldo import bp_respaldo
 app.register_blueprint(bp_respaldo)
-from demo_ast import bp_demo_ast
-app.register_blueprint(bp_demo_ast)
+from demo_anjoro import bp_demo_anjoro
+app.register_blueprint(bp_demo_anjoro)
 # Agencias de venta de pasajes: fichas, contratos con versiones, papeles y vencimientos
 from agencias import bp_agencias, init_agencias
 init_agencias()
@@ -565,8 +565,8 @@ def proteger_rutas():
         return None
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
         return None
-    # Datos de la demo de AST para Power BI: piden su propia clave (demo_ast.py)
-    if p == "/demo/ast/datos" or p.startswith("/demo/ast/datos/"):
+    # Datos de la demo de ANJORO para Power BI: piden su propia clave (demo_anjoro.py)
+    if p == "/demo/anjoro/datos" or p.startswith("/demo/anjoro/datos/"):
         return None
     if p.startswith("/static/"):
         return None

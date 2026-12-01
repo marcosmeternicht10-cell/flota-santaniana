@@ -247,7 +247,7 @@ function irA(sec) {
     corp_combustible: renderCorpCombustible,
     limpieza: renderLimpieza,
     editor_peliculas: renderEditorPeliculas,
-    demo_ast: renderDemoAst,
+    demo_anjoro: renderDemoAnjoro,
     respaldo: renderRespaldo,
     integraciones: renderIntegraciones,
     // Salud vive en static/salud.js, que se carga después: se busca recién al entrar
@@ -13026,17 +13026,17 @@ async function respEstado() {
   if (e.estado === "armando") respTimer = setTimeout(respEstado, 1500);
 }
 
-// Demo para América Sur Transportes (solo admin, temporal). La página vive en
-// /demo/ast y no toca datos del sistema; acá se muestra embebida.
-function renderDemoAst() {
-  status("Demo AST");
+// Demo para ANJORO (solo admin, temporal). La página vive en
+// /demo/anjoro y no toca datos del sistema; acá se muestra embebida.
+function renderDemoAnjoro() {
+  status("Demo ANJORO");
   content.innerHTML = `
     <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
-      <div><h1><i class="ti ti-presentation-analytics"></i> Demo AST</h1>
-      <p>Tablero de muestra para América Sur Transportes, con datos inventados. No usa datos de La Santaniana.</p></div>
-      <a class="btn btn-primary" href="/demo/ast" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir en pantalla completa</a>
+      <div><h1><i class="ti ti-presentation-analytics"></i> Demo ANJORO</h1>
+      <p>Tablero de muestra para ANJORO, con datos inventados. No usa datos de La Santaniana.</p></div>
+      <a class="btn btn-primary" href="/demo/anjoro" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir en pantalla completa</a>
     </div>
-    <iframe src="/demo/ast" title="Demo AST" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:14px;background:#0c0d0f"></iframe>`;
+    <iframe src="/demo/anjoro" title="Demo ANJORO" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:14px;background:#0c0d0f"></iframe>`;
 }
 
 function renderEditorPeliculas() {

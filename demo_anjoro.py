@@ -1,15 +1,15 @@
-"""Demo para América Sur Transportes (AST) — temporal, hasta que tengan su hosting.
+"""Demo para ANJORO — temporal, hasta que tengan su hosting.
 
-Todo esto usa datos INVENTADOS guardados en demos/ast/datos.json. No lee ni
+Todo esto usa datos INVENTADOS guardados en demos/anjoro/datos.json. No lee ni
 escribe nada de la base de La Santaniana.
 
-  /demo/ast                     la demo (solo admin, con sesión)
-  /demo/ast/clave               la clave para Power BI (solo admin)
-  /demo/ast/datos?clave=...     lista de tablas disponibles
-  /demo/ast/datos/<tabla>.csv?clave=...[&desde=AAAA-MM-DD&hasta=AAAA-MM-DD]
-  /demo/ast/datos/<tabla>.json  lo mismo en JSON
+  /demo/anjoro                     la demo (solo admin, con sesión)
+  /demo/anjoro/clave               la clave para Power BI (solo admin)
+  /demo/anjoro/datos?clave=...     lista de tablas disponibles
+  /demo/anjoro/datos/<tabla>.csv?clave=...[&desde=AAAA-MM-DD&hasta=AAAA-MM-DD]
+  /demo/anjoro/datos/<tabla>.json  lo mismo en JSON
 
-Las rutas /demo/ast/datos* no piden sesión (Power BI no tiene login): piden la
+Las rutas /demo/anjoro/datos* no piden sesión (Power BI no tiene login): piden la
 clave en la URL. Va en la URL y no en una cabecera porque así lo acepta el
 refresco programado del servicio de Power BI sin gateway.
 """
@@ -23,9 +23,9 @@ from datetime import date, timedelta
 
 from flask import Blueprint, Response, current_app, jsonify, redirect, request, send_file, session
 
-bp_demo_ast = Blueprint("demo_ast", __name__)
+bp_demo_anjoro = Blueprint("demo_anjoro", __name__)
 
-_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demos", "ast")
+_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demos", "anjoro")
 _cache = {"mtime": None, "datos": None}
 
 
@@ -33,7 +33,7 @@ def _clave():
     secreto = (current_app.secret_key or "sin-clave")
     if isinstance(secreto, str):
         secreto = secreto.encode()
-    return hmac.new(secreto, b"ast-demo-powerbi-v1", hashlib.sha256).hexdigest()[:32]
+    return hmac.new(secreto, b"anjoro-demo-powerbi-v1", hashlib.sha256).hexdigest()[:32]
 
 
 def _clave_ok():
@@ -137,9 +137,9 @@ def _fecha_param(nombre):
 
 
 # ── Rutas ────────────────────────────────────────────────────────────────────
-@bp_demo_ast.route("/demo/ast")
-@bp_demo_ast.route("/demo/ast/")
-def demo_ast():
+@bp_demo_anjoro.route("/demo/anjoro")
+@bp_demo_anjoro.route("/demo/anjoro/")
+def demo_anjoro():
     if session.get("rol") != "admin":
         return redirect("/")
     ruta = os.path.join(_DIR, "index.html")
@@ -151,31 +151,31 @@ def demo_ast():
     return r
 
 
-@bp_demo_ast.route("/demo/ast/clave")
-def demo_ast_clave():
+@bp_demo_anjoro.route("/demo/anjoro/clave")
+def demo_anjoro_clave():
     if session.get("rol") != "admin":
         return jsonify({"error": "Sin permiso"}), 403
     base = request.host_url.rstrip("/")
     if base.startswith("http://") and "localhost" not in base and "127.0.0.1" not in base:
         base = "https://" + base[len("http://"):]      # Render atiende por https
-    return jsonify({"clave": _clave(), "base": base + "/demo/ast/datos",
+    return jsonify({"clave": _clave(), "base": base + "/demo/anjoro/datos",
                     "tablas": {k: {"tipo": v[0], "desc": v[1]} for k, v in TABLAS.items()}})
 
 
-@bp_demo_ast.route("/demo/ast/datos")
-def demo_ast_catalogo():
+@bp_demo_anjoro.route("/demo/anjoro/datos")
+def demo_anjoro_catalogo():
     if not _clave_ok():
         return jsonify({"error": "Falta la clave o no es válida"}), 401
     d = _datos()
-    return jsonify({"empresa": "América Sur Transportes (demo)", "datos_hasta": d["fechas"][-1],
+    return jsonify({"empresa": "ANJORO (demo)", "datos_hasta": d["fechas"][-1],
                     "datos_desde": d["fechas"][0],
                     "tablas": [{"nombre": k, "tipo": v[0], "descripcion": v[1],
-                                "csv": f"/demo/ast/datos/{k}.csv", "json": f"/demo/ast/datos/{k}.json"}
+                                "csv": f"/demo/anjoro/datos/{k}.csv", "json": f"/demo/anjoro/datos/{k}.json"}
                                for k, v in TABLAS.items()]})
 
 
-@bp_demo_ast.route("/demo/ast/datos/<tabla>.<fmt>")
-def demo_ast_tabla(tabla, fmt):
+@bp_demo_anjoro.route("/demo/anjoro/datos/<tabla>.<fmt>")
+def demo_anjoro_tabla(tabla, fmt):
     if not _clave_ok():
         return jsonify({"error": "Falta la clave o no es válida"}), 401
     if tabla not in TABLAS or fmt not in ("csv", "json"):
