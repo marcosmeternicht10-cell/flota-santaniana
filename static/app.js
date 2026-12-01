@@ -247,6 +247,7 @@ function irA(sec) {
     corp_combustible: renderCorpCombustible,
     limpieza: renderLimpieza,
     editor_peliculas: renderEditorPeliculas,
+    demo_ast: renderDemoAst,
     respaldo: renderRespaldo,
     integraciones: renderIntegraciones,
     // Salud vive en static/salud.js, que se carga después: se busca recién al entrar
@@ -13023,6 +13024,19 @@ async function respEstado() {
   if (h) h.innerHTML = (e.historial || []).length ? (e.historial || []).map(x => `<div class="resp-h"><b>${esc(String(x.fecha_hora).slice(0, 16).replace("T", " "))}</b> <span>${esc(x.usuario)}</span> <small>${esc(x.detalle)}</small></div>`).join("")
     : `<div class="hint">Todavía no se hizo ningún respaldo.</div>`;
   if (e.estado === "armando") respTimer = setTimeout(respEstado, 1500);
+}
+
+// Demo para América Sur Transportes (solo admin, temporal). La página vive en
+// /demo/ast y no toca datos del sistema; acá se muestra embebida.
+function renderDemoAst() {
+  status("Demo AST");
+  content.innerHTML = `
+    <div class="page-header" style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap">
+      <div><h1><i class="ti ti-presentation-analytics"></i> Demo AST</h1>
+      <p>Tablero de muestra para América Sur Transportes, con datos inventados. No usa datos de La Santaniana.</p></div>
+      <a class="btn btn-primary" href="/demo/ast" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir en pantalla completa</a>
+    </div>
+    <iframe src="/demo/ast" title="Demo AST" style="width:100%;height:calc(100vh - 190px);min-height:560px;border:0;border-radius:14px;background:#0c0d0f"></iframe>`;
 }
 
 function renderEditorPeliculas() {

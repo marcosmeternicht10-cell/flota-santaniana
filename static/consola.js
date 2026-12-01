@@ -198,6 +198,7 @@ const VC_DIVISIONES = [
       { sec: "limpieza", nombre: "Limpiar datos de prueba", icono: "ti-eraser", desc: "Borrar lo cargado para probar" },
       { sec: "respaldo", nombre: "Respaldo completo", icono: "ti-database-export", desc: "Copia de todo, por coche y por día" },
       { sec: "editor_peliculas", nombre: "Editor de películas", icono: "ti-movie", desc: "Pasar películas a .vob para los buses" },
+      { sec: "demo_ast", nombre: "Demo AST", icono: "ti-presentation-analytics", desc: "Tablero de muestra para América Sur" },
     ],
   },
 ];

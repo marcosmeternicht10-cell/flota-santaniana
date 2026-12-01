@@ -560,7 +560,9 @@ def api_mis_permisos():
 def demo_ast():
     """Demo para América Sur Transportes, alojada acá de forma temporal hasta
     que tengan su propio hosting. Es un HTML con datos inventados: no lee ni
-    escribe nada de la base de La Santaniana."""
+    escribe nada de la base de La Santaniana. Solo la ve el admin."""
+    if session.get("rol") != "admin":          # solo el administrador
+        return redirect("/")
     ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demos", "ast", "index.html")
     if not os.path.isfile(ruta):
         return "No encontrado", 404
@@ -577,8 +579,6 @@ def proteger_rutas():
     if p == "/login" or p == "/api/login":
         return None
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
-        return None
-    if p in ("/demo/ast", "/demo/ast/"):   # demo de América Sur (temporal): solo un HTML, sin datos
         return None
     if p.startswith("/static/"):
         return None
