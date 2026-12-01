@@ -555,6 +555,21 @@ def api_mis_permisos():
     return jsonify({"borra_ots": _puede_borrar_ots_sesion(), "edita_km": _puede_editar_km_sesion()})
 
 
+@app.route("/demo/ast")
+@app.route("/demo/ast/")
+def demo_ast():
+    """Demo para América Sur Transportes, alojada acá de forma temporal hasta
+    que tengan su propio hosting. Es un HTML con datos inventados: no lee ni
+    escribe nada de la base de La Santaniana."""
+    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demos", "ast", "index.html")
+    if not os.path.isfile(ruta):
+        return "No encontrado", 404
+    r = send_file(ruta, mimetype="text/html")
+    r.headers["Cache-Control"] = "no-cache"
+    r.headers["X-Robots-Tag"] = "noindex, nofollow"
+    return r
+
+
 @app.before_request
 def proteger_rutas():
     """Exige login para todo, excepto las rutas públicas y archivos estáticos."""
@@ -562,6 +577,8 @@ def proteger_rutas():
     if p == "/login" or p == "/api/login":
         return None
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
+        return None
+    if p in ("/demo/ast", "/demo/ast/"):   # demo de América Sur (temporal): solo un HTML, sin datos
         return None
     if p.startswith("/static/"):
         return None
