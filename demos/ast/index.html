@@ -95,6 +95,33 @@ tr:hover td{background:var(--panel2)}
 .antes-despues ul{margin:10px 0 0;padding-left:18px;line-height:1.8}
 .oculto{display:none}
 .nota{color:var(--tenue);font-size:12.5px;line-height:1.5}
+.hoja-wrap{overflow:auto;margin:0 -6px;max-height:520px}
+.hoja{border-collapse:separate;border-spacing:0;font-size:13px}
+.hoja th{position:sticky;top:0;background:var(--panel);z-index:1;padding:8px 6px}
+.hoja td{padding:3px;border-top:1px solid var(--linea)}
+.hoja td.num{color:var(--tenue);text-align:center;font-size:12px}
+.hoja input,.hoja select{all:unset;box-sizing:border-box;width:100%;padding:7px 8px;border-radius:7px;color:var(--texto);font-variant-numeric:tabular-nums;background:transparent;border:1px solid transparent}
+.hoja input.der{text-align:right}
+.hoja input:focus,.hoja select:focus{background:var(--panel2);border-color:#3a3d45}
+.hoja select option{background:var(--panel)}
+.hoja td.mal input,.hoja td.mal select{border-color:rgba(255,90,82,.55);background:rgba(255,90,82,.07)}
+.hoja td.ctl{white-space:nowrap;padding-left:10px;min-width:220px}
+.hoja .x{all:unset;cursor:pointer;color:var(--tenue);padding:4px 8px;border-radius:6px}.hoja .x:hover{color:var(--mal);background:var(--panel2)}
+.hoja-pie{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+.hoja-msg{margin-top:12px;min-height:18px}
+.btn.mini{padding:6px 11px;font-size:12px;font-weight:500;margin-left:4px;text-decoration:none;display:inline-block}
+.modelo{display:flex;align-items:center;gap:14px}
+.mod-col{flex:1;display:flex;flex-direction:column;gap:8px}
+.mod-t{color:var(--tenue);font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.mod-box{background:var(--panel2);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.mod-box b{font-weight:600;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px}
+.mod-box span{color:var(--tenue);font-size:11.5px}
+.mod-box.hecho{border-left:3px solid var(--marca)}
+.mod-flecha{color:var(--marca);font-size:22px}
+details.codigo{margin-top:14px;background:var(--panel2);border-radius:10px;padding:12px 14px}
+details.codigo summary{cursor:pointer;color:var(--suave);font-size:13px}
+details.codigo pre{margin:12px 0 0;font-size:12px;line-height:1.55;color:#d9dadd;overflow:auto;font-family:ui-monospace,Menlo,Consolas,monospace}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;background:var(--panel2);padding:1px 6px;border-radius:5px;color:var(--texto)}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2c33;border-radius:8px}
 @media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--linea)}nav{flex-direction:row;overflow-x:auto;width:100%}aside .pie{display:none}.contenido{padding:22px 16px}.grid,.antes-despues{grid-template-columns:1fr}.kpi+.kpi{border-left:0;padding-left:0}.top h1{font-size:26px}.insight{font-size:18px}}
 </style>
@@ -180,7 +207,7 @@ ots.sort((a,b)=>b.f.localeCompare(a.f));
 
 /* ================== Estado y filtros ================== */
 const ST={ vista:'resumen', pais:'todos', base:'todas', per:30 };
-const VISTAS=[['resumen','Resumen'],['combustible','Combustible'],['mant','Mantenimiento'],['jornada','Jornada de conductores'],['velocidad','Velocidad'],['km','Km recorridos'],['importar','Importar Excel'],['como','Cómo funciona']];
+const VISTAS=[['resumen','Resumen'],['combustible','Combustible'],['mant','Mantenimiento'],['jornada','Jornada de conductores'],['velocidad','Velocidad'],['km','Km recorridos'],['planillas','Planillas'],['importar','Importar Excel'],['powerbi','Power BI'],['como','Cómo funciona']];
 const fmt=(n,d=0)=>Number(n).toLocaleString('es-PY',{minimumFractionDigits:d,maximumFractionDigits:d});
 const usd=n=>'US$ '+fmt(n);
 const fCorta=f=>{const [a,m,d]=f.split('-');return d+'/'+m;};
@@ -205,7 +232,7 @@ function pintarFiltros(){
   const fr=document.getElementById('f-per'); fr.innerHTML='';
   [[7,'7 días'],[30,'30 días'],[90,'90 días'],[120,'4 meses']].forEach(([k,t])=>{ const b=el('button',{class:ST.per===k?'on':''},t); b.onclick=()=>{ST.per=k;render();}; fr.append(b); });
   const ff=fechasF(); document.getElementById('f-rango').textContent='del '+fCorta(ff[0])+' al '+fCorta(ff[ff.length-1])+'/'+ff[ff.length-1].slice(0,4);
-  document.getElementById('filtros').style.display = (ST.vista==='importar'||ST.vista==='como')?'none':'flex';
+  document.getElementById('filtros').style.display = ['importar','como','planillas','powerbi'].includes(ST.vista)?'none':'flex';
   document.getElementById('titulo').textContent = VISTAS.find(v=>v[0]===ST.vista)[1];
 }
 
@@ -506,6 +533,203 @@ V.como=m=>{
    ['Base central','Combustible, mantenimiento, jornadas, velocidad y km en una sola base, con copias de seguridad.'],
    ['Tableros','Estos tableros web y, si lo prefieren, su Power BI conectado directo a la base.']].forEach(([t,d],i)=>{ const p=el('div',{class:'paso'}); p.innerHTML=`<div class="num">0${i+1}</div><b>${t}</b><div style="margin-top:6px">${d}</div>`; fl.append(p); });
   c.append(fl);
+};
+
+/* ================== Planillas: el reemplazo del Excel ================== */
+const PL={hoja:'operacion', filas:{operacion:[],taller:[]}, msg:''};
+const HOJAS={
+  operacion:{titulo:'Operación diaria',sub:'Una fila por camión y día. Reemplaza los Excel de combustible, jornadas, velocidad y km.',
+    cols:[{k:'fecha',t:'Fecha',tipo:'fecha',w:120},{k:'interno',t:'Interno',tipo:'interno',w:90},{k:'conductor',t:'Conductor',tipo:'conductor',w:160},
+      {k:'km',t:'Km',tipo:'num',min:1,max:1500,w:80},{k:'litros',t:'Litros',tipo:'num',min:1,max:900,w:80},{k:'horas',t:'Horas manejo',tipo:'num',min:0,max:24,w:100},{k:'vmax',t:'Vel. máx',tipo:'num',min:0,max:160,w:90}]},
+  taller:{titulo:'Órdenes de trabajo',sub:'Una fila por trabajo del taller. Reemplaza el Excel de mantenimiento.',
+    cols:[{k:'fecha',t:'Fecha',tipo:'fecha',w:120},{k:'interno',t:'Interno',tipo:'interno',w:90},{k:'tipo',t:'Tipo',tipo:'opcion',ops:['Preventivo','Correctivo'],w:130},
+      {k:'tarea',t:'Trabajo',tipo:'texto',w:240},{k:'dias',t:'Días parada',tipo:'num',min:0,max:60,w:100},{k:'costo',t:'Costo US$',tipo:'num',min:0,max:50000,w:100}]},
+};
+function plNum(v){ v=String(v??'').trim().replace(/\s/g,''); if(!v) return NaN; if(v.includes(',')) v=v.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(\.\d{3})+$/.test(v)) v=v.replace(/\./g,''); return Number(v); }
+function plFecha(v){ v=String(v??'').trim(); let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/); if(m) return (m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[0]:v; }
+function plValidar(hoja,f){
+  const e={}, av=[]; const def=HOJAS[hoja];
+  def.cols.forEach(c=>{ const v=f[c.k];
+    if(v===''||v==null){ if(c.k!=='conductor') e[c.k]='Falta'; return; }
+    if(c.tipo==='fecha'){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||isNaN(new Date(v+'T12:00'))) e[c.k]='Fecha inválida'; else if(v>fechas[fechas.length-1]) e[c.k]='Fecha futura'; else if(v<fechas[0]) e[c.k]='Antes del período de la demo'; }
+    if(c.tipo==='interno' && !unidades.some(u=>u.interno===String(v))) e[c.k]='Ese interno no existe';
+    if(c.tipo==='num'){ const n=plNum(v); if(isNaN(n)) e[c.k]='No es un número'; else if(n<c.min||n>c.max) e[c.k]='Fuera de rango ('+c.min+' a '+fmt(c.max)+')'; }
+    if(c.tipo==='opcion' && !c.ops.includes(v)) e[c.k]='Elegí: '+c.ops.join(' o ');
+  });
+  const u=unidades.find(x=>x.interno===String(f.interno));
+  if(hoja==='operacion' && u && !e.fecha && !e.interno){
+    if(reg.some(r=>r.f===f.fecha&&r.interno===u.interno)) e.interno='Ya hay datos de este interno ese día';
+    const km=plNum(f.km), lt=plNum(f.litros);
+    if(!e.km&&!e.litros){ const rend=km/lt; if(rend<u.rendRef*.75) av.push('Consume '+fmt((1-rend/u.rendRef)*100)+' % de más'); if(rend>u.rendRef*1.3) av.push('Rinde demasiado bien: revisar litros o km'); }
+    if(!e.horas&&plNum(f.horas)>CFG.jornadaMax) av.push('Jornada de más de '+CFG.jornadaMax+' h');
+    if(!e.vmax&&plNum(f.vmax)>CFG.velMax) av.push('Superó '+CFG.velMax+' km/h');
+    if(f.conductor && !conductores.some(c=>c.nombre.toLowerCase()===String(f.conductor).trim().toLowerCase())) av.push('Conductor nuevo: se va a dar de alta');
+  }
+  if(hoja==='taller' && u && f.tipo==='Correctivo' && !e.costo && plNum(f.costo)>3000) av.push('Costo alto: pide aprobación');
+  return {e,av};
+}
+function plVacia(hoja){ const o={}; HOJAS[hoja].cols.forEach(c=>o[c.k]=''); return o; }
+V.planillas=m=>{
+  const hoja=PL.hoja, def=HOJAS[hoja];
+  if(!PL.filas[hoja].length) for(let i=0;i<5;i++) PL.filas[hoja].push(plVacia(hoja));
+  const tabs=el('div',{class:'chips',style:'margin-bottom:18px;display:inline-flex'});
+  Object.entries(HOJAS).forEach(([k,d])=>{ const b=el('button',{class:k===hoja?'on':''},d.titulo); b.onclick=()=>{PL.hoja=k;PL.msg='';render();}; tabs.append(b); });
+  m.append(tabs);
+  const c=card(def.titulo,def.sub+' Podés escribir acá o copiar filas de su Excel y pegarlas con Ctrl+V.'); m.append(c);
+  const dlI=el('datalist',{id:'dl-int'}); unidades.forEach(u=>dlI.append(el('option',{value:u.interno},u.modelo+' · '+u.base)));
+  const dlC=el('datalist',{id:'dl-cond'}); conductores.forEach(x=>dlC.append(el('option',{value:x.nombre})));
+  c.append(dlI,dlC);
+  const wrap=el('div',{class:'hoja-wrap'}); const t=el('table',{class:'hoja'}); wrap.append(t); c.append(wrap);
+  const pie=el('div',{class:'hoja-pie'}); c.append(pie);
+  const msg=el('div',{class:'hoja-msg'}); msg.innerHTML=PL.msg; c.append(msg);
+  function pintar(){
+    t.innerHTML=''; const tr=el('tr'); tr.append(el('th',{style:'width:34px'},'#')); def.cols.forEach(cc=>{ const th=el('th',{},cc.t); th.style.minWidth=cc.w+'px'; tr.append(th); }); tr.append(el('th',{},'Control'),el('th')); t.append(tr);
+    let nErr=0,nAv=0,nOk=0;
+    PL.filas[hoja].forEach((f,ri)=>{
+      const vacia=def.cols.every(cc=>!String(f[cc.k]??'').trim());
+      const {e,av}=vacia?{e:{},av:[]}:plValidar(hoja,f);
+      if(!vacia){ if(Object.keys(e).length) nErr++; else { nOk++; if(av.length) nAv++; } }
+      const r=el('tr'); r.append(el('td',{class:'num'},String(ri+1)));
+      def.cols.forEach((cc,ci)=>{ const td=el('td'); let inp;
+        if(cc.tipo==='opcion'){ inp=el('select'); inp.append(el('option',{value:''},'—')); cc.ops.forEach(o=>inp.append(el('option',{value:o},o))); inp.value=f[cc.k]||''; }
+        else { inp=el('input',{type:'text',spellcheck:'false'}); inp.value=f[cc.k]??''; if(cc.tipo==='interno') inp.setAttribute('list','dl-int'); if(cc.tipo==='conductor') inp.setAttribute('list','dl-cond'); if(cc.tipo==='num') inp.classList.add('der'); if(cc.tipo==='fecha') inp.placeholder='dd/mm/aaaa'; }
+        if(e[cc.k]){ td.classList.add('mal'); td.title=e[cc.k]; }
+        if(cc.tipo==='fecha'&&/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) inp.value=inp.value.split('-').reverse().join('/');
+        inp.dataset.r=ri; inp.dataset.c=ci;
+        inp.onchange=()=>{ let v=inp.value; if(cc.tipo==='fecha') v=plFecha(v); f[cc.k]=v; pintar(); foco(ri,ci); };
+        inp.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); inp.onchange(); if(ri===PL.filas[hoja].length-1) PL.filas[hoja].push(plVacia(hoja)), pintar(); foco(ri+1,ci); } };
+        inp.onpaste=ev=>{ const txt=(ev.clipboardData||window.clipboardData).getData('text'); if(!/[\t\n]/.test(txt)) return; ev.preventDefault(); pegar(txt,ri,ci); };
+        td.append(inp); r.append(td); });
+      const ctl=el('td',{class:'ctl'});
+      if(vacia) ctl.innerHTML='';
+      else if(Object.keys(e).length) ctl.innerHTML=`<span class="badge b-mal">${Object.values(e)[0]}</span>`;
+      else if(av.length) ctl.innerHTML=`<span class="badge b-aviso" title="${av.join(' · ')}">${av[0]}${av.length>1?' (+'+(av.length-1)+')':''}</span>`;
+      else ctl.innerHTML='<span class="badge b-ok">Listo</span>';
+      const del=el('td'); const bd=el('button',{class:'x',title:'Borrar fila'},'×'); bd.onclick=()=>{ PL.filas[hoja].splice(ri,1); pintar(); }; del.append(bd);
+      r.append(ctl,del); t.append(r);
+    });
+    pie.innerHTML='';
+    const res=el('div',{class:'nota'}); res.innerHTML=`<b style="color:var(--texto)">${nOk}</b> listas${nAv?` · <span style="color:var(--aviso)">${nAv} con aviso</span>`:''}${nErr?` · <span style="color:var(--mal)">${nErr} con errores</span>`:''}`;
+    const bA=el('button',{class:'btn sec'},'+ Fila'); bA.onclick=()=>{ PL.filas[hoja].push(plVacia(hoja)); pintar(); foco(PL.filas[hoja].length-1,0); };
+    const bE=el('button',{class:'btn sec'},'Cargar ejemplo'); bE.onclick=ejemplo;
+    const bV=el('button',{class:'btn sec'},'Vaciar'); bV.onclick=()=>{ PL.filas[hoja]=[]; PL.msg=''; render(); };
+    const bG=el('button',{class:'btn'},'Guardar '+nOk+' fila'+(nOk===1?'':'s')); if(!nOk) bG.style.opacity=.4; bG.onclick=guardar;
+    const sp=el('div',{style:'flex:1'}); pie.append(res,sp,bA,bE,bV,bG);
+  }
+  function foco(r,c2){ const i=t.querySelector(`[data-r="${r}"][data-c="${c2}"]`); if(i) i.focus(); }
+  function pegar(txt,r0,c0){
+    const filas=txt.replace(/\r/g,'').split('\n').filter((l,i,a)=>l.trim()||i<a.length-1).filter(l=>l.trim());
+    filas.forEach((l,i)=>{ const celdas=l.split('\t'); const ri=r0+i; while(PL.filas[hoja].length<=ri) PL.filas[hoja].push(plVacia(hoja));
+      celdas.forEach((v,j)=>{ const cc=def.cols[c0+j]; if(!cc) return; v=v.trim(); if(cc.tipo==='fecha') v=plFecha(v); if(cc.tipo==='opcion'){ const o=cc.ops.find(o=>o.toLowerCase().startsWith(v.toLowerCase().slice(0,4))); v=o||v; } PL.filas[hoja][ri][cc.k]=v; }); });
+    PL.msg=`<span class="badge b-ok">Se pegaron ${filas.length} filas</span>`; msg.innerHTML=PL.msg; pintar();
+  }
+  function ejemplo(){
+    const d=fechas[fechas.length-1], d2=fechas[fechas.length-2];
+    const ocup=new Set(reg.filter(r=>r.f===d).map(r=>r.interno)); const libres=unidades.filter(u=>!ocup.has(u.interno));
+    if(hoja==='operacion'){
+      const ej=libres.slice(0,5).map((u,i)=>({fecha:d,interno:u.interno,conductor:condDe(u.conductor).nombre,km:String(420+i*37),litros:String(Math.round((420+i*37)/u.rendRef*(i===2?1.45:1))),horas:String(i===3?'10,5':'7,2'),vmax:String(i===4?97:86)}));
+      ej.push({fecha:d2,interno:'999',conductor:'',km:'500',litros:'180',horas:'8',vmax:'85'});
+      PL.filas[hoja]=ej;
+    } else {
+      PL.filas[hoja]=[{fecha:d,interno:unidades[0].interno,tipo:'Preventivo',tarea:'Service 30.000 km',dias:'1',costo:'640'},{fecha:d,interno:unidades[3].interno,tipo:'Correctivo',tarea:'Cambio de embrague',dias:'3',costo:'4200'},{fecha:d,interno:unidades[5].interno,tipo:'Correctivo',tarea:'Luces',dias:'',costo:'90'}];
+    }
+    PL.msg='<span class="nota">Ejemplo cargado: mirá la columna Control, el sistema ya marca errores y avisos antes de guardar.</span>'; render();
+  }
+  function guardar(){
+    const ok=[], quedan=[];
+    PL.filas[hoja].forEach(f=>{ const vacia=def.cols.every(cc=>!String(f[cc.k]??'').trim()); if(vacia) return; const {e}=plValidar(hoja,f); (Object.keys(e).length?quedan:ok).push(f); });
+    if(!ok.length){ PL.msg='<span class="badge b-mal">No hay filas listas para guardar</span>'; render(); return; }
+    ok.forEach(f=>{ const u=unidades.find(x=>x.interno===String(f.interno)); const idx=fechas.indexOf(f.fecha);
+      if(hoja==='operacion'){ let c=conductores.find(x=>x.nombre.toLowerCase()===String(f.conductor||'').trim().toLowerCase());
+        if(!c && f.conductor){ c={id:'C'+(conductores.length+1),nombre:String(f.conductor).trim(),pais:u.pais,base:u.base}; conductores.push(c); }
+        const vm=plNum(f.vmax); reg.push({f:f.fecha,idx,interno:u.interno,pais:u.pais,base:u.base,cond:(c||condDe(u.conductor)).id,km:plNum(f.km),litros:plNum(f.litros),horas:plNum(f.horas),vmax:vm,excesos:vm>CFG.velMax?Math.max(1,Math.round((vm-CFG.velMax)/4)):0});
+      } else { ots.unshift({n:Math.max(...ots.map(o=>o.n))+1,f:f.fecha,idx,interno:u.interno,pais:u.pais,base:u.base,tipo:f.tipo,tarea:f.tarea,dias:plNum(f.dias)||0,costo:plNum(f.costo)}); }
+    });
+    ots.sort((a,b)=>b.f.localeCompare(a.f));
+    PL.filas[hoja]=quedan;
+    PL.msg=`<span class="badge b-ok">Se guardaron ${ok.length} filas</span>${quedan.length?` <span class="badge b-aviso">${quedan.length} quedaron para corregir</span>`:''} <span class="nota">· Ya se ven en los tableros${hoja==='operacion'?' de Resumen, Combustible, Jornada y Velocidad':' de Mantenimiento'}. En el sistema real quedan en la base, con quién y cuándo las cargó.</span>`;
+    render();
+  }
+  pintar();
+  const ay=card('Por qué esto reemplaza al Excel'); ay.style.marginTop='16px'; m.append(ay);
+  ay.append(Object.assign(el('div',{class:'flujo'}),{innerHTML:[
+    ['Controla al cargar','Un interno que no existe, una fecha imposible, un dato repetido o un consumo raro se marcan en el momento, no cuando el tablero ya salió mal.'],
+    ['Nunca se rompe','Los datos van a una base, no a un archivo. No hay límite de filas ni fórmulas que se arrastran mal.'],
+    ['Varios a la vez','Paraguay y Argentina cargan al mismo tiempo, cada uno en su base, sin pisarse ni mandarse archivos.'],
+    ['Queda registro','Cada fila guarda quién la cargó y cuándo. Si alguien corrige un dato, queda el antes y el después.']].map(([a,b],i)=>`<div class="paso"><div class="num">0${i+1}</div><b>${a}</b><div style="margin-top:6px">${b}</div></div>`).join('')}));
+};
+
+/* ================== Power BI ================== */
+const PBI_TIPOS={
+  unidades:{interno:'text',pais:'text',base:'text',tipo:'text',modelo:'text',anio:'Int64.Type',odometro_km:'Int64.Type',km_desde_ultimo_service:'Int64.Type',rendimiento_referencia_km_l:'number'},
+  conductores:{conductor_id:'text',nombre:'text',pais:'text',base:'text'},
+  bases:{base:'text',pais:'text',pais_nombre:'text'},
+  calendario:{fecha:'date',anio:'Int64.Type',mes:'Int64.Type',mes_nombre:'text',anio_mes:'text',semana_iso:'Int64.Type',dia_semana:'text',es_domingo:'Int64.Type'},
+  operacion_diaria:{fecha:'date',interno:'text',conductor_id:'text',pais:'text',base:'text',km:'number',litros:'number',rendimiento_km_l:'number',costo_combustible_usd:'number',horas_manejo:'number',jornada_excedida:'Int64.Type',velocidad_maxima_kmh:'number',excesos_velocidad:'Int64.Type'},
+  ordenes_trabajo:{ot:'Int64.Type',fecha:'date',interno:'text',pais:'text',base:'text',tipo:'text',trabajo:'text',dias_parada:'Int64.Type',costo_usd:'number'},
+};
+function pbiM(host,clave,tabla){
+  const tipos=Object.entries(PBI_TIPOS[tabla]).map(([k,v])=>`{"${k}", ${v.includes('.')?v:'type '+v}}`).join(', ');
+  return `let
+    Origen = Csv.Document(
+        Web.Contents("${host}", [
+            RelativePath = "demo/ast/datos/${tabla}.csv",
+            Query = [clave = "${clave}"]
+        ]),
+        [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]
+    ),
+    Encabezados = Table.PromoteHeaders(Origen, [PromoteAllScalars = true]),
+    Tipos = Table.TransformColumnTypes(Encabezados, {${tipos}}, "en-US")
+in
+    Tipos`;
+}
+function copiar(txt,btn){ const ok=()=>{ const t=btn.textContent; btn.textContent='Copiado ✓'; setTimeout(()=>btn.textContent=t,1500); };
+  if(navigator.clipboard&&window.isSecureContext) navigator.clipboard.writeText(txt).then(ok,()=>fallback()); else fallback();
+  function fallback(){ const ta=el('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity=0; document.body.append(ta); ta.select(); try{document.execCommand('copy'); ok();}catch(e){} ta.remove(); } }
+V.powerbi=m=>{
+  const intro=el('p',{class:'insight'}); intro.innerHTML='Su Power BI <b>se sigue usando igual</b>. Lo único que cambia es de dónde lee: en vez de varios Excel pesados, lee <span class="hl">una sola fuente ordenada</span> que nunca se rompe.'; m.append(intro);
+  const g=el('div',{class:'grid'}); m.append(g);
+  const cM=card('Modelo de datos','Así llegan las tablas a Power BI: ya relacionadas, listas para armar tableros'); g.append(cM);
+  cM.append(Object.assign(el('div',{class:'modelo'}),{innerHTML:`
+    <div class="mod-col"><div class="mod-t">Dimensiones</div>${['unidades','conductores','bases','calendario'].map(t=>`<div class="mod-box"><b>${t}</b><span>${Object.keys(PBI_TIPOS[t]).slice(0,3).join(' · ')}…</span></div>`).join('')}</div>
+    <div class="mod-flecha">→</div>
+    <div class="mod-col"><div class="mod-t">Hechos</div>${['operacion_diaria','ordenes_trabajo'].map(t=>`<div class="mod-box hecho"><b>${t}</b><span>${Object.keys(PBI_TIPOS[t]).length} columnas</span></div>`).join('')}
+    <div class="nota" style="margin-top:8px">Se relacionan por <b style="color:var(--texto)">interno</b>, <b style="color:var(--texto)">conductor_id</b>, <b style="color:var(--texto)">base</b> y <b style="color:var(--texto)">fecha</b>.</div></div>`}));
+  const cP=card('Por qué no se rompe más','Lo que cambia frente a los Excel'); g.append(cP);
+  cP.append(Object.assign(el('ul',{class:'alertas'}),{innerHTML:[
+    ['Sin límite de filas','Una hoja de Excel tiene un tope de 1.048.576 filas. La base no.'],
+    ['Datos ya validados','Lo que llega a Power BI pasó los controles al cargarse: no hay internos inventados ni fechas mal escritas.'],
+    ['Sin gateway','La conexión es web por https, así que el refresco programado de Power BI funciona sin instalar nada en una PC de la empresa.'],
+    ['Filtro por fecha','Se puede pedir solo un período (desde/hasta), así el modelo de Power BI no crece de más.']].map(([a,b])=>`<li><span class="ico" style="background:var(--ok)"></span><div><b>${a}</b>. ${b}</div></li>`).join('')}));
+  const cC=card('Conectar Power BI','Esto es una conexión real: Power BI Desktop puede leer estas tablas ahora mismo'); cC.style.gridColumn='1/-1'; g.append(cC);
+  const cuerpo=el('div'); cC.append(cuerpo);
+  const enServidor=/^https?:$/.test(location.protocol) && location.pathname.startsWith('/demo/ast');
+  if(!enServidor){ cuerpo.innerHTML='<p class="nota">Esta copia se abrió como archivo, sin el servidor. Para ver la conexión en vivo, abrí la demo desde el sistema (menú Proyectos → Demo AST).</p>'; return; }
+  cuerpo.innerHTML='<p class="nota">Cargando la conexión…</p>';
+  fetch('/demo/ast/clave',{credentials:'same-origin'}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(k=>{
+    const host=k.base.replace(/\/demo\/ast\/datos$/,'');
+    cuerpo.innerHTML='';
+    const pasos=el('div',{class:'flujo',style:'margin:0 0 18px'});
+    pasos.innerHTML=[['Abrir Power BI Desktop','Inicio → <b>Obtener datos</b> → <b>Consulta en blanco</b>.'],['Pegar la consulta','En <b>Editor avanzado</b>, pegar el código de la tabla (botón Copiar M) y Aceptar.'],['Repetir por tabla','Una consulta por tabla. Power BI arma solo las relaciones por los nombres de columna.'],['Publicar y programar','En el servicio: credenciales <b>Anónimo</b>, privacidad <b>Organizativo</b>. No hace falta gateway.']]
+      .map(([a,b],i)=>`<div class="paso"><div class="num">PASO ${i+1}</div><b>${a}</b><div style="margin-top:6px">${b}</div></div>`).join('');
+    cuerpo.append(pasos);
+    const tw=el('div',{class:'tabla-wrap',style:'max-height:none'}); const t=el('table'); tw.append(t); cuerpo.append(tw);
+    t.innerHTML='<tr><th>Tabla</th><th>Tipo</th><th>Contenido</th><th class="n">Filas</th><th></th></tr>';
+    const url=(tb,f)=>`${k.base}/${tb}.${f}?clave=${k.clave}`;
+    Object.entries(k.tablas).forEach(([tb,info])=>{
+      const r=el('tr'); r.innerHTML=`<td><b style="color:var(--texto)">${tb}</b></td><td>${info.tipo}</td><td>${info.desc}</td><td class="n" data-filas="${tb}">…</td>`;
+      const acc=el('td',{class:'n',style:'white-space:nowrap'});
+      const b1=el('button',{class:'btn sec mini'},'Copiar M'); b1.onclick=()=>copiar(pbiM(host,k.clave,tb),b1);
+      const b2=el('button',{class:'btn sec mini'},'Copiar URL'); b2.onclick=()=>copiar(url(tb,'csv'),b2);
+      const a=el('a',{class:'btn sec mini',href:url(tb,'csv'),target:'_blank',rel:'noopener'},'Ver CSV');
+      acc.append(b1,b2,a); r.append(acc); t.append(r);
+      fetch(url(tb,'csv'),{method:'GET'}).then(x=>{ const n=x.headers.get('X-Filas'); const td=t.querySelector(`[data-filas="${tb}"]`); if(td) td.textContent=n?fmt(+n):'—'; });
+    });
+    const ej=el('details',{class:'codigo'}); ej.innerHTML=`<summary>Ver ejemplo de consulta (operacion_diaria)</summary><pre>${pbiM(host,k.clave,'operacion_diaria').replace(/</g,'&lt;')}</pre>`;
+    cuerpo.append(ej);
+    const nota=el('p',{class:'nota',style:'margin-top:14px'}); nota.innerHTML='Para traer solo un período agregá <b style="color:var(--texto)">desde</b> y <b style="color:var(--texto)">hasta</b> en <i>Query</i>, por ejemplo <code>Query = [clave = "…", desde = "2026-11-01"]</code>. La clave es solo para esta demo; en su sistema cada empresa tiene la suya y se puede cambiar cuando quieran.';
+    cuerpo.append(nota);
+  }).catch(()=>{ cuerpo.innerHTML='<p class="nota">No se pudo obtener la conexión. Entrá con el usuario administrador.</p>'; });
 };
 
 function render(){ pintarFiltros(); const m=document.getElementById('main'); m.innerHTML=''; ocultarTip(); V[ST.vista](m); }

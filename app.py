@@ -278,6 +278,8 @@ from corp_propuestas import bp_corp_propuestas
 app.register_blueprint(bp_corp_propuestas)
 from respaldo import bp_respaldo
 app.register_blueprint(bp_respaldo)
+from demo_ast import bp_demo_ast
+app.register_blueprint(bp_demo_ast)
 # Agencias de venta de pasajes: fichas, contratos con versiones, papeles y vencimientos
 from agencias import bp_agencias, init_agencias
 init_agencias()
@@ -555,23 +557,6 @@ def api_mis_permisos():
     return jsonify({"borra_ots": _puede_borrar_ots_sesion(), "edita_km": _puede_editar_km_sesion()})
 
 
-@app.route("/demo/ast")
-@app.route("/demo/ast/")
-def demo_ast():
-    """Demo para América Sur Transportes, alojada acá de forma temporal hasta
-    que tengan su propio hosting. Es un HTML con datos inventados: no lee ni
-    escribe nada de la base de La Santaniana. Solo la ve el admin."""
-    if session.get("rol") != "admin":          # solo el administrador
-        return redirect("/")
-    ruta = os.path.join(os.path.dirname(os.path.abspath(__file__)), "demos", "ast", "index.html")
-    if not os.path.isfile(ruta):
-        return "No encontrado", 404
-    r = send_file(ruta, mimetype="text/html")
-    r.headers["Cache-Control"] = "no-cache"
-    r.headers["X-Robots-Tag"] = "noindex, nofollow"
-    return r
-
-
 @app.before_request
 def proteger_rutas():
     """Exige login para todo, excepto las rutas públicas y archivos estáticos."""
@@ -579,6 +564,9 @@ def proteger_rutas():
     if p == "/login" or p == "/api/login":
         return None
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
+        return None
+    # Datos de la demo de AST para Power BI: piden su propia clave (demo_ast.py)
+    if p == "/demo/ast/datos" or p.startswith("/demo/ast/datos/"):
         return None
     if p.startswith("/static/"):
         return None
