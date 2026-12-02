@@ -485,8 +485,8 @@ def _pagina_login(error="", usuario=""):
 <style>
 *{{box-sizing:border-box}}html,body{{margin:0;height:100%;background:#0c0d0f;color:#f3f3f4;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}}
 .wrap{{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr}}
-.lado{{position:relative;overflow:hidden;padding:56px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 90% at 0% 100%,rgba(215,137,47,.28),transparent 60%),#111215;border-right:1px solid #24262c}}
-.lado img{{height:54px;align-self:flex-start}}
+.lado{{position:relative;overflow:hidden;padding:56px;display:flex;align-items:center;justify-content:center;background:radial-gradient(120% 90% at 0% 100%,rgba(215,137,47,.22),transparent 60%),#111215;border-right:1px solid #24262c}}
+.lado img{{width:min(340px,70%);height:auto}}
 .lado h1{{font-size:clamp(30px,3.4vw,46px);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:0 0 14px;max-width:520px}}
 .lado p{{color:#a3a7b0;font-size:16px;line-height:1.6;max-width:460px;margin:0}}
 .lado small{{color:#6c717c;font-size:12px}}
@@ -502,11 +502,9 @@ button{{width:100%;padding:14px;border:0;border-radius:999px;background:#d7892f;
 button:hover{{filter:brightness(1.07)}}
 .err{{background:rgba(255,90,82,.1);color:#ff8a83;border:1px solid rgba(255,90,82,.3);padding:10px 12px;border-radius:10px;font-size:13.5px;margin-bottom:18px}}
 .pie{{margin-top:26px;color:#6c717c;font-size:12px;text-align:center}}
-@media (max-width:820px){{.wrap{{grid-template-columns:1fr}}.lado{{padding:32px;min-height:240px;border-right:0;border-bottom:1px solid #24262c}}.lado h1{{font-size:28px}}}}
+@media (max-width:820px){{.wrap{{grid-template-columns:1fr}}.lado{{padding:40px 32px;min-height:180px;border-right:0;border-bottom:1px solid #24262c}}.lado img{{width:min(240px,70%)}}}}
 </style></head><body><div class="wrap">
-<section class="lado"><div class="gota"></div>{f'<img src="data:image/png;base64,{logo}" alt="ANJORO">' if logo else '<b>ANJORO</b>'}
-<div><h1>Centro de control de flota</h1><p>Del Excel a Power BI, con los datos controlados en el medio. Paraguay y Argentina en un solo lugar.</p></div>
-<small>Acceso privado para el equipo de ANJORO</small></section>
+<section class="lado">{f'<img src="data:image/png;base64,{logo}" alt="ANJORO">' if logo else '<b>ANJORO</b>'}</section>
 <section class="form"><form method="post" action="/anjoro" autocomplete="on">
 <h2>Iniciar sesión</h2><p class="sub">Ingresá con el usuario que te pasaron.</p>{aviso}
 <input type="hidden" name="csrf" value="{token}">
