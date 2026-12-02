@@ -406,9 +406,26 @@ def odata_count(clave, tabla):
 
 
 # ── Acceso propio de ANJORO ───────────────────────────────────────────────────
-# Link: /anjoro. Usuario y contraseña en variables de entorno de Render
-# (ANJORO_USUARIO, ANJORO_CLAVE): nunca en el código. Esa sesión NO tiene
+# Link: /anjoro. Usuarios y contraseñas en la variable de entorno de Render
+# ANJORO_USUARIOS ("usuario:clave,usuario:clave"): nunca en el código. Esa sesión NO tiene
 # usuario_id, así que no abre nada de La Santaniana (ver proteger_rutas en app.py).
+def _usuarios_anjoro():
+    """Usuarios del acceso de ANJORO, desde Render:
+    ANJORO_USUARIOS = "admin:clave1,celeste:clave2"  (también acepta ; o saltos de línea)
+    Sigue aceptando el formato viejo ANJORO_USUARIO + ANJORO_CLAVE."""
+    us = {}
+    crudo = os.environ.get("ANJORO_USUARIOS", "")
+    for par in crudo.replace(";", ",").replace("\n", ",").split(","):
+        if ":" in par:
+            u, c = par.split(":", 1)
+            if u.strip() and c:
+                us[u.strip().lower()] = c.strip()
+    u1, c1 = os.environ.get("ANJORO_USUARIO", "").strip(), os.environ.get("ANJORO_CLAVE", "")
+    if u1 and c1:
+        us.setdefault(u1.lower(), c1)
+    return us
+
+
 def _puede_ver():
     return session.get("rol") == "admin" or session.get("anjoro") is True
 
@@ -449,7 +466,7 @@ def _pagina_login(error="", usuario=""):
     from html import escape
     token = secrets.token_urlsafe(24)
     session["anjoro_csrf"] = token
-    configurado = bool(os.environ.get("ANJORO_USUARIO") and os.environ.get("ANJORO_CLAVE"))
+    configurado = bool(_usuarios_anjoro())
     logo = _logo_b64()
     aviso = (f'<div class="err">{escape(error)}</div>' if error else "")
     if not configurado:
@@ -508,17 +525,20 @@ def anjoro_login():
         return _pagina_login("Demasiados intentos. Probá de nuevo en unos minutos.")
     if not hmac.compare_digest(request.form.get("csrf", ""), session.pop("anjoro_csrf", "") or "x"):
         return _pagina_login("La página venció. Volvé a intentar.")
-    u_ok, c_ok = os.environ.get("ANJORO_USUARIO", ""), os.environ.get("ANJORO_CLAVE", "")
+    usuarios = _usuarios_anjoro()
     usuario = request.form.get("usuario", "").strip()
     clave = request.form.get("clave", "")
-    if not (u_ok and c_ok):
+    if not usuarios:
         return _pagina_login()
-    bien = hmac.compare_digest(usuario.lower().encode(), u_ok.lower().encode()) & hmac.compare_digest(clave.encode(), c_ok.encode())
+    esperada = usuarios.get(usuario.lower(), "")
+    # se compara siempre (aunque el usuario no exista) para no delatar cuáles existen
+    bien = hmac.compare_digest(clave.encode(), (esperada or secrets.token_hex(16)).encode()) and bool(esperada)
     if not bien:
         _fallo(ip)
         return _pagina_login("Usuario o contraseña incorrectos.", usuario)
     _INTENTOS.pop(ip, None)
     session["anjoro"] = True
+    session["anjoro_usuario"] = usuario.lower()[:40]
     session.permanent = True
     try:
         from database import registrar_auditoria
@@ -532,6 +552,7 @@ def anjoro_login():
 @bp_demo_anjoro.route("/anjoro/salir")
 def anjoro_salir():
     session.pop("anjoro", None)
+    session.pop("anjoro_usuario", None)
     if "usuario_id" not in session:
         session.clear()
     return redirect("/anjoro")
@@ -542,4 +563,5 @@ def anjoro_yo():
     if not _puede_ver():
         return jsonify({"error": "Sin permiso"}), 403
     return jsonify({"anjoro": session.get("anjoro") is True and "usuario_id" not in session,
+                    "usuario": session.get("anjoro_usuario"),
                     "admin": session.get("rol") == "admin"})
