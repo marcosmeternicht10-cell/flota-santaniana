@@ -574,6 +574,7 @@ def anjoro_salir():
 def anjoro_yo():
     if not _puede_ver():
         return jsonify({"error": "Sin permiso"}), 403
-    return jsonify({"anjoro": session.get("anjoro") is True and "usuario_id" not in session,
-                    "usuario": session.get("anjoro_usuario"),
+    es_anjoro = session.get("anjoro") is True and "usuario_id" not in session
+    return jsonify({"anjoro": es_anjoro,
+                    "usuario": session.get("anjoro_usuario") if es_anjoro else (session.get("nombre") or session.get("usuario")),
                     "admin": session.get("rol") == "admin"})

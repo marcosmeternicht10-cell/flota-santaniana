@@ -26,6 +26,15 @@ nav button:hover{background:var(--panel);color:var(--texto)}
 nav button.on{background:var(--panel2);color:var(--texto)}
 nav button .pt{width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
 nav button.on .pt{background:var(--marca);box-shadow:0 0 10px var(--marca)}
+aside .sesion{margin-top:auto;background:var(--panel);border-radius:14px;padding:12px;display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center}
+aside .sesion .av{width:34px;height:34px;border-radius:50%;background:rgba(215,137,47,.18);color:var(--marca);display:grid;place-items:center;font-weight:700}
+aside .sesion .ses-t{min-width:0}
+aside .sesion .ses-t b{display:block;font-size:13.5px;font-weight:600;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+aside .sesion .ses-t span{color:var(--tenue);font-size:11.5px}
+aside .sesion .salir{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;margin:0;padding:8px;border-radius:9px;color:var(--suave);font-size:13px;text-decoration:none;background:var(--panel2)}
+aside .sesion .salir:hover{color:var(--texto);background:#25272d}
+aside .sesion .salir svg.i{width:16px;height:16px}
+aside .sesion+.pie{margin-top:0}
 aside .salir{margin-top:auto;color:var(--suave);font-size:13px;text-decoration:none;padding:10px 12px;border-radius:10px}aside .salir:hover{background:var(--panel);color:var(--texto)}
 aside .salir+.pie{margin-top:0}
 aside .pie{margin-top:auto;color:var(--tenue);font-size:11.5px;line-height:1.5}
@@ -281,7 +290,7 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 @media (max-width:860px){.paso-pbi{grid-template-columns:1fr}.ciclo-f{transform:rotate(90deg);justify-content:center;width:100%}}
 @media (prefers-reduced-motion:reduce){.linea-mod{stroke-dashoffset:0}.v-aj{opacity:1}}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2c33;border-radius:8px}
-@media (max-width:900px){.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--linea)}nav{flex-direction:row;overflow-x:auto;width:100%}aside .pie{display:none}.contenido{padding:22px 16px}.grid,.antes-despues{grid-template-columns:1fr}.kpi+.kpi{border-left:0;padding-left:0}.top h1{font-size:26px}.insight{font-size:18px}}
+@media (max-width:900px){aside .sesion{margin-top:0;width:100%}.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--linea)}nav{flex-direction:row;overflow-x:auto;width:100%}aside .pie{display:none}.contenido{padding:22px 16px}.grid,.antes-despues{grid-template-columns:1fr}.kpi+.kpi{border-left:0;padding-left:0}.top h1{font-size:26px}.insight{font-size:18px}}
 </style>
 </head>
 <body>
@@ -1021,8 +1030,15 @@ function render(){ pintarFiltros(); const m=document.getElementById('main'); m.i
 render();
 traerImportados();
 // Si entró alguien de ANJORO (no el admin), mostrarle el botón para salir
-if(enServidor) fetch('/demo/anjoro/yo',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.anjoro) return;
-  const pie=document.querySelector('aside .pie'); const a=el('a',{href:'/anjoro/salir',class:'salir'},'Cerrar sesión'); pie.parentNode.insertBefore(a,pie); }).catch(()=>{});
+// Quién está conectado y cómo salir
+if(enServidor) fetch('/demo/anjoro/yo',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.usuario) return;
+  const nom=String(j.usuario); const ini=nom.trim().charAt(0).toUpperCase()||'?';
+  const caja=el('div',{class:'sesion'});
+  caja.innerHTML=`<span class="av">${esc(ini)}</span><div class="ses-t"><b>${esc(nom)}</b><span>${j.anjoro?'ANJORO':'Administrador'}</span></div>`;
+  const a=el('a',{href:j.anjoro?'/anjoro/salir':'/',class:'salir',title:j.anjoro?'Cerrar sesión':'Volver al sistema'});
+  a.innerHTML=j.anjoro?'<svg class="i" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg><span>Cerrar sesión</span>':'<span>Volver al sistema</span>';
+  caja.append(a);
+  const pie=document.querySelector('aside .pie'); pie.parentNode.insertBefore(caja,pie); }).catch(()=>{});
 // Si sueltan el archivo fuera del recuadro, que no lo abra el navegador: va al importador
 ['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{ if(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files')){ e.preventDefault();
   if(t==='drop'){ const f=e.dataTransfer.files[0]; if(ST.vista!=='importar'){ ST.vista='importar'; render(); } setTimeout(()=>IMP.leer&&IMP.leer(f),0); } } }));
