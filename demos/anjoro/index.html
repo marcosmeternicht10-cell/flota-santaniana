@@ -26,6 +26,8 @@ nav button:hover{background:var(--panel);color:var(--texto)}
 nav button.on{background:var(--panel2);color:var(--texto)}
 nav button .pt{width:6px;height:6px;border-radius:50%;background:transparent;flex:none}
 nav button.on .pt{background:var(--marca);box-shadow:0 0 10px var(--marca)}
+aside .salir{margin-top:auto;color:var(--suave);font-size:13px;text-decoration:none;padding:10px 12px;border-radius:10px}aside .salir:hover{background:var(--panel);color:var(--texto)}
+aside .salir+.pie{margin-top:0}
 aside .pie{margin-top:auto;color:var(--tenue);font-size:11.5px;line-height:1.5}
 aside .pie b{color:var(--suave);font-weight:500}
 .contenido{min-width:0;padding:34px 40px 60px;max-width:1440px}
@@ -1018,6 +1020,9 @@ function render(){ pintarFiltros(); const m=document.getElementById('main'); m.i
 
 render();
 traerImportados();
+// Si entró alguien de ANJORO (no el admin), mostrarle el botón para salir
+if(enServidor) fetch('/demo/anjoro/yo',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{ if(!j||!j.anjoro) return;
+  const pie=document.querySelector('aside .pie'); const a=el('a',{href:'/anjoro/salir',class:'salir'},'Cerrar sesión'); pie.parentNode.insertBefore(a,pie); }).catch(()=>{});
 // Si sueltan el archivo fuera del recuadro, que no lo abra el navegador: va al importador
 ['dragover','drop'].forEach(t=>window.addEventListener(t,e=>{ if(e.dataTransfer&&[...(e.dataTransfer.types||[])].includes('Files')){ e.preventDefault();
   if(t==='drop'){ const f=e.dataTransfer.files[0]; if(ST.vista!=='importar'){ ST.vista='importar'; render(); } setTimeout(()=>IMP.leer&&IMP.leer(f),0); } } }));

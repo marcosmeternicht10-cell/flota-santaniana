@@ -19,6 +19,8 @@ import hmac
 import io
 import json
 import os
+import secrets
+import time
 from datetime import date, timedelta
 
 from flask import Blueprint, Response, current_app, jsonify, redirect, request, send_file, session
@@ -165,8 +167,8 @@ def _fecha_param(nombre):
 @bp_demo_anjoro.route("/demo/anjoro")
 @bp_demo_anjoro.route("/demo/anjoro/")
 def demo_anjoro():
-    if session.get("rol") != "admin":
-        return redirect("/")
+    if not _puede_ver():
+        return redirect("/anjoro")
     ruta = os.path.join(_DIR, "index.html")
     if not os.path.isfile(ruta):
         return "No encontrado", 404
@@ -178,7 +180,7 @@ def demo_anjoro():
 
 @bp_demo_anjoro.route("/demo/anjoro/clave")
 def demo_anjoro_clave():
-    if session.get("rol") != "admin":
+    if not _puede_ver():
         return jsonify({"error": "Sin permiso"}), 403
     base = request.host_url.rstrip("/")
     if base.startswith("http://") and "localhost" not in base and "127.0.0.1" not in base:
@@ -236,7 +238,7 @@ def _num(v, lo, hi, opcional=False):
 @bp_demo_anjoro.route("/demo/anjoro/importar", methods=["GET", "POST", "DELETE"])
 def demo_anjoro_importar():
     """Recibe filas ya limpias por el importador de la demo (solo admin)."""
-    if session.get("rol") != "admin":
+    if not _puede_ver():
         return jsonify({"error": "Sin permiso"}), 403
     if request.method == "GET":
         return jsonify({"operacion": list(_IMPORT["operacion"].values()),
@@ -400,3 +402,144 @@ def odata_count(clave, tabla):
     if not _clave_ruta_ok(clave) or tabla not in _ODATA:
         return _odata_error("404", "No encontrado", 404)
     return _odata_resp(str(len(TABLAS[tabla][2](_datos(), None, None)[1])), mimetype="text/plain")
+
+
+
+# ── Acceso propio de ANJORO ───────────────────────────────────────────────────
+# Link: /anjoro. Usuario y contraseña en variables de entorno de Render
+# (ANJORO_USUARIO, ANJORO_CLAVE): nunca en el código. Esa sesión NO tiene
+# usuario_id, así que no abre nada de La Santaniana (ver proteger_rutas en app.py).
+def _puede_ver():
+    return session.get("rol") == "admin" or session.get("anjoro") is True
+
+
+_INTENTOS = {}          # ip -> [cantidad, desde]
+_MAX_INTENTOS, _VENTANA = 8, 15 * 60
+
+
+def _ip():
+    return (request.headers.get("X-Forwarded-For", "").split(",")[0].strip() or request.remote_addr or "?")
+
+
+def _bloqueado(ip):
+    n, t = _INTENTOS.get(ip, [0, time.time()])
+    if time.time() - t > _VENTANA:
+        _INTENTOS.pop(ip, None)
+        return False
+    return n >= _MAX_INTENTOS
+
+
+def _fallo(ip):
+    n, t = _INTENTOS.get(ip, [0, time.time()])
+    if time.time() - t > _VENTANA:
+        n, t = 0, time.time()
+    _INTENTOS[ip] = [n + 1, t]
+
+
+def _logo_b64():
+    import base64
+    try:
+        with open(os.path.join(_DIR, "logo.png"), "rb") as f:
+            return base64.b64encode(f.read()).decode()
+    except OSError:
+        return ""
+
+
+def _pagina_login(error="", usuario=""):
+    from html import escape
+    token = secrets.token_urlsafe(24)
+    session["anjoro_csrf"] = token
+    configurado = bool(os.environ.get("ANJORO_USUARIO") and os.environ.get("ANJORO_CLAVE"))
+    logo = _logo_b64()
+    aviso = (f'<div class="err">{escape(error)}</div>' if error else "")
+    if not configurado:
+        aviso = '<div class="err">El acceso todavía no está habilitado.</div>'
+    html = f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>ANJORO · Acceso</title>
+<style>
+*{{box-sizing:border-box}}html,body{{margin:0;height:100%;background:#0c0d0f;color:#f3f3f4;font-family:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}}
+.wrap{{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr}}
+.lado{{position:relative;overflow:hidden;padding:56px;display:flex;flex-direction:column;justify-content:space-between;background:radial-gradient(120% 90% at 0% 100%,rgba(215,137,47,.28),transparent 60%),#111215;border-right:1px solid #24262c}}
+.lado img{{height:54px;align-self:flex-start}}
+.lado h1{{font-size:clamp(30px,3.4vw,46px);font-weight:600;letter-spacing:-.035em;line-height:1.1;margin:0 0 14px;max-width:520px}}
+.lado p{{color:#a3a7b0;font-size:16px;line-height:1.6;max-width:460px;margin:0}}
+.lado small{{color:#6c717c;font-size:12px}}
+.gota{{position:absolute;right:-60px;top:18%;width:260px;height:260px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);background:linear-gradient(135deg,rgba(215,137,47,.25),rgba(215,137,47,0));filter:blur(2px)}}
+.form{{display:flex;align-items:center;justify-content:center;padding:40px}}
+form{{width:100%;max-width:360px}}
+form h2{{font-size:24px;font-weight:600;letter-spacing:-.02em;margin:0 0 6px}}
+form .sub{{color:#8a8f99;font-size:14px;margin:0 0 28px}}
+label{{display:block;font-size:12.5px;color:#a3a7b0;margin:0 0 7px}}
+input{{width:100%;padding:13px 14px;border-radius:10px;border:1px solid #2a2c33;background:#16171b;color:#f3f3f4;font:inherit;font-size:15px;margin-bottom:16px;outline:none;transition:border-color .15s}}
+input:focus{{border-color:#d7892f}}
+button{{width:100%;padding:14px;border:0;border-radius:999px;background:#d7892f;color:#fff;font:inherit;font-weight:600;font-size:15px;cursor:pointer;margin-top:6px}}
+button:hover{{filter:brightness(1.07)}}
+.err{{background:rgba(255,90,82,.1);color:#ff8a83;border:1px solid rgba(255,90,82,.3);padding:10px 12px;border-radius:10px;font-size:13.5px;margin-bottom:18px}}
+.pie{{margin-top:26px;color:#6c717c;font-size:12px;text-align:center}}
+@media (max-width:820px){{.wrap{{grid-template-columns:1fr}}.lado{{padding:32px;min-height:240px;border-right:0;border-bottom:1px solid #24262c}}.lado h1{{font-size:28px}}}}
+</style></head><body><div class="wrap">
+<section class="lado"><div class="gota"></div>{f'<img src="data:image/png;base64,{logo}" alt="ANJORO">' if logo else '<b>ANJORO</b>'}
+<div><h1>Centro de control de flota</h1><p>Del Excel a Power BI, con los datos controlados en el medio. Paraguay y Argentina en un solo lugar.</p></div>
+<small>Acceso privado para el equipo de ANJORO</small></section>
+<section class="form"><form method="post" action="/anjoro" autocomplete="on">
+<h2>Iniciar sesión</h2><p class="sub">Ingresá con el usuario que te pasaron.</p>{aviso}
+<input type="hidden" name="csrf" value="{token}">
+<label for="u">Usuario</label><input id="u" name="usuario" value="{escape(usuario)}" autocomplete="username" required autofocus>
+<label for="c">Contraseña</label><input id="c" name="clave" type="password" autocomplete="current-password" required>
+<button type="submit">Entrar</button>
+<div class="pie">ANJORO · Energía en movimiento</div></form></section></div></body></html>"""
+    r = Response(html, mimetype="text/html")
+    r.headers["Cache-Control"] = "no-store"
+    r.headers["X-Robots-Tag"] = "noindex, nofollow"
+    r.headers["X-Frame-Options"] = "DENY"
+    return r
+
+
+@bp_demo_anjoro.route("/anjoro", methods=["GET", "POST"])
+@bp_demo_anjoro.route("/anjoro/", methods=["GET", "POST"])
+def anjoro_login():
+    if request.method == "GET":
+        if _puede_ver():
+            return redirect("/demo/anjoro")
+        return _pagina_login()
+    ip = _ip()
+    if _bloqueado(ip):
+        return _pagina_login("Demasiados intentos. Probá de nuevo en unos minutos.")
+    if not hmac.compare_digest(request.form.get("csrf", ""), session.pop("anjoro_csrf", "") or "x"):
+        return _pagina_login("La página venció. Volvé a intentar.")
+    u_ok, c_ok = os.environ.get("ANJORO_USUARIO", ""), os.environ.get("ANJORO_CLAVE", "")
+    usuario = request.form.get("usuario", "").strip()
+    clave = request.form.get("clave", "")
+    if not (u_ok and c_ok):
+        return _pagina_login()
+    bien = hmac.compare_digest(usuario.lower().encode(), u_ok.lower().encode()) & hmac.compare_digest(clave.encode(), c_ok.encode())
+    if not bien:
+        _fallo(ip)
+        return _pagina_login("Usuario o contraseña incorrectos.", usuario)
+    _INTENTOS.pop(ip, None)
+    session["anjoro"] = True
+    session.permanent = True
+    try:
+        from database import registrar_auditoria
+        registrar_auditoria(usuario="anjoro:" + usuario[:40], rol="anjoro", accion="Ingreso a la demo de ANJORO",
+                            categoria="demo", detalle="ip " + ip)
+    except Exception:
+        pass
+    return redirect("/demo/anjoro")
+
+
+@bp_demo_anjoro.route("/anjoro/salir")
+def anjoro_salir():
+    session.pop("anjoro", None)
+    if "usuario_id" not in session:
+        session.clear()
+    return redirect("/anjoro")
+
+
+@bp_demo_anjoro.route("/demo/anjoro/yo")
+def anjoro_yo():
+    if not _puede_ver():
+        return jsonify({"error": "Sin permiso"}), 403
+    return jsonify({"anjoro": session.get("anjoro") is True and "usuario_id" not in session,
+                    "admin": session.get("rol") == "admin"})

@@ -561,6 +561,9 @@ def api_mis_permisos():
 def proteger_rutas():
     """Exige login para todo, excepto las rutas públicas y archivos estáticos."""
     p = request.path
+    # Con la sesión de ANJORO no se muestra el login de La Santaniana
+    if p == "/login" and session.get("anjoro") and "usuario_id" not in session:
+        return redirect("/demo/anjoro")
     if p == "/login" or p == "/api/login":
         return None
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
@@ -568,6 +571,15 @@ def proteger_rutas():
     # Datos de la demo de ANJORO para Power BI: piden su propia clave (demo_anjoro.py)
     if p == "/demo/anjoro/datos" or p.startswith(("/demo/anjoro/datos/", "/demo/anjoro/odata/")):
         return None
+    # Acceso de ANJORO: su login y su demo se protegen solos (demo_anjoro.py).
+    # Su sesión no tiene usuario_id: si intenta ir a otra parte, vuelve a su demo.
+    if p in ("/anjoro", "/anjoro/", "/anjoro/salir") or p == "/demo/anjoro" or p.startswith("/demo/anjoro/"):
+        return None
+    if session.get("anjoro") and "usuario_id" not in session:
+        if p.startswith("/api/"):
+            return jsonify({"error": "Sin permiso"}), 403
+        if not p.startswith("/static/"):
+            return redirect("/demo/anjoro")
     if p.startswith("/static/"):
         return None
     # Lo que leen Android y la Play Store sin sesión (manifiesto, service worker, privacidad)
