@@ -409,6 +409,14 @@ def odata_count(clave, tabla):
 # Link: /anjoro. Usuarios y contraseñas en la variable de entorno de Render
 # ANJORO_USUARIOS ("usuario:clave,usuario:clave"): nunca en el código. Esa sesión NO tiene
 # usuario_id, así que no abre nada de La Santaniana (ver proteger_rutas en app.py).
+# Usuarios de fábrica (contraseñas cifradas, nunca en texto). Si en Render se
+# carga ANJORO_USUARIOS, esa variable reemplaza a estos.
+_USUARIOS_FABRICA = {
+    "admin": "pbkdf2:sha256:600000$97FGiPdOOuaLNamC$116a29d30625ea8bc7c67b141b4eb306098faefd5bb2079f062fa5eed353c015",
+    "celeste": "pbkdf2:sha256:600000$CgYSAoUjsRbixhOg$9f4fa89687931b31114d003dd17146c6cb8b5f7cb72422a9c46061fb28aee359",
+}
+
+
 def _usuarios_anjoro():
     """Usuarios del acceso de ANJORO, desde Render:
     ANJORO_USUARIOS = "admin:clave1,celeste:clave2"  (también acepta ; o saltos de línea)
@@ -423,7 +431,7 @@ def _usuarios_anjoro():
     u1, c1 = os.environ.get("ANJORO_USUARIO", "").strip(), os.environ.get("ANJORO_CLAVE", "")
     if u1 and c1:
         us.setdefault(u1.lower(), c1)
-    return us
+    return us or dict(_USUARIOS_FABRICA)
 
 
 def _puede_ver():
@@ -531,8 +539,12 @@ def anjoro_login():
     if not usuarios:
         return _pagina_login()
     esperada = usuarios.get(usuario.lower(), "")
-    # se compara siempre (aunque el usuario no exista) para no delatar cuáles existen
-    bien = hmac.compare_digest(clave.encode(), (esperada or secrets.token_hex(16)).encode()) and bool(esperada)
+    if esperada.startswith(("pbkdf2:", "scrypt:")):
+        from werkzeug.security import check_password_hash
+        bien = check_password_hash(esperada, clave)
+    else:
+        # se compara siempre (aunque el usuario no exista) para no delatar cuáles existen
+        bien = hmac.compare_digest(clave.encode(), (esperada or secrets.token_hex(16)).encode()) and bool(esperada)
     if not bien:
         _fallo(ip)
         return _pagina_login("Usuario o contraseña incorrectos.", usuario)
