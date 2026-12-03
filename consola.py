@@ -206,8 +206,8 @@ def _calcular():
 
         # Combustible del mes
         d["combustible"] = {
-            "litros_mes": round(float(_uno(conn, "SELECT SUM(litros) AS n FROM combustible WHERE substr(fecha,1,7) = ?", (mes,), defecto=0) or 0)),
-            "cargas_hoy": _uno(conn, "SELECT COUNT(*) AS n FROM combustible WHERE substr(fecha,1,10) = ?", (hoy_txt,), defecto=0),
+            "litros_mes": round(float(_uno(conn, "SELECT SUM(litros) AS n FROM combustible WHERE substr(fecha,1,7) = ? AND COALESCE(origen,'taller') <> 'rendicion'", (mes,), defecto=0) or 0)),
+            "cargas_hoy": _uno(conn, "SELECT COUNT(*) AS n FROM combustible WHERE substr(fecha,1,10) = ? AND COALESCE(origen,'taller') <> 'rendicion'", (hoy_txt,), defecto=0),
         }
 
         # Corporativos: lo que falta liquidar

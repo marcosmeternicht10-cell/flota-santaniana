@@ -282,7 +282,8 @@ def _por_dia_combustible(conn, desde, hasta):
     """Gasto de combustible por día. Cada carga vale lo que se anotó; si solo
     tiene litros, se valúa al último precio por litro registrado (estimado)."""
     filas = conn.execute("""SELECT substr(fecha,1,10) AS f, litros, precio_litro, costo_total
-                            FROM combustible WHERE substr(fecha,1,10) BETWEEN ? AND ?""",
+                            FROM combustible WHERE substr(fecha,1,10) BETWEEN ? AND ?
+                              AND COALESCE(origen,'taller') <> 'rendicion'""",
                          (desde, hasta)).fetchall()
     try:
         from corporativos import ultimo_precio_litro

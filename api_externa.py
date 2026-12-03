@@ -564,6 +564,9 @@ def ds_combustible(a):
         if origen:
             where.append("origen=?")
             params.append(origen)
+        if origen != "rendicion":
+            # los sobres ya no cuentan (ver SIN_SOBRES en database.py)
+            where.append("COALESCE(origen,'taller') <> 'rendicion'")
         _filtro_coche(conn, a, where, params)
         tot = conn.execute(f"""SELECT COUNT(*) AS n, COALESCE(SUM(litros),0) AS l, COALESCE(SUM(costo_total),0) AS m
                                FROM combustible {_w(where)}""", params).fetchone()

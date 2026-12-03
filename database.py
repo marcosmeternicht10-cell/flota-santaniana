@@ -4128,6 +4128,13 @@ def obtener_cargas_combustible(vehiculo_id=None, desde=None, hasta=None,
     return filas[:limite] if limite else list(filas)
 
 
+# Las cargas de los sobres de la rendición de combustible (origen 'rendicion')
+# ya no se usan (dic 2026): eran el mismo ticket que el chofer ya había cargado
+# desde el celular y duplicaban litros. Quedan guardadas, pero no cuentan en
+# ningún total ni en el consumo.
+SIN_SOBRES = "COALESCE(origen,'taller') <> 'rendicion'"
+
+
 def _calcular_cargas_combustible(vehiculo_id=None, desde=None, hasta=None, vehiculos=None):
     """Las cargas con el consumo de cada tramo ya calculado, de la más nueva a
     la más vieja (ver obtener_cargas_combustible)."""
@@ -4136,7 +4143,7 @@ def _calcular_cargas_combustible(vehiculo_id=None, desde=None, hasta=None, vehic
         SELECT c.*, v.patente, v.marca, v.modelo, v.n_interno
         FROM combustible c
         JOIN vehiculos v ON v.id = c.vehiculo_id
-        WHERE 1=1
+        WHERE COALESCE(c.origen,'taller') <> 'rendicion'
     """
     params = []
     if vehiculo_id:

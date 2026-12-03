@@ -14656,7 +14656,7 @@ async function renderCorpCombustible() {
   content.innerHTML = `
     <div class="page-header">
       <h1><i class="ti ti-gas-station"></i> Combustible corporativos</h1>
-      <p>Todas las cargas de combustible: las que hacen los choferes desde el celular y las de los sobres de la rendición</p>
+      <p>Las cargas de combustible que hacen los choferes desde el celular y las que carga la oficina</p>
     </div>
     <div class="section">
       <div class="emp-filtros">
@@ -14673,7 +14673,6 @@ async function renderCorpCombustible() {
             <select id="cbc-origen" onchange="cargarCombCorp()" title="De dónde vienen las cargas">
               <option value="todas">Todas</option>
               <option value="celular">Del celular</option>
-              <option value="sobres">De los sobres</option>
             </select>
           </div>
           <div class="emp-campo">
