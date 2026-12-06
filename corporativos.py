@@ -1109,12 +1109,24 @@ def puede_cargar_servicio(chofer_usuario, fecha, tramo, hora_inicio="",
                    f"si el que está cargado es el equivocado, corregilo o borralo primero.")
 
 
+def _mitades(estado):
+    """Qué parte del horario ocupa una marca: el entrante usa la ida,
+    el saliente la vuelta y el completo las dos."""
+    e = _estado_norm(estado)
+    if e == "completado": return {"entrante", "saliente"}
+    if e in ("entrante", "saliente"): return {e}
+    return set()
+
+
 def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None):
     """La regla que sí se aplica siempre (aunque CONTROL_HORARIO esté apagado):
-    un chofer no puede marcar dos tramos COMPLETOS del mismo horario el mismo
-    día. Sí puede combinar mitades: el entrante de un tramo y el saliente de
-    otro del mismo horario (así se trabaja). Devuelve el mensaje, o None."""
-    if _estado_norm(estado) != "completado" or _es_variable(tramo):
+    en un mismo horario el chofer tiene UNA ida (entrante) y UNA vuelta
+    (saliente). Puede repartirlas entre dos tramos distintos (entrante de uno
+    y saliente de otro), pero no usar dos veces la misma: no dos entrantes,
+    no dos salientes, no dos completos, ni un completo junto con otra mitad.
+    Devuelve el mensaje, o None."""
+    mias = _mitades(estado)
+    if not mias or _es_variable(tramo):
         return None
     ini = inicio_servicio(tramo)
     yo = (chofer_usuario or "").strip().lower()
@@ -1132,16 +1144,24 @@ def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None
     rows = [dict(r) for r in conn.execute(q, params).fetchall()]
     conn.close()
     mio = (tramo or "").strip().upper()
+    nombre = {"completado": "completo", "entrante": "solo el entrante", "saliente": "solo el saliente"}
     for r in rows:
-        if _estado_norm(r["estado"]) != "completado" or _es_variable(r["tramo"]):
-            continue
-        if (r["tramo"] or "").strip().upper() == mio:
+        if _es_variable(r["tramo"]) or (r["tramo"] or "").strip().upper() == mio:
             continue                      # el mismo tramo lo controla tramo_ocupado
-        if inicio_servicio(r["tramo"]) == ini:
-            return (f"Ese día ya marcaste completo {r['cliente']} · {r['tramo']}, que es del mismo "
-                    f"horario ({_min_a_hora(ini)}). No se pueden hacer dos tramos completos a la misma hora. "
-                    f"Si hiciste solo una parte de cada uno, marcá «solo el entrante» en uno "
-                    f"y «solo el saliente» en el otro.")
+        if inicio_servicio(r["tramo"]) != ini:
+            continue
+        choca = mias & _mitades(r["estado"])
+        if not choca:
+            continue
+        if choca == {"entrante"}:
+            motivo = "No se pueden hacer dos entrantes a la misma hora."
+        elif choca == {"saliente"}:
+            motivo = "No se pueden hacer dos salientes a la misma hora."
+        else:
+            motivo = "No se pueden hacer dos viajes a la misma hora."
+        return (f"Ese día ya marcaste {nombre.get(_estado_norm(r['estado']), r['estado'])} de "
+                f"{r['cliente']} · {r['tramo']}, que es del mismo horario ({_min_a_hora(ini)}). {motivo} "
+                f"En un mismo horario se puede hacer el entrante de un servicio y el saliente de otro, nada más.")
     return None
 
 
@@ -2138,7 +2158,7 @@ def mover_rendicion(rid, fecha=None, tramo=None, quien="", cliente=None, estado=
         return None, ocupado.replace("Ese tramo", f"{tc} del {f[8:10]}/{f[5:7]}")
     doble = completo_mismo_horario(r["chofer_usuario"], f, tc, est, excluir_id=rid)
     if doble:
-        return None, doble.replace("ya marcaste", "ese chofer ya tiene").replace("Si hiciste", "Si hizo").replace("marcá", "marcá")
+        return None, doble.replace("ya marcaste", "ese chofer ya tiene marcado")
     conn = get_connection()
     try:
         conn.execute("""UPDATE rendiciones_corp SET cliente=?, tramo=?, fecha_servicio=?, estado=?, monto=?, observacion=?,
