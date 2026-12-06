@@ -23,7 +23,6 @@ GRUPOS_SECCIONES = [
     ("Operación", [
         ("trafico", "Tráfico"),
         ("servicios", "Servicios"),
-        ("comb_rendicion", "Rendición de combustible"),
     ]),
     ("Taller", [
         ("ots", "Órdenes de Trabajo"),

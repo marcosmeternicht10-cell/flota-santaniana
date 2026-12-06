@@ -63,8 +63,6 @@ const VC_DIVISIONES = [
       { sec: "trafico", nombre: "Tráfico", icono: "ti-route", desc: "La planilla de salidas del día",
         dato: r => r.trafico && (r.trafico.existe ? { txt: `${vcN(r.trafico.salieron)} de ${vcN(r.trafico.total)} ya salieron` } : { txt: "Sin planilla hoy", tono: "aviso" }) },
       { sec: "servicios", nombre: "Servicios", icono: "ti-chart-histogram", desc: "Pasajeros y recaudación por servicio" },
-      { sec: "comb_rendicion", nombre: "Rendición de combustible", icono: "ti-mail-opened", desc: "Lo que rinden los choferes",
-        dato: r => r.combustible && { txt: vcPlural(r.combustible.cargas_hoy, "carga hoy", "cargas hoy") } },
     ],
   },
   {
