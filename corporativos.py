@@ -1118,7 +1118,12 @@ def _mitades(estado):
     return set()
 
 
-def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None):
+# Clientes donde un chofer SÍ puede marcar dos completos del mismo horario
+# (pedido de Marcos, 06/12/2026: en BALL pasa).
+CLIENTES_DOBLE_COMPLETO = {"BALL"}
+
+
+def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None, cliente=None):
     """La regla que sí se aplica siempre (aunque CONTROL_HORARIO esté apagado):
     en un mismo horario el chofer tiene UNA ida (entrante) y UNA vuelta
     (saliente). Puede repartirlas entre dos tramos distintos (entrante de uno
@@ -1161,6 +1166,10 @@ def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None
         choca = mias & _mitades(r["estado"])
         if not choca:
             continue
+        if (_estado_norm(estado) == "completado" and _estado_norm(r["estado"]) == "completado"
+                and (r["cliente"] or "").strip().upper() in CLIENTES_DOBLE_COMPLETO
+                and (cliente or r["cliente"] or "").strip().upper() in CLIENTES_DOBLE_COMPLETO):
+            continue                      # en BALL se permiten dos completos del mismo horario
         if choca == {"entrante"}:
             motivo = "No se pueden hacer dos entrantes a la misma hora."
         elif choca == {"saliente"}:
@@ -1278,7 +1287,7 @@ def registrar_rendicion(datos, limitar_fecha=False):
     if ocupado:
         return False, ocupado
     doble = completo_mismo_horario(datos.get("chofer_usuario", ""), datos["fecha_servicio"],
-                                   datos["tramo"], estado)
+                                   datos["tramo"], estado, cliente=datos.get("cliente"))
     if doble:
         return False, doble
 
@@ -2164,7 +2173,7 @@ def mover_rendicion(rid, fecha=None, tramo=None, quien="", cliente=None, estado=
     ocupado = tramo_ocupado(cli, tc, f, est, excluir_id=rid)
     if ocupado:
         return None, ocupado.replace("Ese tramo", f"{tc} del {f[8:10]}/{f[5:7]}")
-    doble = completo_mismo_horario(r["chofer_usuario"], f, tc, est, excluir_id=rid)
+    doble = completo_mismo_horario(r["chofer_usuario"], f, tc, est, excluir_id=rid, cliente=cli)
     if doble:
         return None, doble.replace("ya marcaste", "ese chofer ya tiene marcado")
     conn = get_connection()
