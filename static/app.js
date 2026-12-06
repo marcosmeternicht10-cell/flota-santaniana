@@ -14703,7 +14703,44 @@ async function renderCorpCombustible() {
       <div id="cbc-resultado"><div class="dossier-loading"><div class="dossier-spinner"></div></div></div>
     </div>`;
 
+  cargarAlertaSinCargar();
   cargarCombCorp();
+}
+
+// ── Aviso: coches que pasaron más de 48 h sin cargar ────────────────────────
+// Lo ven solo el administrador y Fátima (lo decide el servidor).
+async function cargarAlertaSinCargar() {
+  let d;
+  try { d = await api("/api/corp/combustible/sin_cargar"); } catch (e) { return; }
+  const pag = document.querySelector("#cbc-resultado")?.closest(".section");
+  if (!d || !d.ver || !pag || document.getElementById("cbc-sin-cargar")) return;
+  const cs = d.coches || [];
+  const esc = v => String(v ?? "").replace(/[&<>"]/g, ch => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+  const caja = document.createElement("div");
+  caja.id = "cbc-sin-cargar";
+  const fmtF = f => f ? `${f.slice(8, 10)}/${f.slice(5, 7)}` : "";
+  const tiempo = c => c.horas < 72 ? `${c.horas} h` : `${Math.floor(c.horas / 24)} días`;
+  if (!cs.length) {
+    caja.style.cssText = "display:flex;align-items:center;gap:10px;margin:0 0 14px;padding:10px 14px;border-radius:10px;background:rgba(34,197,94,.10);border:1px solid rgba(34,197,94,.35);font-size:13px";
+    caja.innerHTML = `<i class="ti ti-circle-check" style="color:#16a34a;font-size:18px"></i>
+      <span>Todos los coches de corporativos cargaron en las últimas ${d.max_horas} horas.</span>`;
+  } else {
+    caja.style.cssText = "margin:0 0 14px;padding:12px 14px;border-radius:10px;background:rgba(239,68,68,.08);border:1px solid rgba(239,68,68,.45)";
+    caja.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;font-weight:600">
+        <i class="ti ti-alert-triangle" style="color:#dc2626;font-size:20px"></i>
+        <span>${cs.length === 1 ? "1 coche no carga" : cs.length + " coches no cargan"} combustible hace más de ${d.max_horas} horas</span>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px">
+        ${cs.map(c => `
+          <div style="padding:6px 10px;border-radius:8px;background:var(--card, #fff);border:1px solid rgba(239,68,68,.3);font-size:12.5px;line-height:1.35"
+               title="${c.patente ? "Patente " + esc(c.patente) + " · " : ""}Última carga: ${fmtF(c.ultima_fecha)}${c.ultimo_chofer ? " · " + esc(c.ultimo_chofer) : ""}">
+            <b>Coche ${esc(c.bus)}</b> · <span style="color:#dc2626">${tiempo(c)} sin cargar</span><br>
+            <span style="color:var(--muted)">Última: ${fmtF(c.ultima_fecha)}${c.ultimo_chofer ? " · " + esc(c.ultimo_chofer) : ""}</span>
+          </div>`).join("")}
+      </div>`;
+  }
+  pag.insertBefore(caja, pag.firstChild);
 }
 
 // ── Carga desde la oficina ─────────────────────────────────────────────────

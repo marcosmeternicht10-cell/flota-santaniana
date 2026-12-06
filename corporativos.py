@@ -5165,3 +5165,92 @@ def api_corp_combustible_excel():
         nombre += f" {desde or 'inicio'} al {hasta or 'hoy'}"
     return send_file(io.BytesIO(contenido), as_attachment=True, download_name=nombre + ".xlsx",
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+# ─── Alerta: coches de corporativos que no cargan combustible ───────────────
+# Un coche de corporativos no debería pasar más de 48 horas sin cargar. Si
+# pasa, le aparece un aviso en Combustible corporativos SOLO al administrador
+# y a Fátima. Se cuentan todas las cargas del coche (taller, estación o
+# celular), menos los sobres, que ya no se usan.
+HORAS_MAX_SIN_CARGAR = 48
+_DIAS_FLOTA_CORP = 30      # coche de corporativos = cargó por corporativos en los últimos 30 días
+
+
+def _sin_acentos(t):
+    import unicodedata
+    t = unicodedata.normalize("NFD", str(t or "").lower())
+    return "".join(ch for ch in t if unicodedata.category(ch) != "Mn")
+
+
+def ve_alerta_sin_cargar():
+    """Solo el admin y Fátima. Con ALERTA_COMB_USUARIOS="usuario1,usuario2"
+    se puede cambiar a quién más le aparece sin tocar el código."""
+    if session.get("rol") == "admin":
+        return True
+    if session.get("rol") == "chofer_corp":
+        return False
+    usuario = _sin_acentos(session.get("usuario")).strip()
+    extra = [_sin_acentos(x).strip() for x in _os.environ.get("ALERTA_COMB_USUARIOS", "").split(",") if x.strip()]
+    if extra:
+        return usuario in extra
+    return "fatima" in usuario or "fatima" in _sin_acentos(session.get("nombre"))
+
+
+def _momento_carga(fecha, cargado_el):
+    """Cuándo fue la carga. Si se registró el mismo día, vale la hora exacta;
+    si se cargó después (la oficina con el ticket), se toma el final de ese día,
+    para no avisar antes de tiempo."""
+    from datetime import datetime
+    f = (fecha or "")[:10]
+    c = (cargado_el or "").replace("T", " ")
+    try:
+        if c[:10] == f and len(c) >= 16:
+            return datetime.strptime(c[:16], "%Y-%m-%d %H:%M")
+        return datetime.strptime(f, "%Y-%m-%d").replace(hour=23, minute=59)
+    except Exception:
+        return None
+
+
+def coches_sin_cargar():
+    from datetime import timedelta
+    ahora_l = ahora().replace(tzinfo=None)
+    desde = (ahora_l - timedelta(days=_DIAS_FLOTA_CORP)).date().isoformat()
+    conn = get_connection()
+    try:
+        flota = {r[0] for r in conn.execute(
+            """SELECT DISTINCT vehiculo_id FROM combustible
+               WHERE COALESCE(origen,'taller')='corporativo' AND fecha>=?""", (desde,)).fetchall()}
+        if not flota:
+            return []
+        filas = [dict(r) for r in conn.execute(
+            """SELECT c.vehiculo_id, c.fecha, c.cargado_el, c.chofer, c.litros,
+                      v.n_interno, v.patente, COALESCE(v.activo,1) AS activo
+               FROM combustible c JOIN vehiculos v ON v.id=c.vehiculo_id
+               WHERE COALESCE(c.origen,'taller') <> 'rendicion' AND c.fecha>=?""", (desde,)).fetchall()]
+    finally:
+        conn.close()
+    ultima = {}
+    for f in filas:
+        vid = f["vehiculo_id"]
+        if vid not in flota or not int(f["activo"] or 0):
+            continue
+        m = _momento_carga(f["fecha"], f["cargado_el"])
+        if m and (vid not in ultima or m > ultima[vid]["_m"]):
+            ultima[vid] = {**f, "_m": m}
+    out = []
+    for vid, f in ultima.items():
+        horas = (ahora_l - f["_m"]).total_seconds() / 3600
+        if horas > HORAS_MAX_SIN_CARGAR:
+            out.append({"vehiculo_id": vid, "bus": f["n_interno"] or f["patente"] or "—",
+                        "patente": f["patente"] or "", "ultima_fecha": f["fecha"][:10],
+                        "ultimo_chofer": f["chofer"] or "", "ultimos_litros": f["litros"] or 0,
+                        "horas": int(horas), "dias": round(horas / 24, 1)})
+    out.sort(key=lambda x: -x["horas"])
+    return out
+
+
+@bp_corp.route("/api/corp/combustible/sin_cargar", methods=["GET"])
+def api_corp_sin_cargar():
+    if not ve_alerta_sin_cargar():
+        return jsonify({"ver": False, "coches": []})
+    return jsonify({"ver": True, "max_horas": HORAS_MAX_SIN_CARGAR, "coches": coches_sin_cargar()})
