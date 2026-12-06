@@ -1133,18 +1133,51 @@ def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None
     if ini is None or not yo:
         return None
     f = (fecha or "")[:10]
-    q = """SELECT id, cliente, tramo, estado FROM rendiciones_corp
+    import datetime as _dt
+    try:
+        d0 = _dt.date.fromisoformat(f)
+    except ValueError:
+        return None
+    ayer, manana = (d0 - _dt.timedelta(days=1)).isoformat(), (d0 + _dt.timedelta(days=1)).isoformat()
+    q = """SELECT id, cliente, tramo, estado, fecha_servicio FROM rendiciones_corp
            WHERE LOWER(TRIM(chofer_usuario))=? AND fecha_servicio>=? AND fecha_servicio<=?
              AND estado <> 'suspendido'"""
-    params = [yo, f, f + "~"]
+    params = [yo, ayer, manana + "~"]
     if excluir_id:
         q += " AND id <> ?"
         params.append(excluir_id)
     conn = get_connection()
-    rows = [dict(r) for r in conn.execute(q, params).fetchall()]
+    todas = [dict(r) for r in conn.execute(q, params).fetchall()]
     conn.close()
     mio = (tramo or "").strip().upper()
     nombre = {"completado": "completo", "entrante": "solo el entrante", "saliente": "solo el saliente"}
+
+    # Dos completos que se pisan en algún momento, aunque sean de horarios
+    # distintos: el de 6:00 a 18:00 y el de 18:00 a 6:00 comparten las 18:00
+    # (y el de la noche anterior termina a las 6:00 de este día).
+    if _estado_norm(estado) == "completado":
+        def momentos(t, fecha_s):
+            off = ((_dt.date.fromisoformat(str(fecha_s)[:10]) - d0).days) * 1440
+            return {round(h * 60) + off for _, h in viajes_servicio(t, "", "completado")}
+        mios = momentos(tramo, f)
+        for r in todas:
+            if _estado_norm(r["estado"]) != "completado" or _es_variable(r["tramo"]):
+                continue
+            mismo_dia = str(r["fecha_servicio"])[:10] == f
+            if mismo_dia and (r["tramo"] or "").strip().upper() == mio:
+                continue                  # el mismo tramo lo controla tramo_ocupado
+            try:
+                comun = mios & momentos(r["tramo"], r["fecha_servicio"])
+            except ValueError:
+                continue
+            if comun:
+                m = min(comun)
+                cuando = "Ese día" if mismo_dia else ("El día anterior" if str(r["fecha_servicio"])[:10] < f else "El día siguiente")
+                return (f"{cuando} ya marcaste completo de {r['cliente']} · {r['tramo']}, y los dos completos "
+                        f"se pisan a las {_min_a_hora(m % 1440)}. No se pueden hacer dos tramos completos que chocan de horario. "
+                        f"Si hiciste solo una parte, marcá «solo el entrante» o «solo el saliente».")
+
+    rows = [r for r in todas if str(r["fecha_servicio"])[:10] == f]
     for r in rows:
         if _es_variable(r["tramo"]) or (r["tramo"] or "").strip().upper() == mio:
             continue                      # el mismo tramo lo controla tramo_ocupado
