@@ -5184,8 +5184,8 @@ def api_corp_combustible_excel():
                      mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
 
 
-# ─── Alerta: coches de corporativos que no cargan combustible ───────────────
-# Un coche de corporativos no debería pasar más de 48 horas sin cargar. Si
+# ─── Alerta: choferes de corporativos que no cargan combustible ─────────────
+# Un chofer de corporativos no debería pasar más de 48 horas sin cargar. Si
 # pasa, le aparece un aviso en Combustible corporativos SOLO al administrador
 # y a Fátima. Se cuentan todas las cargas del coche (taller, estación o
 # celular), menos los sobres, que ya no se usan.
@@ -5228,39 +5228,44 @@ def _momento_carga(fecha, cargado_el):
         return None
 
 
-def coches_sin_cargar():
+def _clave_chofer(nombre):
+    """El mismo chofer escrito distinto («AGUIAR, MARCOS» / «Marcos Aguiar»)
+    da la misma clave."""
+    t = "".join(ch if ch.isalnum() else " " for ch in _sin_acentos(nombre))
+    return " ".join(sorted(t.split()))
+
+
+def choferes_sin_cargar():
+    """Cada chofer de corporativos, contado desde SU última carga (en el coche
+    que sea). Los choferes cambian de coche: mirarlo por coche daba avisos de
+    coches que el chofer ya no usa. Choferes de corporativos = los que cargaron
+    por corporativos en los últimos 30 días."""
     from datetime import timedelta
     ahora_l = ahora().replace(tzinfo=None)
     desde = (ahora_l - timedelta(days=_DIAS_FLOTA_CORP)).date().isoformat()
     conn = get_connection()
     try:
-        flota = {r["vehiculo_id"] for r in conn.execute(
-            """SELECT DISTINCT vehiculo_id FROM combustible
-               WHERE COALESCE(origen,'taller')='corporativo' AND fecha>=?""", (desde,)).fetchall()}
-        if not flota:
-            return []
         filas = [dict(r) for r in conn.execute(
-            """SELECT c.vehiculo_id, c.fecha, c.cargado_el, c.chofer, c.litros,
-                      v.n_interno, v.patente, COALESCE(v.activo,1) AS activo
+            """SELECT c.fecha, c.cargado_el, c.chofer, c.litros, v.n_interno, v.patente
                FROM combustible c JOIN vehiculos v ON v.id=c.vehiculo_id
-               WHERE COALESCE(c.origen,'taller') <> 'rendicion' AND c.fecha>=?""", (desde,)).fetchall()]
+               WHERE COALESCE(c.origen,'taller')='corporativo' AND c.fecha>=?""", (desde,)).fetchall()]
     finally:
         conn.close()
     ultima = {}
     for f in filas:
-        vid = f["vehiculo_id"]
-        if vid not in flota or not int(f["activo"] or 0):
+        k = _clave_chofer(f["chofer"])
+        if not k:
             continue
         m = _momento_carga(f["fecha"], f["cargado_el"])
-        if m and (vid not in ultima or m > ultima[vid]["_m"]):
-            ultima[vid] = {**f, "_m": m}
+        if m and (k not in ultima or m > ultima[k]["_m"]):
+            ultima[k] = {**f, "_m": m}
     out = []
-    for vid, f in ultima.items():
+    for f in ultima.values():
         horas = (ahora_l - f["_m"]).total_seconds() / 3600
         if horas > HORAS_MAX_SIN_CARGAR:
-            out.append({"vehiculo_id": vid, "bus": f["n_interno"] or f["patente"] or "—",
-                        "patente": f["patente"] or "", "ultima_fecha": f["fecha"][:10],
-                        "ultimo_chofer": f["chofer"] or "", "ultimos_litros": f["litros"] or 0,
+            out.append({"chofer": " ".join(str(f["chofer"]).split()),
+                        "bus": f["n_interno"] or f["patente"] or "—", "patente": f["patente"] or "",
+                        "ultima_fecha": str(f["fecha"])[:10], "ultimos_litros": f["litros"] or 0,
                         "horas": int(horas), "dias": round(horas / 24, 1)})
     out.sort(key=lambda x: -x["horas"])
     return out
@@ -5269,5 +5274,5 @@ def coches_sin_cargar():
 @bp_corp.route("/api/corp/combustible/sin_cargar", methods=["GET"])
 def api_corp_sin_cargar():
     if not ve_alerta_sin_cargar():
-        return jsonify({"ver": False, "coches": []})
-    return jsonify({"ver": True, "max_horas": HORAS_MAX_SIN_CARGAR, "coches": coches_sin_cargar()})
+        return jsonify({"ver": False, "choferes": []})
+    return jsonify({"ver": True, "max_horas": HORAS_MAX_SIN_CARGAR, "choferes": choferes_sin_cargar()})
