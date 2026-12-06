@@ -1109,6 +1109,42 @@ def puede_cargar_servicio(chofer_usuario, fecha, tramo, hora_inicio="",
                    f"si el que está cargado es el equivocado, corregilo o borralo primero.")
 
 
+def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None):
+    """La regla que sí se aplica siempre (aunque CONTROL_HORARIO esté apagado):
+    un chofer no puede marcar dos tramos COMPLETOS del mismo horario el mismo
+    día. Sí puede combinar mitades: el entrante de un tramo y el saliente de
+    otro del mismo horario (así se trabaja). Devuelve el mensaje, o None."""
+    if _estado_norm(estado) != "completado" or _es_variable(tramo):
+        return None
+    ini = inicio_servicio(tramo)
+    yo = (chofer_usuario or "").strip().lower()
+    if ini is None or not yo:
+        return None
+    f = (fecha or "")[:10]
+    q = """SELECT id, cliente, tramo, estado FROM rendiciones_corp
+           WHERE LOWER(TRIM(chofer_usuario))=? AND fecha_servicio>=? AND fecha_servicio<=?
+             AND estado <> 'suspendido'"""
+    params = [yo, f, f + "~"]
+    if excluir_id:
+        q += " AND id <> ?"
+        params.append(excluir_id)
+    conn = get_connection()
+    rows = [dict(r) for r in conn.execute(q, params).fetchall()]
+    conn.close()
+    mio = (tramo or "").strip().upper()
+    for r in rows:
+        if _estado_norm(r["estado"]) != "completado" or _es_variable(r["tramo"]):
+            continue
+        if (r["tramo"] or "").strip().upper() == mio:
+            continue                      # el mismo tramo lo controla tramo_ocupado
+        if inicio_servicio(r["tramo"]) == ini:
+            return (f"Ese día ya marcaste completo {r['cliente']} · {r['tramo']}, que es del mismo "
+                    f"horario ({_min_a_hora(ini)}). No se pueden hacer dos tramos completos a la misma hora. "
+                    f"Si hiciste solo una parte de cada uno, marcá «solo el entrante» en uno "
+                    f"y «solo el saliente» en el otro.")
+    return None
+
+
 def horarios_ocupados(chofer_usuario, fecha, cliente):
     """Para el formulario del chofer: qué tramos del cliente (y qué mitad) ya
     no puede elegir ese día porque son a la misma hora que algo que ya cargó."""
@@ -1213,6 +1249,10 @@ def registrar_rendicion(datos, limitar_fecha=False):
                             datos["fecha_servicio"], estado, chofer_usuario=datos.get("chofer_usuario", ""))
     if ocupado:
         return False, ocupado
+    doble = completo_mismo_horario(datos.get("chofer_usuario", ""), datos["fecha_servicio"],
+                                   datos["tramo"], estado)
+    if doble:
+        return False, doble
 
     def num(v):
         try: return float(str(v).replace(".", "").replace(",", ".") or 0)
@@ -2096,6 +2136,9 @@ def mover_rendicion(rid, fecha=None, tramo=None, quien="", cliente=None, estado=
     ocupado = tramo_ocupado(cli, tc, f, est, excluir_id=rid)
     if ocupado:
         return None, ocupado.replace("Ese tramo", f"{tc} del {f[8:10]}/{f[5:7]}")
+    doble = completo_mismo_horario(r["chofer_usuario"], f, tc, est, excluir_id=rid)
+    if doble:
+        return None, doble.replace("ya marcaste", "ese chofer ya tiene").replace("Si hiciste", "Si hizo").replace("marcá", "marcá")
     conn = get_connection()
     try:
         conn.execute("""UPDATE rendiciones_corp SET cliente=?, tramo=?, fecha_servicio=?, estado=?, monto=?, observacion=?,
