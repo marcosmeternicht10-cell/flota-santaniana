@@ -5250,7 +5250,7 @@ def coches_sin_cargar():
     desde = (ahora_l - timedelta(days=_DIAS_FLOTA_CORP)).date().isoformat()
     conn = get_connection()
     try:
-        flota = {r[0] for r in conn.execute(
+        flota = {r["vehiculo_id"] for r in conn.execute(
             """SELECT DISTINCT vehiculo_id FROM combustible
                WHERE COALESCE(origen,'taller')='corporativo' AND fecha>=?""", (desde,)).fetchall()}
         if not flota:
