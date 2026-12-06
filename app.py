@@ -161,10 +161,6 @@ from corp_asignacion import bp_corp_asig, init_corp_asignacion
 init_corp_asignacion()
 app.register_blueprint(bp_corp_asig)
 
-# ─── Descargas temporales por link secreto (QR) ──────────────────────────────
-from descargas_temp import bp_descargas
-app.register_blueprint(bp_descargas)
-
 # La pantalla "Limpiar datos de prueba" se sacó (dic 2026): el sistema ya está
 # en uso real y no debe quedar a mano un botón que borre datos. limpieza.py
 # queda en el repo, pero sus rutas no se registran.
@@ -569,8 +565,6 @@ def proteger_rutas():
     if p == "/login" or p == "/api/login":
         return None
     if p == "/salud":                # el vigilante externo (dice solo si anda, sin datos)
-        return None
-    if p.startswith("/d/"):          # descargas temporales por link secreto (descargas_temp.py)
         return None
     # Datos de la demo de ANJORO para Power BI: piden su propia clave (demo_anjoro.py)
     if p == "/demo/anjoro/datos" or p.startswith(("/demo/anjoro/datos/", "/demo/anjoro/odata/")):
