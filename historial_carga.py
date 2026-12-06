@@ -312,7 +312,12 @@ def _fuentes(filtro_vid=None, desde=None, hasta=None):
         o.km, i.costo, i.tipo, 'Orden de trabajo' AS categoria, i.descripcion,
         i.tecnico AS taller, 'ot' AS origen, i.id, 0 AS de_historial
         FROM ot_items i JOIN ordenes_trabajo o ON o.id = i.ot_id
-        WHERE i.estado = 'completado' AND COALESCE(i.tipo, '') <> 'correctivo' AND {w}"""); params += p
+        WHERE i.estado = 'completado' AND {w}
+          AND (COALESCE(i.tipo, '') <> 'correctivo'
+               -- Los correctivos ya entran por la tabla correctivos (se copian
+               -- al completarlos). Si esa copia falta, se toman de la OT.
+               OR NOT EXISTS (SELECT 1 FROM correctivos cx
+                              WHERE cx.observaciones LIKE '%[OT#' || o.id || '-item' || i.id || ']%'))"""); params += p
 
     return " UNION ALL ".join(partes), params
 

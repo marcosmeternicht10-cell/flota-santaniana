@@ -2245,9 +2245,38 @@ def api_eliminar_ot(ot_id):
 def api_agregar_item_ot(ot_id):
     d = request.json
     try:
+        # Un trabajo nuevo no puede quedar dentro de una OT cerrada: ahí nadie
+        # lo ve como pendiente y, como nunca se completa, tampoco llega al
+        # historial del coche. Va a la OT abierta del coche (o a una nueva).
+        from db_compat import get_connection as _gc
+        conn = _gc()
+        try:
+            o = conn.execute("SELECT id, vehiculo_id, estado, km FROM ordenes_trabajo WHERE id=?", (ot_id,)).fetchone()
+            o = dict(o) if o else None
+            otra = None
+            if o and o["estado"] == "cerrada":
+                import ot_unica
+                otra = ot_unica.ot_abierta_de(conn, o["vehiculo_id"])
+        finally:
+            conn.close()
+        if not o:
+            return jsonify({"ok": False, "msg": "Esa OT no existe"}), 404
+        if o["estado"] == "cerrada":
+            item = {"descripcion": d["descripcion"], "tipo": d.get("tipo", "control"),
+                    "costo": float(d.get("costo", 0) or 0)}
+            if otra:
+                import ot_unica
+                ot_unica.agregar_items(otra, [item], origen="taller",
+                                       reportado_por=session.get("nombre") or session.get("usuario") or "")
+                destino, msg = otra, f"La OT #{ot_id} está cerrada: el trabajo se sumó a la OT abierta del coche (#{otra})."
+            else:
+                destino = crear_ot(o["vehiculo_id"], hoy(), km=float(o["km"] or 0), items=[item])
+                msg = f"La OT #{ot_id} está cerrada: se abrió la OT #{destino} con este trabajo."
+            auditar(f"Trabajo nuevo pedido en la OT cerrada #{ot_id}: va a la OT #{destino}", "Órdenes de Trabajo", d["descripcion"])
+            return jsonify({"ok": True, "ot_id": destino, "movido": True, "msg": msg})
         agregar_item_ot(ot_id, d["descripcion"], d.get("tipo", "control"),
                         float(d.get("costo", 0) or 0), d.get("observaciones", ""))
-        return jsonify({"ok": True})
+        return jsonify({"ok": True, "ot_id": ot_id})
     except (KeyError, ValueError) as e:
         return jsonify({"ok": False, "msg": str(e)}), 400
 
@@ -2280,6 +2309,19 @@ def api_actualizar_item(item_id):
             falta = None
         if falta:
             return jsonify({"ok": False, "msg": falta, "error": falta, "falta_factura": True}), 400
+    # En una OT cerrada no se puede des-completar un trabajo: quedaría
+    # pendiente adentro de una OT que nadie mira y saldría del historial.
+    if "estado" in d and d.get("estado") != "completado":
+        from db_compat import get_connection as _gc
+        conn = _gc()
+        try:
+            r = conn.execute("""SELECT o.estado AS ot_estado, i.estado FROM ot_items i
+                                JOIN ordenes_trabajo o ON o.id = i.ot_id WHERE i.id=?""", (item_id,)).fetchone()
+        finally:
+            conn.close()
+        if r and r["ot_estado"] == "cerrada" and r["estado"] == "completado":
+            msg = "La OT está cerrada. Para cambiar un trabajo ya completado, primero reabrí la OT."
+            return jsonify({"ok": False, "msg": msg, "error": msg}), 400
     if d:
         actualizar_item_ot(item_id, **d)
     return jsonify({"ok": True})

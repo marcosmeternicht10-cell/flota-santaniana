@@ -9653,12 +9653,14 @@ async function actualizarItem(itemId, campo, valor, el) {
 async function agregarItemOT(otId) {
   const desc = $("#ot-new-item").value.trim();
   if (!desc) { toast("Escribí una descripción", "error"); return; }
-  await api(`/api/ots/${otId}/items`, {
+  const r = await api(`/api/ots/${otId}/items`, {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ descripcion: desc, tipo: detectarTipoItem(desc) })
   });
+  if (r && r.ok === false) { toast(r.msg || "No se pudo agregar", "error"); return; }
+  if (r && r.movido) toast(r.msg, "success");
   cerrarModalOTDetalle();
-  abrirOT(otId);
+  abrirOT((r && r.ot_id) || otId);
 }
 
 // Admin: lo pendiente de la OT vuelve a la bandeja de pedidos de los choferes
