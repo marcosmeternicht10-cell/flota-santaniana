@@ -84,6 +84,10 @@ def marcados(fecha):
             "monto": float(r["monto"] or 0), "liquidado": bool(r["liquidado"]),
             "cargado_el": cargado[:16].replace("T", " "), "otro_dia": bool(cargado) and cargado[:10] != fecha,
             "observacion": r["observacion"] or "", "editado_por": r["editado_por"] or "",
+            # Tal como figuran en el catálogo: para la ventana de corregir
+            "cliente_c": C._canonizar(r["cliente"], "")[0] or r["cliente"],
+            "tramo_c": C._tramo_c(r["cliente"], r["tramo"]),
+            "fecha_servicio": str(r["fecha_servicio"])[:10],
             "aviso": avisos.get(r["id"], ""), "choca_con": choca_con.get(r["id"], []),
             "horario": C._txt_viajes(viajes[r["id"]]) if viajes[r["id"]] else "",
         })

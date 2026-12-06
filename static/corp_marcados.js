@@ -162,7 +162,7 @@ function smLista() {
           ? `<span class="sm-liq" title="Ya está liquidado: para borrarlo hay que revertir la liquidación"><i class="ti ti-lock"></i> Liquidado</span>`
           : sm.confirmar === s.id
             ? `<span class="sm-conf"><button class="btn btn-danger btn-sm" onclick="smEliminar(${s.id})">Sí, eliminar</button><button class="btn btn-ghost btn-sm" onclick="smConfirmar(0)">No</button></span>`
-            : `<span class="sm-acc"><button class="sm-borrar" onclick="smPasar(${s.id})" title="Pasar a otro chofer (lo marcó uno y lo hizo otro)" aria-label="Pasar a otro chofer"><i class="ti ti-user-share"></i></button><button class="sm-borrar" onclick="smConfirmar(${s.id})" title="Eliminar este servicio" aria-label="Eliminar este servicio"><i class="ti ti-trash"></i></button></span>`) : ""}
+            : `<span class="sm-acc"><button class="sm-borrar" onclick="smCorregir(${s.id})" title="Corregir: completo, solo el entrante o solo el saliente (y tramo o fecha)" aria-label="Corregir este servicio"><i class="ti ti-pencil"></i></button><button class="sm-borrar" onclick="smPasar(${s.id})" title="Pasar a otro chofer (lo marcó uno y lo hizo otro)" aria-label="Pasar a otro chofer"><i class="ti ti-user-share"></i></button><button class="sm-borrar" onclick="smConfirmar(${s.id})" title="Eliminar este servicio" aria-label="Eliminar este servicio"><i class="ti ti-trash"></i></button></span>`) : ""}
       </div>${sm.verAviso === s.id ? smChoque(s, puede) : ""}`).join("")}</div>` : `<div class="empty chico">Ningún servicio con ese filtro</div>`}`;
 }
 
@@ -221,6 +221,17 @@ async function smEliminarSel() {
     if (r && r.ok) sm.sel.clear();
     smCargar(true);
   };
+}
+
+// Corregir lo que hizo (completo / solo entrante / solo saliente), el tramo o
+// la fecha: usa la misma ventana que Rendiciones (crCorregir). Las reglas
+// (tramo ya marcado, una ida y una vuelta por horario) las controla el servidor.
+function smCorregir(id) {
+  const s = sm.d.servicios.find(x => x.id === id);
+  if (!s || typeof crCorregir !== "function") return;
+  crCorregir({ id: s.id, chofer: s.chofer, cliente_c: s.cliente_c || s.cliente, tramo_c: s.tramo_c || s.tramo,
+               fecha_servicio: s.fecha_servicio || sm.d.fecha, estado: s.estado, observacion: s.observacion },
+             () => smCargar(true));
 }
 
 // Pasar un servicio a otro chofer: cuando lo marcó uno y lo hizo otro, o
