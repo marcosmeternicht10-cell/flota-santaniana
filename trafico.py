@@ -706,14 +706,14 @@ def _ubicaciones_para_panel(inicio, salidas_dia, flota, tipo="nacional"):
 
 ROTACIONES_INICIALES = [
     # corredor, sale (ida), va a (si hace falta distinguir), vuelve, días después, vuelve desde, nota
-    ("CONCEPCION", "09:00", "", "09:00", 1, "", ""),
-    ("CONCEPCION", "11:30", "", "22:00", 0, "LOT", ""),
+    ("CONCEPCION", "09:00", "", "22:00", 0, "", ""),
+    ("CONCEPCION", "11:30", "", "23:30", 0, "", ""),
     ("CONCEPCION", "17:00", "", "13:00", 1, "LOT", ""),
     ("CONCEPCION", "23:00", "", "11:30", 1, "", ""),
-    ("CONCEPCION", "23:15", "", "23:30", 1, "", ""),
+    ("CONCEPCION", "23:15", "", "09:00", 1, "", ""),
     ("PEDRO JUAN CABALLERO", "13:15", "", "23:00", 0, "", ""),
-    ("PEDRO JUAN CABALLERO", "14:15", "", "14:15", 1, "", ""),
-    ("PEDRO JUAN CABALLERO", "23:00", "", "22:00", 1, "", ""),
+    ("PEDRO JUAN CABALLERO", "14:15", "", "22:00", 0, "", ""),
+    ("PEDRO JUAN CABALLERO", "23:00", "", "14:15", 1, "", ""),
     ("PEDRO JUAN CABALLERO", "23:30", "", "13:15", 1, "", ""),
     ("SAN PEDRO", "07:15", "", "16:00", 0, "SAN PEDRO", ""),
     ("SAN PEDRO", "10:15", "", "21:00", 0, "ATQ", ""),
@@ -730,6 +730,17 @@ ROTACIONES_INICIALES_INT = [
     # corredor, sale de, días de la ida (1=lunes … 7=domingo), días después, vuelve a, nota
     ("BUENOS AIRES", "VILLARRICA", "2", 1, "VILLARRICA", "Las de Villarrica del martes vuelven el miércoles"),
     ("BUENOS AIRES", "VILLARRICA", "5", 2, "VILLARRICA", "Las de Villarrica del viernes vuelven el domingo"),
+]
+# Lo que pasó Marcos el 06/12/2026: (corredor, ida, vuelve, días después)
+CORRECCION_ROT_DIC2026 = [
+    ("PEDRO JUAN CABALLERO", "14:15", "22:00", 0),
+    ("PEDRO JUAN CABALLERO", "13:15", "23:00", 0),
+    ("PEDRO JUAN CABALLERO", "23:00", "14:15", 1),
+    ("PEDRO JUAN CABALLERO", "23:30", "13:15", 1),
+    ("CONCEPCION", "09:00", "22:00", 0),
+    ("CONCEPCION", "11:30", "23:30", 0),
+    ("CONCEPCION", "23:00", "11:30", 1),
+    ("CONCEPCION", "23:15", "09:00", 1),
 ]
 DIAS_CORTOS_ROT = {1: "lun", 2: "mar", 3: "mié", 4: "jue", 5: "vie", 6: "sáb", 7: "dom"}
 DIAS_LARGOS_ROT = {1: "lunes", 2: "martes", 3: "miércoles", 4: "jueves", 5: "viernes", 6: "sábado", 7: "domingo"}
@@ -788,6 +799,24 @@ def init_rotaciones():
                              (c, dias, desde, vd, va, nota, _ahora(), "lista inicial"))
             conn.execute("INSERT INTO trafico_semillas (clave, aplicada_el) VALUES (?, ?) ON CONFLICT (clave) DO NOTHING",
                          ("rotaciones_int_villarrica", _ahora()))
+            conn.commit()
+        # Corrección de Marcos (dic 2026): cómo vuelven las idas de Concepción y
+        # Pedro Juan. Se aplica una sola vez; después se edita desde Rotaciones.
+        if not conn.execute("SELECT 1 FROM trafico_semillas WHERE clave='rotaciones_cop_pjc_dic2026'").fetchone():
+            for c, ih, vh, vd in CORRECCION_ROT_DIC2026:
+                hay = conn.execute("""SELECT 1 FROM trafico_rotaciones WHERE corredor=? AND ida_hora=?
+                                          AND COALESCE(NULLIF(tipo,''),'nacional')='nacional'""", (c, ih)).fetchone()
+                if hay:
+                    conn.execute("""UPDATE trafico_rotaciones SET vuelta_hora=?, vuelta_dias=?, vuelta_desde='',
+                                        actualizado_el=?, actualizado_por='corrección dic 2026'
+                                    WHERE corredor=? AND ida_hora=? AND COALESCE(NULLIF(tipo,''),'nacional')='nacional'""",
+                                 (vh, vd, _ahora(), c, ih))
+                else:
+                    conn.execute("""INSERT INTO trafico_rotaciones (corredor, ida_hora, ida_a, vuelta_hora, vuelta_dias,
+                                        vuelta_desde, nota, activo, actualizado_el, actualizado_por)
+                                    VALUES (?,?,'',?,?,'','',1,?,'corrección dic 2026')""", (c, ih, vh, vd, _ahora()))
+            conn.execute("INSERT INTO trafico_semillas (clave, aplicada_el) VALUES (?, ?) ON CONFLICT (clave) DO NOTHING",
+                         ("rotaciones_cop_pjc_dic2026", _ahora()))
             conn.commit()
     except Exception:
         try:
