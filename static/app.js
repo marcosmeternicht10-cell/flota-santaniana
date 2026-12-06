@@ -245,7 +245,6 @@ function irA(sec) {
     mantenimientos: renderMantenimientos,
     corp_combustible: renderCorpCombustible,
     corp_combustible: renderCorpCombustible,
-    limpieza: renderLimpieza,
     editor_peliculas: renderEditorPeliculas,
     demo_anjoro: renderDemoAnjoro,
     respaldo: renderRespaldo,

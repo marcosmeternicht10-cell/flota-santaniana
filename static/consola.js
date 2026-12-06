@@ -195,7 +195,6 @@ const VC_DIVISIONES = [
         dato: r => r.integ_revisar != null && { txt: r.integ_revisar ? `${vcN(r.integ_revisar)} para revisar` : "Todo en orden", tono: r.integ_revisar ? "alerta" : "ok" } },
       { sec: "salud", nombre: "Salud del sistema", icono: "ti-heartbeat", desc: "Errores, avisos al celular y vigilancia",
         dato: r => r.errores_sin_ver != null && { txt: r.errores_sin_ver ? `${vcN(r.errores_sin_ver)} errores sin mirar` : "Sin errores", tono: r.errores_sin_ver ? "alerta" : "ok" } },
-      { sec: "limpieza", nombre: "Limpiar datos de prueba", icono: "ti-eraser", desc: "Borrar lo cargado para probar" },
       { sec: "respaldo", nombre: "Respaldo completo", icono: "ti-database-export", desc: "Copia de todo, por coche y por día" },
       { sec: "editor_peliculas", nombre: "Editor de películas", icono: "ti-movie", desc: "Pasar películas a .vob para los buses" },
       { sec: "demo_anjoro", nombre: "Demo ANJORO", icono: "ti-presentation-analytics", desc: "Tablero de muestra para ANJORO" },

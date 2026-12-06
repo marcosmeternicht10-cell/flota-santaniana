@@ -161,11 +161,9 @@ from corp_asignacion import bp_corp_asig, init_corp_asignacion
 init_corp_asignacion()
 app.register_blueprint(bp_corp_asig)
 
-# ─── Limpieza de datos de prueba ─────────────────────────────────────────────
-# Borrado selectivo por grupos, con vista previa. Nunca toca la flota, las
-# cuentas de usuario ni las rendiciones de corporativos.
-from limpieza import bp_limpieza
-app.register_blueprint(bp_limpieza)
+# La pantalla "Limpiar datos de prueba" se sacó (dic 2026): el sistema ya está
+# en uso real y no debe quedar a mano un botón que borre datos. limpieza.py
+# queda en el repo, pero sus rutas no se registran.
 
 # ─── Agenda de servicios de turismo ──────────────────────────────────────────
 from turismo_agenda import bp_turismo, init_turismo_agenda
