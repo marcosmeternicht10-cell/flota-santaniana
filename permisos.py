@@ -49,7 +49,6 @@ GRUPOS_SECCIONES = [
         ("oee", "OEE de flota"),
     ]),
     ("Corporativos", [
-        ("corp_asignacion", "Asignación del día"),
         ("corp_marcados", "Servicios marcados"),
         ("corp_resumen", "Rendiciones y pagos: Rendiciones"),
         ("corp_historial", "Rendiciones y pagos: Pagos hechos"),

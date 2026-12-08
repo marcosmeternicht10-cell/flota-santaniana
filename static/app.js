@@ -255,7 +255,6 @@ function irA(sec) {
     trafico: renderTrafico,
     personal: renderPersonal,
     tablero_taller: renderTableroTaller,
-    corp_asignacion: renderCorpAsignacion,
     // Alpha vive en static/alpha.js: si ese archivo falta, que no se rompa todo el menú
     alpha: () => typeof renderAlpha === "function" ? renderAlpha()
       : (content.innerHTML = `<div class="section"><div class="empty"><i class="ti ti-alert-triangle"></i>Falta subir <b>static/alpha.js</b> (y templates/index.html con el enlace a ese archivo).</div></div>`),
