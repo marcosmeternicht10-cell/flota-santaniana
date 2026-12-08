@@ -291,7 +291,7 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 @media (prefers-reduced-motion:reduce){.linea-mod{stroke-dashoffset:0}.v-aj{opacity:1}}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2c33;border-radius:8px}
 @media (max-width:900px){aside .sesion{margin-top:0;width:100%}.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--linea)}nav{flex-direction:row;overflow-x:auto;width:100%}aside .pie{display:none}.contenido{padding:22px 16px}.grid,.antes-despues{grid-template-columns:1fr}.kpi+.kpi{border-left:0;padding-left:0}.top h1{font-size:26px}.insight{font-size:18px}}
-/* ================== Portada: "El Excel entra roto" ================== */
+/* ================== Portada: "Importar datos" ================== */
 .hx{position:relative;min-height:calc(100vh - 94px);margin:-34px -40px -60px;padding:0 40px;display:grid;place-items:center;overflow:hidden;isolation:isolate}
 .hx-fondo{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 .hx::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
@@ -301,14 +301,11 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 .hx-eye i{width:6px;height:6px;border-radius:50%;background:var(--marca);box-shadow:0 0 12px var(--marca)}
 .hx-h{margin:22px 0 0;font-size:clamp(44px,6.4vw,92px);line-height:.98;font-weight:700;letter-spacing:-.045em}
 .hx-h .entra{color:#d9dadc}
-.hx-h .roto{display:inline-block;color:var(--mal);white-space:nowrap}
-.hx-h .roto i{display:inline-block;font-style:normal;animation:hx-cae .9s cubic-bezier(.3,1.6,.5,1) both}
-.hx-h .roto i:nth-child(1){--r:-7deg;--y:.04em;animation-delay:.55s}
-.hx-h .roto i:nth-child(2){--r:5deg;--y:-.05em;animation-delay:.62s}
-.hx-h .roto i:nth-child(3){--r:-4deg;--y:.08em;animation-delay:.69s;opacity:.85}
-.hx-h .roto i:nth-child(4){--r:11deg;--y:.02em;animation-delay:.76s}
-.hx-h .roto i:nth-child(5){--r:0deg;--y:0em;animation-delay:.83s}
-@keyframes hx-cae{from{transform:none}to{transform:translateY(var(--y)) rotate(var(--r))}}
+.hx-h .entra{display:block}
+.hx-h .entra,.hx-h .sale,.hx-p{animation:hx-sube 1.1s cubic-bezier(.22,1,.36,1) both}
+.hx-h .sale{animation-delay:.5s}
+.hx-p{animation-delay:1s}
+@keyframes hx-sube{from{opacity:0;transform:translateY(.35em)}to{opacity:1;transform:none}}
 .hx-h .sale{display:block;margin-top:.08em;background:linear-gradient(92deg,#f2b25e 0%,var(--marca) 45%,#b9661a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hx-p{margin:26px auto 0;max-width:640px;color:var(--suave);font-size:18px;line-height:1.55;letter-spacing:-.01em}
 .hx-p b{color:var(--texto);font-weight:600}
@@ -409,7 +406,7 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 .ve-linea i{position:absolute;inset:0;width:0;background:var(--ok);transition:width .5s}
 .ve-linea.on i{width:100%}
 @media (max-width:900px){.esc-cuerpo{grid-template-columns:1fr}.esc-riel{display:none}.ver-resumen{grid-template-columns:repeat(2,1fr)}}
-@media (prefers-reduced-motion:reduce){.hx-h .roto i{animation:none;transform:translateY(var(--y)) rotate(var(--r))}}
+@media (prefers-reduced-motion:reduce){.hx-h .entra,.hx-h .sale,.hx-p{animation:none}}
 
 
 /* ================== Isla dinámica (reemplaza la barra del costado) ==================
@@ -1298,7 +1295,7 @@ window.addEventListener('paste',e=>{ const f=e.clipboardData&&e.clipboardData.fi
 </script>
 <script>
 /* ================== La transformación en vivo ==================
-   Portada nueva ("El Excel entra roto. Sale listo para Power BI.") y la escena
+   Portada nueva ("Importar datos") y la escena
    que muestra, fila por fila, qué hace el sistema con el Excel: lo lee, une las
    columnas de todas las hojas, clasifica cada fila (bien · arreglado solo · no
    era un dato · para revisar), separa lo limpio y muestra la diferencia que
@@ -1356,8 +1353,8 @@ V.importar = m=>{
   sec.innerHTML=`<canvas class="hx-fondo"></canvas>
     <div class="hx-in">
       <div class="hx-eye"><i></i>ANJORO · Del Excel a Power BI</div>
-      <h1 class="hx-h"><span class="entra">El Excel entra <span class="roto" aria-label="roto"><i>r</i><i>o</i><i>t</i><i>o</i><i>.</i></span></span><span class="sale">Sale listo para Power BI.</span></h1>
-      <p class="hx-p">Soltá el archivo tal como lo usan hoy. Vas a ver <b>fila por fila</b> qué estaba mal, qué se arregló solo y qué número le llegaba equivocado a la gerencia.</p>
+      <h1 class="hx-h"><span class="entra">Importar datos</span></h1>
+      <p class="hx-p">Con el mismo Excel de siempre. Sin pedirle a nadie que trabaje distinto.</p>
       <div class="hx-drop" tabindex="0" role="button" aria-label="Elegir o soltar un Excel">
         <div class="hx-hoja" aria-hidden="true"><span></span><span></span><span><i></i><i class="r"></i><i></i><i></i><i></i><i class="n"></i><i class="r"></i><i></i><i></i><i class="n"></i><i></i><i></i></span></div>
         <b class="t">Soltá el Excel acá</b>
@@ -1392,7 +1389,7 @@ function fondoHero(cv){
   function tam(){ const dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
   function nuevo(ini){ const t=TXT[Math.floor(Math.random()*TXT.length)];
     return {t,x:Math.random()*W,y:ini?Math.random()*H:H+30,v:5+Math.random()*12,a:.07+Math.random()*.16,s:11+Math.random()*6,malo:MALO.test(t)&&Math.random()<.75,celda:Math.random()<.5}; }
-  tam(); for(let i=0;i<Math.round(W*H/16000);i++) frag.push(nuevo(true));
+  tam(); for(let i=0;i<Math.round(W*H/26000);i++) frag.push(nuevo(true));
   let ant=performance.now();
   function dibujar(dt){
     ctx.clearRect(0,0,W,H);
