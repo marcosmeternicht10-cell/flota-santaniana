@@ -113,7 +113,6 @@ const VC_DIVISIONES = [
                                       tono: r.turismo_hoy.sin_asignar ? "alerta" : "" } },
       { sec: "turismo_rendiciones", nombre: "Rendiciones de viaje", icono: "ti-receipt-2", desc: "Gastos y saldos de cada viaje",
         dato: r => r.turismo_rend != null && { txt: `${vcN(r.turismo_rend)} para aprobar`, tono: r.turismo_rend ? "aviso" : "ok" } },
-      { sec: "turismo", nombre: "Presupuestos", icono: "ti-bus-stop", desc: "Cotizar un viaje" },
     ],
   },
   {

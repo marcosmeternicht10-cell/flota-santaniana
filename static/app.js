@@ -217,7 +217,6 @@ function irA(sec) {
     costos: renderCostos,
     kpis: renderKpis,
     oee: renderOEE,
-    turismo: renderTurismo,
     turismo_agenda: renderAgendaTurismo,
     turismo_rendiciones: renderRendicionesTurismo,
     historial: renderHistorial,

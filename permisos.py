@@ -56,7 +56,6 @@ GRUPOS_SECCIONES = [
     ("Turismo", [
         ("turismo_agenda", "Agenda de servicios"),
         ("turismo_rendiciones", "Rendiciones de viaje"),
-        ("turismo", "Presupuestos"),
     ]),
     ("Comercial", [
         ("agencias", "Agencias y contratos"),
