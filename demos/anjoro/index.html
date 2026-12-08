@@ -537,6 +537,118 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
   .isla.lista,.isla.lista .capa,.isla.lista .capa.on,.isla.lista .ia-ind{transition-duration:.01s!important;transition-delay:0s!important}
   .isla,.isla *{animation:none!important}
 }
+
+/* ================== Corregir datos: cola de decisiones ================== */
+.cr{--cr-cols:14px 98px 66px minmax(120px,1fr) 78px 86px 62px 76px minmax(300px,1.35fr)}
+.cr-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;flex-wrap:wrap}
+.cr-cifra{display:flex;align-items:flex-end;gap:16px}
+.cr-n{font-size:56px;font-weight:700;letter-spacing:-.045em;line-height:.86;font-variant-numeric:tabular-nums;color:#fff;transition:color .4s}
+.cr.todo-ok .cr-n{color:var(--ok)}
+.cr-txt{display:flex;flex-direction:column;gap:5px;padding-bottom:2px}
+.cr-lbl{font-size:16px;font-weight:600;color:var(--texto);letter-spacing:-.01em}
+.cr-sub{font-size:13px;color:var(--tenue)}
+.cr-sub .ok{color:var(--ok)}
+.cr-acc{display:flex;gap:10px;align-items:center}
+.cr [hidden]{display:none!important}
+.cr.sin-filas .cr-cab,.cr.sin-filas .cr-prog{display:none}
+.cr-c.cr-mod>span{color:#8fe3bd}
+.cr-c.dif small{font-size:11px;color:var(--aviso);font-variant-numeric:tabular-nums}
+.cr-tx .cam{color:var(--suave)}
+.cr-tx .mas{color:#ff8b85;font-weight:400}
+.cr-acc .btn[disabled]{opacity:.35;cursor:default;box-shadow:none}
+.cr-aplicar{background:rgba(62,207,142,.12);color:var(--ok);box-shadow:inset 0 0 0 1px rgba(62,207,142,.25)}
+.cr-aplicar:hover{background:rgba(62,207,142,.2)}
+.cr-prog{height:2px;margin:22px 0 18px;background:#1d1f24;border-radius:2px;overflow:hidden}
+.cr-prog i{display:block;height:100%;background:var(--ok);transform:scaleX(0);transform-origin:0 50%;transition:transform .7s cubic-bezier(.22,1,.36,1)}
+.cr.sin-filas .cr-prog{visibility:hidden}
+.cr-panel{background:var(--panel);border-radius:var(--r);padding:6px 8px 8px}
+.cr-barra{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:8px 8px 10px}
+.cr-seg{display:inline-flex;gap:2px;background:#101114;border-radius:999px;padding:3px}
+.cr-seg button{all:unset;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;color:var(--suave);font-size:13px;font-weight:500;transition:background .2s,color .2s}
+.cr-seg button span{font-size:11.5px;color:var(--tenue);font-variant-numeric:tabular-nums}
+.cr-seg button:hover{color:var(--texto)}
+.cr-seg button.on{background:var(--panel2);color:var(--texto);box-shadow:inset 0 0 0 1px rgba(255,255,255,.05)}
+.cr-seg button.on span{color:var(--suave)}
+.cr-seg button:focus-visible{box-shadow:0 0 0 2px var(--marca)}
+.cr-ayuda{font-size:11.5px;color:var(--tenue);display:flex;align-items:center;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.cr-ayuda kbd{font:600 10px/1 ui-monospace,Menlo,Consolas,monospace;color:var(--suave);background:#101114;border:1px solid #2a2c32;border-bottom-width:2px;border-radius:5px;padding:2px 5px}
+.cr-ayuda kbd+kbd{margin-left:-2px}
+.cr-h,.cr-f{display:grid;grid-template-columns:var(--cr-cols);gap:0 12px;align-items:center}
+.cr-h{padding:6px 12px 8px;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--tenue);border-bottom:1px solid var(--linea)}
+.cr-h .c-km,.cr-h .c-litros,.cr-h .c-horas,.cr-h .c-vmax{text-align:right;padding-right:7px}
+.cr-h span{padding-left:7px}
+.cr-g{display:flex;align-items:center;gap:8px;padding:16px 12px 6px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+.cr-g span{color:var(--tenue);font-variant-numeric:tabular-nums;letter-spacing:0}
+.cr-f{position:relative;padding:9px 12px;border-radius:10px;outline:none;overflow:hidden;
+  transition:background .25s,height .3s cubic-bezier(.4,0,.2,1),opacity .25s,padding .3s cubic-bezier(.4,0,.2,1)}
+.cr-f+.cr-f::before{content:"";position:absolute;left:12px;right:12px;top:0;height:1px;background:#1e2025}
+.cr-f:hover{background:#18191d}
+.cr-f:focus-visible{background:#1a1b20;box-shadow:inset 0 0 0 1px rgba(215,137,47,.55)}
+.cr-f.flash{animation:cr-flash .9s ease var(--d,0ms) both}
+@keyframes cr-flash{0%{background:rgba(62,207,142,0)}25%{background:rgba(62,207,142,.13)}100%{background:rgba(62,207,142,.04)}}
+.cr-f.cierra{height:0!important;padding-top:0;padding-bottom:0;opacity:0}
+.cr-pt{width:7px;height:7px;border-radius:50%;background:var(--mal);justify-self:center}
+.cr-f.conf .cr-pt{background:var(--aviso)}
+.cr-f.lista .cr-pt{background:var(--ok)}
+.cr-f.desc .cr-pt,.cr-f.vacia .cr-pt{background:#3a3d45}
+.cr-c{min-width:0;padding:5px 7px;border-radius:7px;font-variant-numeric:tabular-nums;cursor:text;transition:background .15s;display:flex;flex-direction:column;gap:2px;line-height:1.25}
+.cr-c>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cr-c:hover{background:#202227}
+.cr-f.desc .cr-c{cursor:default;opacity:.5}.cr-f.desc .cr-c:hover{background:none}
+.cr-c.c-km,.cr-c.c-litros,.cr-c.c-horas,.cr-c.c-vmax{align-items:flex-end;text-align:right}
+.cr-c.c-conductor>span{text-transform:capitalize}
+.cr-c .nada{color:#4a4e57}
+.cr-c.mal>span{color:#ff8b85;background:rgba(255,90,82,.1);margin:-2px -5px;padding:2px 5px;border-radius:5px;box-shadow:inset 0 -1px 0 rgba(255,90,82,.5)}
+.cr-c.sug s{font-size:11.5px;color:#6c717c;text-decoration-color:rgba(255,90,82,.7)}
+.cr-c.sug b{font-weight:600;color:var(--ok)}
+.cr-c.ed{padding:0;cursor:auto}
+.cr-in{all:unset;box-sizing:border-box;width:100%;padding:5px 7px;border-radius:7px;background:#0f1013;box-shadow:inset 0 0 0 1px var(--marca),0 0 0 3px rgba(215,137,47,.15);color:var(--texto);font-variant-numeric:tabular-nums}
+.c-km .cr-in,.c-litros .cr-in,.c-horas .cr-in,.c-vmax .cr-in{text-align:right}
+.cr-a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0;padding-left:8px}
+.cr-tx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.cr-tx b{font-size:13px;font-weight:500;color:var(--texto);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-tx>span{font-size:12px;color:var(--tenue);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cr-tx .por{color:var(--ok)}
+.cr-tx .ok{display:inline-flex;align-items:center;gap:5px;color:var(--ok)}
+.cr-tx .ok svg{width:14px;height:14px}
+.cr-tx .av{color:var(--aviso);font-weight:400;margin-left:6px}
+.cr-f.lista .cr-tx b{font-weight:500}
+.cr-bts{display:flex;align-items:center;gap:6px;flex:none}
+.cr-bt{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:500;padding:7px 13px;border-radius:999px;color:var(--texto);background:#202227;transition:background .15s,color .15s,opacity .15s}
+.cr-bt:hover{background:#2a2c32}
+.cr-bt.pri{background:rgba(62,207,142,.14);color:var(--ok)}
+.cr-bt.pri:hover{background:rgba(62,207,142,.24)}
+.cr-bt svg{width:15px;height:15px}
+.cr-bt.x{padding:7px;background:transparent;color:var(--tenue);opacity:0}
+.cr-f:hover .cr-bt.x,.cr-f:focus-within .cr-bt.x,.cr-f:focus .cr-bt.x{opacity:1}
+.cr-bt.x:hover{color:var(--mal);background:rgba(255,90,82,.1)}
+.cr-bt:focus-visible{box-shadow:0 0 0 2px var(--marca);opacity:1}
+.cr-vacio{text-align:center;padding:56px 20px 52px}
+.cv-ic{width:52px;height:52px;margin:0 auto 18px;border-radius:50%;display:grid;place-items:center;background:#1d1f24;color:var(--tenue)}
+.cv-ic.ok{background:rgba(62,207,142,.12);color:var(--ok)}
+.cv-ic svg{width:24px;height:24px}
+.cr-vacio h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.02em}
+.cr-vacio p{margin:8px auto 0;max-width:460px;color:var(--suave);font-size:14px;line-height:1.55}
+.cr-vacio .cv-poco{color:var(--tenue);font-size:12.5px;margin-top:18px}
+.cv-bts{display:flex;gap:10px;justify-content:center;margin-top:22px;flex-wrap:wrap}
+.cr-porque{margin-top:28px}
+@media (hover:none){.cr-ayuda{display:none}.cr-bt.x{opacity:1}}
+@media (max-width:1100px){.cr{--cr-cols:14px 92px 58px minmax(100px,1fr) 70px 78px 54px 66px minmax(240px,1.2fr)}.cr-ayuda{display:none}}
+@media (max-width:900px){
+  .cr-n{font-size:44px}
+  .cr-h{display:none}
+  .cr-f{display:flex;flex-wrap:wrap;gap:4px 6px;padding:12px}
+  .cr-pt{align-self:center;margin-right:4px}
+  .cr-c{flex:0 0 auto;padding:3px 6px;align-items:flex-start!important;text-align:left!important}
+  .cr-c::before{content:attr(data-t);font-size:10px;color:var(--tenue);text-transform:uppercase;letter-spacing:.05em}
+  .cr-c.c-conductor{flex:1 1 100%;order:1}
+  .cr-c.c-km,.cr-c.c-litros,.cr-c.c-horas,.cr-c.c-vmax{order:2;min-width:64px}
+  .cr-a{order:3}
+  .cr-acc{width:100%}.cr-acc .btn{flex:1}.cr-acc .lg{display:none}
+  .cr-a{flex:1 1 100%;padding:6px 6px 0}
+  .cr-bt.x{opacity:1}
+}
+@media (prefers-reduced-motion:reduce){.cr-f,.cr-prog i{transition:none}.cr-f.flash{animation:none}}
 </style>
 </head>
 <body>
@@ -768,7 +880,7 @@ function procesarLibro(libro, nombreArchivo){
       const antesF=st.fechasTexto; const f=fechaDe(g('fecha'),st);
       if(!f||f==='X'){ err('fecha','Fecha inválida o vacía',g('fecha')); continue; }
       if(st.fechasTexto>antesF&&!ej.fecha) ej.fecha=[String(g('fecha')),f];
-      if(f>fechas[fechas.length-1]){ err('fecha','Fecha futura',g('fecha')); continue; }
+      if(f>fechaTope()){ err('fecha','Fecha futura',g('fecha')); continue; }
       if(f<'2024-01-01'){ err('fecha','Fecha demasiado vieja',g('fecha')); continue; }
       const iv=g('interno'); const digs=String(iv??'').replace(/\D/g,'');
       const u=unidades.find(x=>x.interno===digs);
@@ -785,8 +897,8 @@ function procesarLibro(libro, nombreArchivo){
       let hs=numDe(g('horas'),st); if(hs!=null&&(isNaN(hs)||hs<0||hs>24)){ err('otro','Horas fuera de rango',g('horas')); continue; } if(hs==null) st.sinHoras++;
       let vm=numDe(g('vmax'),st); if(vm!=null&&(isNaN(vm)||vm<0||vm>180)){ err('otro','Velocidad fuera de rango',g('vmax')); continue; } if(vm==null){ st.sinVel++; if(!ej.sinVel) ej.sinVel=String(g('vmax')??'vacío'); }
       const key=f+'|'+u.interno;
-      if(vistos[key]){ const a=vistos[key]; if(a.km===km&&a.litros===lt){ st.duplicadas++; traza.push({h:hI,e:'aparte'}); if(!ej.dup) ej.dup={interno:u.interno,f,km,hoja:sheet,filas:[a.filaN,filaN]}; continue; } err('choque','Mismo interno y fecha que la fila '+a.filaN+' de '+a.hoja+', con otros datos',km+' km / '+lt+' L'); continue; }
-      if(enBase[key]){ const b=enBase[key]; if(b.km===km&&b.litros===lt){ st.yaEstaban++; traza.push({h:hI,e:'aparte'}); continue; } err('choque','Ya hay otro dato de este interno ese día en el sistema',km+' km / '+lt+' L'); continue; }
+      if(vistos[key]){ const a=vistos[key]; if(a.km===km&&a.litros===lt){ st.duplicadas++; traza.push({h:hI,e:'aparte'}); if(!ej.dup) ej.dup={interno:u.interno,f,km,hoja:sheet,filas:[a.filaN,filaN]}; continue; } err('choque','Mismo interno y fecha que la fila '+a.filaN+' de '+a.hoja+', con otros datos',km+' km / '+lt+' L'); errores[errores.length-1].otra={km:a.km,litros:a.litros,donde:'la fila '+a.filaN+' de '+a.hoja}; continue; }
+      if(enBase[key]){ const b=enBase[key]; if(b.km===km&&b.litros===lt){ st.yaEstaban++; traza.push({h:hI,e:'aparte'}); continue; } err('choque','Ya hay otro dato de este interno ese día en el sistema',km+' km / '+lt+' L'); errores[errores.length-1].otra={km:b.km,litros:b.litros,donde:'el sistema'}; continue; }
       let cond=null; const nom=String(g('conductor')??'').trim();
       if(nom){ cond=porNombre[tokensNombre(nom)]; if(cond && cond.nombre!==nom){ st.nombresDistintos++; if(!ej.nombre||(nom===nom.toUpperCase()&&ej.nombre[0]!==ej.nombre[0].toUpperCase())) ej.nombre=[nom,cond.nombre]; }
         if(!cond){ cond={id:'C'+(conductores.length+condNuevos.length+1),nombre:nom,pais:u.pais,base:u.base}; condNuevos.push(cond); porNombre[tokensNombre(nom)]=cond; } }
@@ -945,8 +1057,7 @@ function historia(res,R){
       <div class="rev" style="text-align:center;margin-top:22px"><button class="btn sec" id="a-planillas">Corregirlas en Planillas</button>
       <p class="nota" style="margin-top:8px">Se pasan a la planilla web con el error marcado en cada celda.</p></div>`);
     x.querySelector('#a-planillas').onclick=()=>{
-      PL.hoja='operacion'; PL.filas.operacion=R.errores.filter(e=>e.tipo!=='choque'||true).slice(0,200).map(e=>({...e.crudo,fecha:plFecha(e.crudo.fecha)}));
-      PL.msg=`<span class="badge b-aviso">${Math.min(200,R.errores.length)} filas traídas del Excel para corregir</span>`; ST.vista='planillas'; render(); window.scrollTo(0,0); };
+      plCargarErrores(R.errores,R.archivo); ST.vista='planillas'; render(); window.scrollTo(0,0); };
   }
 
   // 5 · la diferencia
@@ -1004,20 +1115,21 @@ const HOJAS={
     cols:[{k:'fecha',t:'Fecha',tipo:'fecha',w:120},{k:'interno',t:'Interno',tipo:'interno',w:90},{k:'conductor',t:'Conductor',tipo:'conductor',w:160},
       {k:'km',t:'Km',tipo:'num',min:1,max:1500,w:80},{k:'litros',t:'Litros',tipo:'num',min:1,max:900,w:80},{k:'horas',t:'Horas manejo',tipo:'num',min:0,max:24,w:100},{k:'vmax',t:'Vel. máx',tipo:'num',min:0,max:160,w:90}]}
 };
+function fechaTope(){ const d=new Date(), hoy=new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10), u=fechas[fechas.length-1]; return hoy>u?hoy:u; }
 function plNum(v){ v=String(v??'').trim().replace(/\s/g,''); if(!v) return NaN; if(v.includes(',')) v=v.replace(/\./g,'').replace(',','.'); else if(/^\d{1,3}(\.\d{3})+$/.test(v)) v=v.replace(/\./g,''); return Number(v); }
 function plFecha(v){ v=String(v??'').trim(); let m=v.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/); if(m) return (m[3].length===2?'20'+m[3]:m[3])+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'); m=v.match(/^(\d{4})-(\d{2})-(\d{2})/); return m?m[0]:v; }
 function plValidar(hoja,f){
   const e={}, av=[]; const def=HOJAS[hoja];
   def.cols.forEach(c=>{ const v=f[c.k];
     if(v===''||v==null){ if(c.k!=='conductor') e[c.k]='Falta'; return; }
-    if(c.tipo==='fecha'){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||isNaN(new Date(v+'T12:00'))) e[c.k]='Fecha inválida'; else if(v>fechas[fechas.length-1]) e[c.k]='Fecha futura'; else if(v<fechas[0]) e[c.k]='Antes del período de la demo'; }
+    if(c.tipo==='fecha'){ if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||isNaN(new Date(v+'T12:00'))) e[c.k]='Fecha inválida'; else if(v>fechaTope()) e[c.k]='Fecha futura'; else if(v<fechas[0]) e[c.k]='Antes del período de la demo'; }
     if(c.tipo==='interno' && !unidades.some(u=>u.interno===String(v))) e[c.k]='Ese interno no existe';
     if(c.tipo==='num'){ const n=plNum(v); if(isNaN(n)) e[c.k]='No es un número'; else if(n<c.min||n>c.max) e[c.k]='Fuera de rango ('+c.min+' a '+fmt(c.max)+')'; }
     if(c.tipo==='opcion' && !c.ops.includes(v)) e[c.k]='Elegí: '+c.ops.join(' o ');
   });
   const u=unidades.find(x=>x.interno===String(f.interno));
   if(hoja==='operacion' && u && !e.fecha && !e.interno){
-    if(reg.some(r=>r.f===f.fecha&&r.interno===u.interno)) e.interno='Ya hay datos de este interno ese día';
+    if(enReg(f.fecha,u.interno)) e.interno='Ya hay datos de este interno ese día';
     const km=plNum(f.km), lt=plNum(f.litros);
     if(!e.km&&!e.litros){ const rend=km/lt; if(rend<u.rendRef*.75) av.push('Consume '+fmt((1-rend/u.rendRef)*100)+' % de más'); if(rend>u.rendRef*1.3) av.push('Rinde demasiado bien: revisar litros o km'); }
     if(!e.horas&&plNum(f.horas)>CFG.jornadaMax) av.push('Jornada de más de '+CFG.jornadaMax+' h');
@@ -1028,92 +1140,418 @@ function plValidar(hoja,f){
   return {e,av};
 }
 function plVacia(hoja){ const o={}; HOJAS[hoja].cols.forEach(c=>o[c.k]=''); return o; }
-V.planillas=m=>{
-  const hoja=PL.hoja, def=HOJAS[hoja];
-  if(!PL.filas[hoja].length) for(let i=0;i<5;i++) PL.filas[hoja].push(plVacia(hoja));
-  const tabs=el('div',{class:'chips',style:'margin-bottom:18px;display:inline-flex'});
-  if(Object.keys(HOJAS).length>1){ Object.entries(HOJAS).forEach(([k,d])=>{ const b=el('button',{class:k===hoja?'on':''},d.titulo); b.onclick=()=>{PL.hoja=k;PL.msg='';render();}; tabs.append(b); }); m.append(tabs); }
-  const c=card(def.titulo,def.sub+' Podés escribir acá o copiar filas de su Excel y pegarlas con Ctrl+V.'); m.append(c);
-  const dlI=el('datalist',{id:'dl-int'}); unidades.forEach(u=>dlI.append(el('option',{value:u.interno},u.modelo+' · '+u.base)));
-  const dlC=el('datalist',{id:'dl-cond'}); conductores.forEach(x=>dlC.append(el('option',{value:x.nombre})));
-  c.append(dlI,dlC);
-  const wrap=el('div',{class:'hoja-wrap'}); const t=el('table',{class:'hoja'}); wrap.append(t); c.append(wrap);
-  const pie=el('div',{class:'hoja-pie'}); c.append(pie);
-  const msg=el('div',{class:'hoja-msg'}); msg.innerHTML=PL.msg; c.append(msg);
-  function pintar(){
-    t.innerHTML=''; const tr=el('tr'); tr.append(el('th',{style:'width:34px'},'#')); def.cols.forEach(cc=>{ const th=el('th',{},cc.t); th.style.minWidth=cc.w+'px'; tr.append(th); }); tr.append(el('th',{},'Control'),el('th')); t.append(tr);
-    let nErr=0,nAv=0,nOk=0;
-    PL.filas[hoja].forEach((f,ri)=>{
-      const vacia=def.cols.every(cc=>!String(f[cc.k]??'').trim());
-      const {e,av}=vacia?{e:{},av:[]}:plValidar(hoja,f);
-      if(!vacia){ if(Object.keys(e).length) nErr++; else { nOk++; if(av.length) nAv++; } }
-      const r=el('tr'); r.append(el('td',{class:'num'},String(ri+1)));
-      def.cols.forEach((cc,ci)=>{ const td=el('td'); let inp;
-        if(cc.tipo==='opcion'){ inp=el('select'); inp.append(el('option',{value:''},'—')); cc.ops.forEach(o=>inp.append(el('option',{value:o},o))); inp.value=f[cc.k]||''; }
-        else { inp=el('input',{type:'text',spellcheck:'false'}); inp.value=f[cc.k]??''; if(cc.tipo==='interno') inp.setAttribute('list','dl-int'); if(cc.tipo==='conductor') inp.setAttribute('list','dl-cond'); if(cc.tipo==='num') inp.classList.add('der'); if(cc.tipo==='fecha') inp.placeholder='dd/mm/aaaa'; }
-        if(e[cc.k]){ td.classList.add('mal'); td.title=e[cc.k]; }
-        if(cc.tipo==='fecha'&&/^\d{4}-\d{2}-\d{2}$/.test(inp.value)) inp.value=inp.value.split('-').reverse().join('/');
-        inp.dataset.r=ri; inp.dataset.c=ci;
-        inp.onchange=()=>{ let v=inp.value; if(cc.tipo==='fecha') v=plFecha(v); f[cc.k]=v; pintar(); foco(ri,ci); };
-        inp.onkeydown=ev=>{ if(ev.key==='Enter'){ ev.preventDefault(); inp.onchange(); if(ri===PL.filas[hoja].length-1) PL.filas[hoja].push(plVacia(hoja)), pintar(); foco(ri+1,ci); } };
-        inp.onpaste=ev=>{ const txt=(ev.clipboardData||window.clipboardData).getData('text'); if(!/[\t\n]/.test(txt)) return; ev.preventDefault(); pegar(txt,ri,ci); };
-        td.append(inp); r.append(td); });
-      const ctl=el('td',{class:'ctl'});
-      if(vacia) ctl.innerHTML='';
-      else if(Object.keys(e).length) ctl.innerHTML=`<span class="badge b-mal">${Object.values(e)[0]}</span>`;
-      else if(av.length) ctl.innerHTML=`<span class="badge b-aviso" title="${av.join(' · ')}">${av[0]}${av.length>1?' (+'+(av.length-1)+')':''}</span>`;
-      else ctl.innerHTML='<span class="badge b-ok">Listo</span>';
-      const del=el('td'); const bd=el('button',{class:'x',title:'Borrar fila'},'×'); bd.onclick=()=>{ PL.filas[hoja].splice(ri,1); pintar(); }; del.append(bd);
-      r.append(ctl,del); t.append(r);
-    });
-    pie.innerHTML='';
-    const res=el('div',{class:'nota'}); res.innerHTML=`<b style="color:var(--texto)">${nOk}</b> listas${nAv?` · <span style="color:var(--aviso)">${nAv} con aviso</span>`:''}${nErr?` · <span style="color:var(--mal)">${nErr} con errores</span>`:''}`;
-    const bA=el('button',{class:'btn sec'},'+ Fila'); bA.onclick=()=>{ PL.filas[hoja].push(plVacia(hoja)); pintar(); foco(PL.filas[hoja].length-1,0); };
-    const bE=el('button',{class:'btn sec'},'Cargar ejemplo'); bE.onclick=ejemplo;
-    const bV=el('button',{class:'btn sec'},'Vaciar'); bV.onclick=()=>{ PL.filas[hoja]=[]; PL.msg=''; render(); };
-    const bG=el('button',{class:'btn'},'Guardar '+nOk+' fila'+(nOk===1?'':'s')); if(!nOk) bG.style.opacity=.4; bG.onclick=guardar;
-    const sp=el('div',{style:'flex:1'}); pie.append(res,sp,bA,bE,bV,bG);
+/* ================== Corregir datos ==================
+   No es una planilla: es una cola de decisiones. Cada fila que el sistema no
+   pudo aceptar solo aparece con su problema y, cuando sabe cómo arreglarla,
+   con la corrección propuesta en el mismo lugar del dato. Lo resuelto pasa a
+   "Listas"; lo descartado no se pierde, queda en "Descartadas". */
+const CR_COLS=[['fecha','Fecha'],['interno','Interno'],['conductor','Conductor'],['km','Km'],['litros','Litros'],['horas','Horas'],['vmax','Vel. máx']];
+const CR_NUM={km:1,litros:1,horas:1,vmax:1};
+const CR_SIN_DATO=/^(s\/?d|n\/?d|-+|—|sin dato|n\/a|na)$/i;
+const CR_GRUPO={fecha:'Fechas',interno:'Internos',km:'Kilómetros',litros:'Litros',horas:'Horas de manejo',vmax:'Velocidad',conf:'Para confirmar',nueva:'Nuevas'};
+const CR_IC={
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12M9 7V4h6v3"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7"/></svg>',
+  vuelta:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 010 11H11"/></svg>',
+};
+const CR_MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+function mesDeHoja(h){ const t=sinTildes(String(h||'')).toLowerCase().trim(); if(t.startsWith('setiembre')) return '09';
+  const i=CR_MESES.findIndex(m=>t.startsWith(m)||new RegExp('^'+m.slice(0,3)+'\\b').test(t)); return i<0?null:String(i+1).padStart(2,'0'); }
+function fechaReal(a){ return /^\d{4}-\d{2}-\d{2}$/.test(a)&&!isNaN(new Date(a+'T12:00:00Z'))&&new Date(a+'T12:00:00Z').toISOString().slice(0,10)===a; }
+function condCanon(n){ n=String(n??'').trim(); if(!n) return null; return conductores.find(c=>tokensNombre(c.nombre)===tokensNombre(n))||null; }
+let _regSet=null,_regN=-1;
+function enReg(f,interno){ if(_regN!==reg.length){ _regSet=new Set(reg.map(r=>r.f+'|'+r.interno)); _regN=reg.length; } return _regSet.has(f+'|'+interno); }
+function crNum(v){ v=String(v??'').trim(); if(!v||CR_SIN_DATO.test(v)) return null; const n=plNum(v); return isNaN(n)?null:n; }
+function crVer(k,v){
+  v=String(v??'').trim(); if(!v) return '';
+  if(k==='fecha') return /^\d{4}-\d{2}-\d{2}$/.test(v)?v.split('-').reverse().join('/'):v;
+  if(CR_NUM[k]){ if(CR_SIN_DATO.test(v)) return ''; const n=plNum(v); return isNaN(n)?v:fmt(n,Number.isInteger(n)?0:1); }
+  if(k==='conductor'){ const c=condCanon(v); return c?c.nombre:v; }
+  return v;
+}
+function crValidar(f){
+  const g={...f}; ['horas','vmax'].forEach(k=>{ if(CR_SIN_DATO.test(String(g[k]??'').trim())) g[k]=''; });
+  const r=plValidar('operacion',g);
+  ['horas','vmax'].forEach(k=>{ if(r.e[k]==='Falta') delete r.e[k]; });
+  if(f._o&&f._o.tipo==='choque'&&/^Ya hay datos/.test(r.e.interno||'')) delete r.e.interno;
+  // el conductor escrito distinto (MAYÚSCULAS, sin tilde) es el mismo conductor
+  if(f.conductor&&conductores.some(c=>tokensNombre(c.nombre)===tokensNombre(f.conductor))) r.av=r.av.filter(a=>!/^Conductor nuevo/.test(a));
+  return r;
+}
+function crEstado(f){
+  if(f._x) return 'desc';
+  if(CR_COLS.every(([k])=>!String(f[k]??'').trim())) return 'vacia';
+  const v=crValidar(f); f._v=v;
+  if(Object.keys(v.e).length) return 'error';
+  if(f._o&&!f._ok) return 'conf';
+  return 'lista';
+}
+// Lo que el sistema propone cambiar, dato por dato
+function crSugerir(f){
+  const v=f._v||crValidar(f), out={};
+  if(v.e.interno==='Ese interno no existe'){
+    const digs=String(f.interno??'').replace(/\D/g,''), ud=unidades.find(x=>x.interno===digs);
+    const c=condCanon(f.conductor), us=c?unidades.filter(x=>x.conductor===c.id):[], uc=us.length===1?us[0]:null;
+    if(ud&&digs!==String(f.interno).trim()) out.interno={a:digs,por:'Solo el número',alta:!uc||uc===ud};
+    else if(uc) out.interno={a:uc.interno,por:'Es el camión de '+c.nombre,alta:true};
   }
-  function foco(r,c2){ const i=t.querySelector(`[data-r="${r}"][data-c="${c2}"]`); if(i) i.focus(); }
-  function pegar(txt,r0,c0){
-    const filas=txt.replace(/\r/g,'').split('\n').filter((l,i,a)=>l.trim()||i<a.length-1).filter(l=>l.trim());
-    filas.forEach((l,i)=>{ const celdas=l.split('\t'); const ri=r0+i; while(PL.filas[hoja].length<=ri) PL.filas[hoja].push(plVacia(hoja));
-      celdas.forEach((v,j)=>{ const cc=def.cols[c0+j]; if(!cc) return; v=v.trim(); if(cc.tipo==='fecha') v=plFecha(v); if(cc.tipo==='opcion'){ const o=cc.ops.find(o=>o.toLowerCase().startsWith(v.toLowerCase().slice(0,4))); v=o||v; } PL.filas[hoja][ri][cc.k]=v; }); });
-    PL.msg=`<span class="badge b-ok">Se pegaron ${filas.length} filas</span>`; msg.innerHTML=PL.msg; pintar();
-  }
-  function ejemplo(){
-    const d=fechas[fechas.length-1], d2=fechas[fechas.length-2];
-    const ocup=new Set(reg.filter(r=>r.f===d).map(r=>r.interno)); const libres=unidades.filter(u=>!ocup.has(u.interno));
-    if(hoja==='operacion'){
-      const ej=libres.slice(0,5).map((u,i)=>({fecha:d,interno:u.interno,conductor:condDe(u.conductor).nombre,km:String(420+i*37),litros:String(Math.round((420+i*37)/u.rendRef*(i===2?1.45:1))),horas:String(i===3?'10,5':'7,2'),vmax:String(i===4?97:86)}));
-      ej.push({fecha:d2,interno:'999',conductor:'',km:'500',litros:'180',horas:'8',vmax:'85'});
-      PL.filas[hoja]=ej;
-    } else {
-      PL.filas[hoja]=[{fecha:d,interno:unidades[0].interno,tipo:'Preventivo',tarea:'Service 30.000 km',dias:'1',costo:'640'},{fecha:d,interno:unidades[3].interno,tipo:'Correctivo',tarea:'Cambio de embrague',dias:'3',costo:'4200'},{fecha:d,interno:unidades[5].interno,tipo:'Correctivo',tarea:'Luces',dias:'',costo:'90'}];
+  const u=unidades.find(x=>x.interno===String(out.interno?out.interno.a:(f.interno??'')).trim());
+  const ref=u?u.rendRef:null;
+  const cierra=(km,lt)=>!!ref&&km>0&&lt>0&&km/lt>=ref*.7&&km/lt<=ref*1.35;
+  const km=crNum(f.km), lt=crNum(f.litros), ult=fechaTope();
+  const soloNumero=k=>{ const m=String(f[k]??'').match(/-?\d+(?:[.,]\d+)?/); return m&&String(f[k]).trim()!==m[0]?m[0]:null; };
+  if(v.e.fecha){
+    const raw=String(f.fecha), M=f._o?mesDeHoja(f._o.hoja):null; let a=null,por='';
+    const inv=raw.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})$/), m=raw.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+    if(inv){ a=`${inv[1]}-${inv[2].padStart(2,'0')}-${inv[3].padStart(2,'0')}`; por='Escrita al revés: año/mes/día'; }
+    else if(m){ const [,y,seg,pri]=m;   // como se escribió: pri/seg/año
+      if(!fechaReal(raw)){
+        if(M){ if(+pri===+M&&+seg<=31){ a=`${y}-${M}-${seg.padStart(2,'0')}`; por='Día y mes invertidos'; } else { a=`${y}-${M}-${pri}`; por='La hoja es de '+CR_MESES[+M-1]; } }
+        else if(+seg>12&&+pri<=12){ a=`${y}-${pri}-${seg}`; por='Día y mes invertidos'; }
+      } else if(raw>ult){ const c=`${+y-1}-${seg}-${pri}`; if(!M||seg===M){ a=c; por='Año mal escrito'; } }
     }
-    PL.msg='<span class="nota">Ejemplo cargado: mirá la columna Control, el sistema ya marca errores y avisos antes de guardar.</span>'; render();
+    if(a&&fechaReal(a)&&a<=ult&&a>='2024-01-01') out.fecha={a,por,alta:true};
   }
-  function guardar(){
-    const ok=[], quedan=[];
-    PL.filas[hoja].forEach(f=>{ const vacia=def.cols.every(cc=>!String(f[cc.k]??'').trim()); if(vacia) return; const {e}=plValidar(hoja,f); (Object.keys(e).length?quedan:ok).push(f); });
-    if(!ok.length){ PL.msg='<span class="badge b-mal">No hay filas listas para guardar</span>'; render(); return; }
-    ok.forEach(f=>{ const u=unidades.find(x=>x.interno===String(f.interno)); const idx=fechas.indexOf(f.fecha);
-      if(hoja==='operacion'){ let c=conductores.find(x=>x.nombre.toLowerCase()===String(f.conductor||'').trim().toLowerCase());
-        if(!c && f.conductor){ c={id:'C'+(conductores.length+1),nombre:String(f.conductor).trim(),pais:u.pais,base:u.base}; conductores.push(c); }
-        const vm=plNum(f.vmax); reg.push({f:f.fecha,idx,interno:u.interno,pais:u.pais,base:u.base,cond:(c||condDe(u.conductor)).id,km:plNum(f.km),litros:plNum(f.litros),horas:plNum(f.horas),vmax:vm,excesos:vm>CFG.velMax?Math.max(1,Math.round((vm-CFG.velMax)/4)):0});
-      } else { ots.unshift({n:Math.max(...ots.map(o=>o.n))+1,f:f.fecha,idx,interno:u.interno,pais:u.pais,base:u.base,tipo:f.tipo,tarea:f.tarea,dias:plNum(f.dias)||0,costo:plNum(f.costo)}); }
+  const fijar=(k,a,por,alta)=>{ out[k]={a:String(+(+a).toFixed(1)),por,alta}; };
+  if(v.e.km){ const t=soloNumero('km');
+    if(km!=null&&km<0) fijar('km',-km,'Tenía signo menos',lt==null||cierra(-km,lt));
+    else if(km!=null&&km>1500){ for(const d of [10,100]) if(cierra(km/d,lt)){ fijar('km',km/d,d===10?'Un cero de más':'Dos ceros de más',true); break; } }
+    else if(km==null&&t) fijar('km',plNum(t),'Solo el número',true); }
+  if(v.e.litros){ const t=soloNumero('litros');
+    if(lt!=null&&lt<0) fijar('litros',-lt,'Tenía signo menos',km==null||cierra(km,-lt));
+    else if(lt!=null&&lt>900){ for(const d of [10,100]) if(cierra(km,lt/d)){ fijar('litros',lt/d,d===10?'Un cero de más':'Dos ceros de más',true); break; } }
+    else if(lt==null&&t) fijar('litros',plNum(t),'Solo el número',true); }
+  // km y litros válidos por separado, pero juntos no cierran con el consumo del camión
+  if(!v.e.km&&!v.e.litros&&km&&lt&&ref&&!cierra(km,lt)){
+    for(const [k,a,por] of [['litros',lt/10,'Un cero de más en los litros'],['litros',lt*10,'Le falta un cero a los litros'],['km',km/10,'Un cero de más en los km'],['km',km*10,'Le falta un cero a los km']]){
+      if(k==='litros'?cierra(km,a)&&a<=900:cierra(a,lt)&&a<=1500){ fijar(k,a,por,true); break; } } }
+  if(v.e.horas){ const h=crNum(f.horas), t=soloNumero('horas');
+    if(h!=null&&h>24&&h/10<=24) fijar('horas',h/10,'Coma corrida',true);
+    else if(h!=null&&h<0&&-h<=24) fijar('horas',-h,'Tenía signo menos',true);
+    else if(h==null&&t&&plNum(t)<=24) fijar('horas',plNum(t),'Solo el número',true); }
+  if(v.e.vmax){ const s=crNum(f.vmax), t=soloNumero('vmax');
+    if(s!=null&&s>160&&s/10>=30&&s/10<=160) fijar('vmax',s/10,'Un cero de más',true);
+    else if(s==null&&t&&plNum(t)<=160) fijar('vmax',plNum(t),'Solo el número',true); }
+  return out;
+}
+// Si aplicando las sugerencias seguras la fila queda bien, se puede resolver sola
+function crAplicable(f){
+  const s=crSugerir(f), ks=Object.keys(s).filter(k=>s[k].alta); if(!ks.length) return null;
+  const g={...f}; ks.forEach(k=>g[k]=s[k].a);
+  return Object.keys(crValidar(g).e).length?null:ks.map(k=>[k,s[k].a]);
+}
+function crCambiar(f,k,a){ const de=String(f[k]??''); if(de===String(a)) return; (f._ch||(f._ch=[])).push({k,de,a:String(a)}); f[k]=String(a); }
+function crCambios(f){ if(!f._ch||!f._ch.length) return ''; const ult={}; f._ch.forEach(c=>{ if(!ult[c.k]) ult[c.k]={de:c.de}; ult[c.k].a=c.a; });
+  return Object.entries(ult).filter(([k,x])=>x.de!==x.a).map(([k,x])=>`${CR_COLS.find(y=>y[0]===k)[1]} ${crVer(k,x.de)||'vacío'} → ${crVer(k,x.a)||'vacío'}`).join(' · '); }
+function crContar(){
+  const c={pend:0,lista:0,desc:0,total:0,aplicables:0};
+  (PL.filas.operacion||[]).forEach(f=>{ const e=crEstado(f); if(e==='vacia') return; c.total++;
+    if(e==='desc') c.desc++; else if(e==='lista') c.lista++; else { c.pend++; if(crAplicable(f)) c.aplicables++; } });
+  c.guardadas=PL.guardadas||0; c.total+=c.guardadas;
+  return c;
+}
+function crMsg(k,m,val){
+  val=crVer(k,val)||String(val??'');
+  if(m==='Falta') return {fecha:'Falta la fecha',interno:'Falta el interno',km:'Faltan los km',litros:'Faltan los litros'}[k]||'Falta un dato';
+  if(m==='Ese interno no existe') return `El interno ${val} no existe`;
+  if(m==='Fecha inválida') return `La fecha ${val} no existe`;
+  if(m==='Fecha futura') return `La fecha ${val} todavía no llegó`;
+  if(/^Antes del período/.test(m)) return `La fecha ${val} es anterior al período`;
+  if(m==='No es un número') return `“${val}” no es un número`;
+  if(/^Fuera de rango/.test(m)) return `${{km:'Km',litros:'Litros',horas:'Horas',vmax:'Velocidad'}[k]} fuera de rango: ${val}`;
+  if(/^Ya hay datos/.test(m)) return 'Ese día ya está cargado para este camión';
+  return m;
+}
+// Trae las filas que el Excel no pudo pasar, con su origen
+function plCargarErrores(errores,archivo){
+  PL.hoja='operacion'; PL.tab='pend'; PL.origen=archivo||''; PL.guardadas=0; PL._n=null;
+  PL.filas.operacion=errores.slice(0,500).map(e=>({...e.crudo,fecha:plFecha(e.crudo.fecha),_o:{hoja:e.hoja,fila:e.fila,problema:e.problema,tipo:e.tipo,otra:e.otra||null}}));
+  PL.msg='';
+  // el período de la demo se extiende a las fechas del Excel (sin ir antes de 2024, como el importador)
+  const validas=PL.filas.operacion.map(f=>f.fecha).filter(f=>/^\d{4}-\d{2}-\d{2}$/.test(f)&&f>='2024-01-01'&&!isNaN(new Date(f+'T12:00')));
+  if(validas.length) ampliarFechas(validas.reduce((a,b)=>b<a?b:a));
+}
+function crEjemplo(){
+  const ult=fechas.slice(-12), pares=[];
+  for(const u of unidades){ const d=[...ult].reverse().find(x=>!enReg(x,u.interno)); if(d) pares.push([u,d]); if(pares.length>=8) break; }
+  if(pares.length<6) return false;
+  const n=(u,c)=>condDe(u.conductor).nombre, ej=[];
+  const [a,b,c,d,e,g,h,i]=pares;
+  const lt=(p,k,x=1)=>String(Math.round(k/p[0].rendRef*x));
+  ej.push({fecha:a[1],interno:a[0].interno,conductor:n(a[0]),km:'462',litros:lt(a,4620),horas:'7,5',vmax:'86'});           // litros con un cero de más
+  ej.push({fecha:(+b[1].slice(0,4)+1)+b[1].slice(4),interno:b[0].interno,conductor:n(b[0]),km:'388',litros:lt(b,388),horas:'6,9',vmax:'84'});   // año mal escrito
+  ej.push({fecha:c[1],interno:'999',conductor:n(c[0]).toUpperCase(),km:'512',litros:lt(c,512),horas:'8',vmax:'88'});  // interno mal, conductor bien
+  ej.push({fecha:d[1],interno:d[0].interno,conductor:n(d[0]),km:'-430',litros:lt(d,430),horas:'7',vmax:'82'});        // signo menos
+  ej.push({fecha:e[1],interno:e[0].interno,conductor:n(e[0]),km:'455',litros:lt(e,455),horas:'s/d',vmax:'940'});      // vel. con un cero de más
+  ej.push({fecha:g[1],interno:'7',conductor:'',km:'300',litros:'',horas:'',vmax:''});                                    // lo decide una persona
+  if(h) ej.push({fecha:h[1],interno:h[0].interno,conductor:n(h[0]),km:'401',litros:lt(h,401),horas:'7,1',vmax:'85'});
+  if(i) ej.push({fecha:i[1],interno:i[0].interno,conductor:n(i[0]),km:'437',litros:lt(i,437,1.5),horas:'11',vmax:'97'}); // consumo alto: aviso
+  PL.hoja='operacion'; PL.tab='pend'; PL.origen='Ejemplo'; PL.guardadas=0; PL._n=null;
+  PL.filas.operacion=ej.map(x=>({...x,_m:true}));
+  return true;
+}
+
+V.planillas=m=>{
+  const F=()=>PL.filas.operacion;
+  if(!PL.tab) PL.tab='pend';
+  const sec=el('section',{class:'cr'}); m.append(sec);
+  sec.innerHTML=`
+    <div class="cr-cab">
+      <div class="cr-cifra"><b class="cr-n">0</b><div class="cr-txt"><span class="cr-lbl"></span><span class="cr-sub"></span></div></div>
+      <div class="cr-acc"><button class="btn sec cr-aplicar" hidden></button><button class="btn cr-guardar"></button></div>
+    </div>
+    <div class="cr-prog"><i></i></div>
+    <div class="cr-panel">
+      <div class="cr-barra"><div class="cr-seg"></div><span class="cr-ayuda"><kbd>↑</kbd><kbd>↓</kbd> moverse <kbd>Enter</kbd> resolver <kbd>Supr</kbd> descartar · tocá un dato para editarlo</span></div>
+      <div class="cr-h" aria-hidden="true"><span></span>${CR_COLS.map(([k,t])=>`<span class="c-${k}">${t}</span>`).join('')}<span></span></div>
+      <div class="cr-lista" role="list"></div>
+      <div class="cr-vacio" hidden></div>
+    </div>
+    <datalist id="cr-dl-int">${unidades.map(u=>`<option value="${u.interno}">${esc(u.modelo)} · ${esc(u.base)}</option>`).join('')}</datalist>
+    <datalist id="cr-dl-cond">${conductores.map(c=>`<option value="${esc(c.nombre)}"></option>`).join('')}</datalist>`;
+  const $=q=>sec.querySelector(q);
+  const lista=$('.cr-lista'), vacio=$('.cr-vacio');
+  let ocupado=false;   // mientras corre una animación de salida
+
+  /* ---------- la cabecera: cuánto falta ---------- */
+  function ponerN(n){
+    const b=$('.cr-n'), a=PL._n; PL._n=n;
+    if(a==null||a===n||reducir){ b.textContent=fmt(n); return; }
+    const t0=performance.now(); cancelAnimationFrame(b._raf);
+    const paso=t=>{ const q=Math.min(1,(t-t0)/650), e=1-Math.pow(1-q,3); b.textContent=fmt(Math.round(a+(n-a)*e)); if(q<1) b._raf=requestAnimationFrame(paso); };
+    b._raf=requestAnimationFrame(paso);
+  }
+  function cabecera(){
+    const c=crContar(), res=c.lista+c.desc+c.guardadas;
+    sec.classList.toggle('sin-filas',!F().length);
+    sec.classList.toggle('todo-ok',c.total>0&&c.pend===0);
+    ponerN(c.pend);
+    $('.cr-lbl').textContent=c.pend?(c.pend===1?'fila espera una decisión':'filas esperan una decisión'):(c.lista?'Todo revisado':'Nada pendiente');
+    const det=[]; if(c.total) det.push(`${fmt(res)} de ${fmt(c.total)} resueltas`); if(PL.origen) det.push(esc(PL.origen));
+    if(c.guardadas) det.push(`<span class="ok">${fmt(c.guardadas)} ${c.guardadas===1?'guardada':'guardadas'}</span>`);
+    $('.cr-sub').innerHTML=det.join(' · ');
+    $('.cr-prog i').style.transform=`scaleX(${c.total?res/c.total:0})`;
+    const ap=$('.cr-aplicar'); ap.hidden=!c.aplicables; ap.innerHTML=`Aplicar ${fmt(c.aplicables)}<span class="lg"> ${c.aplicables===1?'corrección sugerida':'correcciones sugeridas'}</span>`;
+    const gu=$('.cr-guardar'); gu.disabled=!c.lista; gu.textContent=c.lista?`Guardar ${fmt(c.lista)} ${c.lista===1?'fila':'filas'}`:'Guardar';
+    const seg=$('.cr-seg'); seg.innerHTML='';
+    [['pend','Pendientes',c.pend],['lista','Listas',c.lista],['desc','Descartadas',c.desc]].forEach(([k,t,n])=>{
+      if(k==='desc'&&!n&&PL.tab!=='desc') return;
+      const b=el('button',{class:PL.tab===k?'on':'',type:'button'}); b.innerHTML=`${t}<span>${fmt(n)}</span>`;
+      b.onclick=()=>{ if(ocupado) return; PL.tab=k; pintar(); }; seg.append(b); });
+    if(window.islaSync) islaSync();
+    return c;
+  }
+
+  /* ---------- una fila ---------- */
+  function filaEl(f,i){
+    const est=crEstado(f), v=f._v||{e:{},av:[]}, s=(est==='error'||est==='conf')?crSugerir(f):{};
+    const r=el('div',{class:'cr-f '+est,role:'listitem',tabindex:'0'}); r.dataset.i=i; r.dataset.e=est;
+    r.append(el('span',{class:'cr-pt'}));
+    CR_COLS.forEach(([k,t])=>{
+      const c=el('span',{class:'cr-c c-'+k}); c.dataset.k=k; c.dataset.t=t;
+      const val=crVer(k,f[k]);
+      if(s[k]){ c.classList.add('sug'); c.innerHTML=`<s>${esc(val||'vacío')}</s><b>${esc(crVer(k,s[k].a))}</b>`; }
+      else if(v.e[k]){ c.classList.add('mal'); c.innerHTML=`<span>${esc(val||'falta')}</span>`; c.title=v.e[k]; }
+      else c.innerHTML=val?`<span>${esc(val)}</span>`:'<span class="nada">—</span>';
+      const ot=est==='conf'&&f._o&&f._o.otra;
+      if(ot&&(k==='km'||k==='litros')&&ot[k]!=null&&crNum(f[k])!==ot[k]){ c.classList.add('dif'); c.insertAdjacentHTML('beforeend',`<small>allá ${fmt(ot[k],Number.isInteger(ot[k])?0:1)}</small>`); }
+      const ch=f._ch&&[...f._ch].reverse().find(x=>x.k===k);
+      if(ch&&!s[k]&&!v.e[k]&&ch.de!==String(f[k]??'x')){ c.classList.add('cr-mod'); c.title='Antes: '+(crVer(k,ch.de)||'vacío'); }
+      c.addEventListener('mousedown',ev=>{ if(ev.button!==0||c.classList.contains('ed')) return; ev.preventDefault(); ev.stopPropagation();
+        if(ocupado||est==='desc') return; const abierto=lista.querySelector('.cr-in'); if(abierto) abierto.blur(); if(!ocupado) editar(i,k); });
+      r.append(c);
     });
-    ots.sort((a,b)=>b.f.localeCompare(a.f));
-    if(hoja==='operacion') enviarServidor(reg.slice(-ok.length), conductores.filter(c=>!c.agresivo&&c.agresivo!==false));
-    PL.filas[hoja]=quedan;
-    PL.msg=`<span class="badge b-ok">Se guardaron ${ok.length} filas</span>${quedan.length?` <span class="badge b-aviso">${quedan.length} quedaron para corregir</span>`:''} <span class="nota">· ${enServidor?'Ya están en las tablas de Power BI: en Power BI tocá Actualizar.':'Desde el sistema, quedan en las tablas que lee Power BI.'}</span>`;
-    render();
+    const a=el('div',{class:'cr-a'}), tx=el('div',{class:'cr-tx'}), bt=el('div',{class:'cr-bts'});
+    const origen=f._o?`${esc(f._o.hoja)} · fila ${fmt(f._o.fila)}`:(f._m?'Cargada a mano':'');
+    const kErr=CR_COLS.map(x=>x[0]).find(k=>v.e[k]), kSug=Object.keys(s)[0];
+    let tit='', sub='';
+    if(est==='error'){
+      tit=esc(crMsg(kErr,v.e[kErr],f[kErr]));
+      const rango=(v.e[kErr]||'').match(/\((.+)\)/);
+      const otros=CR_COLS.map(x=>x[0]).filter(k=>v.e[k]&&k!==kErr&&!s[k]);
+      if(otros.length) tit+=` <span class="mas">y ${esc(crMsg(otros[0],v.e[otros[0]],f[otros[0]]).replace(/^./,x=>x.toLowerCase()))}</span>`;
+      sub=kSug?`<span class="por">${esc(s[kSug].por)}</span>`:/^Ya hay datos/.test(v.e[kErr]||'')?'Si es un duplicado, descartala':(rango?`Lo normal: ${esc(rango[1])}. Tocá el dato para corregirlo`:'Tocá el dato para corregirlo');
+    } else if(est==='conf'&&f._o.otra){
+      const o=f._o.otra; tit=o.donde==='el sistema'?'Ese día ya está en el sistema':`Repetida con ${esc(o.donde)}`;
+      sub='Mismo camión y día. Elegí cuál queda';
+    } else if(est==='conf'){
+      tit=esc(f._o.problema); sub=kSug?`<span class="por">${esc(s[kSug].por)}</span>`:'Si el dato es correcto, confirmalo';
+    } else if(est==='lista'){
+      tit=`<span class="ok">${CR_IC.ok}Lista</span>${v.av.length?` <span class="av" title="${esc(v.av.join(' · '))}">${esc(v.av[0])}${v.av.length>1?' +'+(v.av.length-1):''}</span>`:''}`;
+      const cam=crCambios(f); if(cam) sub=`<span class="cam">${esc(cam)}</span>`;
+    } else if(est==='desc') tit='Descartada';
+    else if(est==='vacia') tit='Fila nueva';
+    tx.innerHTML=`<b>${tit}</b><span>${[sub,origen].filter(Boolean).join(' · ')}</span>`;
+    const boton=(t,cls,fn,title)=>{ const b=el('button',{class:'cr-bt '+cls,type:'button'}); b.innerHTML=t; if(title) b.title=title; b.onclick=ev=>{ ev.stopPropagation(); if(!ocupado) fn(); }; bt.append(b); return b; };
+    if(est==='conf'&&f._o.otra){ boton('Esta','',()=>elegirEsta(i),'Enter: esta reemplaza a la otra'); boton(f._o.otra.donde==='el sistema'?'La del sistema':'La otra','',()=>descartar(i),'Supr: queda la otra'); }
+    else if(kSug) boton('Aplicar','pri',()=>aplicar(i),'Enter');
+    else if(est==='conf') boton('Es correcto','',()=>confirmar(i),'Enter');
+    if(est==='desc') boton(CR_IC.vuelta+'Recuperar','',()=>recuperar(i));
+    else if(!(est==='conf'&&f._o.otra)){ const x=boton(CR_IC.x,'x',()=>descartar(i),'Descartar (Supr)'); x.setAttribute('aria-label','Descartar'); }
+    a.append(tx,bt); r.append(a);
+    return r;
   }
+
+  /* ---------- la lista ---------- */
+  function pintar(foco){
+    const c=cabecera(); lista.innerHTML='';
+    const todas=F().map((f,i)=>({f,i,e:crEstado(f)}));
+    let vis=todas.filter(x=>PL.tab==='pend'?(x.e==='error'||x.e==='conf'||x.e==='vacia'):x.e===PL.tab);
+    if(PL.tab==='pend'){
+      const grupo=x=>x.e==='vacia'?'nueva':x.e==='conf'?'conf':CR_COLS.map(y=>y[0]).find(k=>x.f._v.e[k])||'conf';
+      const orden=['nueva','fecha','interno','km','litros','horas','vmax','conf'];
+      vis.forEach(x=>x.g=grupo(x)); vis.sort((a,b)=>orden.indexOf(a.g)-orden.indexOf(b.g)||a.i-b.i);
+      let g=null; vis.forEach(x=>{ if(x.g!==g){ g=x.g; const n=vis.filter(y=>y.g===g).length;
+        lista.append(Object.assign(el('div',{class:'cr-g'}),{innerHTML:`${CR_GRUPO[g]}<span>${fmt(n)}</span>`})); }
+        lista.append(filaEl(x.f,x.i)); });
+    } else vis.forEach(x=>lista.append(filaEl(x.f,x.i)));
+    // vacío
+    const sinNada=!vis.length;
+    vacio.hidden=!sinNada; $('.cr-h').hidden=sinNada; $('.cr-barra').hidden=!(c.total-c.guardadas);
+    if(sinNada){
+      if(PL.tab==='pend'&&c.total&&c.lista) vacio.innerHTML=`<div class="cv-ic ok">${CR_IC.ok}</div><h3>Todo revisado</h3><p>${fmt(c.lista)} ${c.lista===1?'fila lista':'filas listas'} para guardar. Al guardarlas, Power BI las lee en la próxima actualización.</p><div class="cv-bts"><button class="btn" data-a="guardar">Guardar ${fmt(c.lista)} ${c.lista===1?'fila':'filas'}</button></div>`;
+      else if(PL.tab!=='pend') vacio.innerHTML=`<p class="cv-poco">${PL.tab==='lista'?'Todavía no hay filas listas.':'No hay filas descartadas.'}</p>`;
+      else if(PL.guardadas) vacio.innerHTML=`<div class="cv-ic ok">${CR_IC.ok}</div><h3>Todo guardado</h3><p>${fmt(PL.guardadas)} ${PL.guardadas===1?'fila quedó':'filas quedaron'} en la base. Power BI ${PL.guardadas===1?'la':'las'} lee en la próxima actualización.</p><div class="cv-bts"><button class="btn sec" data-a="mano">Cargar filas a mano</button><button class="btn fantasma" data-a="pbi">Ir a Power BI</button></div>`;
+      else vacio.innerHTML=`<div class="cv-ic">${CR_IC.ok}</div><h3>Nada para corregir</h3><p>Cuando un Excel trae datos que el sistema no puede aceptar solo, aparecen acá con la corrección propuesta.</p><div class="cv-bts"><button class="btn sec" data-a="mano">Cargar filas a mano</button><button class="btn fantasma" data-a="ej">Ver un ejemplo</button></div><p class="cv-poco">También podés pegar filas copiadas del Excel con Ctrl+V.</p>`;
+      vacio.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>({guardar,mano:aMano,pbi:()=>{ ST.vista='powerbi'; render(); window.scrollTo(0,0); },ej:()=>{ if(crEjemplo()) pintar(); }})[b.dataset.a]());
+    }
+    if(foco!=null){ const r=lista.querySelector(`.cr-f[data-i="${foco}"]`)||[...lista.querySelectorAll('.cr-f')].pop(); if(r) r.focus({preventScroll:false}); }
+  }
+
+  /* ---------- salir de la lista, con gracia ---------- */
+  function siguienteDe(i){ const rs=[...lista.querySelectorAll('.cr-f')], k=rs.findIndex(r=>+r.dataset.i===i); const s=rs[k+1]||rs[k-1]; return s?+s.dataset.i:null; }
+  function teniaFoco(i){ const a=document.activeElement; return !!(a&&a.closest&&a.closest(`.cr-f[data-i="${i}"]`)); }
+  function salir(rows,despues,demora=380){
+    if(reducir||!rows.length){ despues(); return; }
+    ocupado=true;
+    setTimeout(()=>{ rows.forEach(r=>{ r.style.height=r.offsetHeight+'px'; }); void lista.offsetHeight; rows.forEach(r=>r.classList.add('cierra')); },demora);
+    setTimeout(()=>{ ocupado=false; despues(); },demora+300);
+  }
+  // Resolver una fila: se muestra cómo quedó y, si ya no pertenece a esta vista, se va
+  function resolver(i,cambio){
+    const f=F()[i], foco=teniaFoco(i), sig=siguienteDe(i);
+    cambio(f);
+    const viejo=lista.querySelector(`.cr-f[data-i="${i}"]`); const est=crEstado(f);
+    const queda=PL.tab==='pend'?(est==='error'||est==='conf'||est==='vacia'):est===PL.tab;
+    if(!viejo){ pintar(); return; }
+    const nuevo=filaEl(f,i); nuevo.classList.add('flash'); viejo.replaceWith(nuevo);
+    cabecera();
+    if(queda){ if(foco) nuevo.focus(); return; }
+    salir([nuevo],()=>pintar(foco?sig:null));
+  }
+  function aplicar(i){ const s=crSugerir(F()[i]); resolver(i,f=>{ Object.entries(s).forEach(([k,x])=>crCambiar(f,k,x.a)); if(!Object.keys(crValidar(f).e).length) f._ok=true; }); }
+  function confirmar(i){ resolver(i,f=>{ f._ok=true; }); }
+  // "Esta es la buena": reemplaza a la otra, también si la otra todavía no se mandó
+  function elegirEsta(i){ resolver(i,f=>{ f._ok=true; f._reemplaza=true;
+    const R=IMP.resultado; if(R&&!R.guardado&&R.ok) R.ok=R.ok.filter(x=>!(x.f===f.fecha&&x.interno===String(f.interno))); }); }
+  function descartar(i){ resolver(i,f=>{ f._x=true; }); }
+  function recuperar(i){ resolver(i,f=>{ f._x=false; }); }
+  function aplicarTodo(){
+    if(ocupado) return;
+    const obj=[]; F().forEach((f,i)=>{ const e=crEstado(f); if(e!=='error'&&e!=='conf') return; const ap=crAplicable(f); if(ap) obj.push([f,i,ap]); });
+    if(!obj.length) return;
+    const n=obj.length, rows=[];
+    obj.forEach(([f,i,ap],j)=>{ ap.forEach(([k,a])=>crCambiar(f,k,a)); f._ok=true;
+      const viejo=lista.querySelector(`.cr-f[data-i="${i}"]`); if(!viejo) return;
+      const nuevo=filaEl(f,i); viejo.replaceWith(nuevo); rows.push(nuevo);
+      if(!reducir){ nuevo.style.setProperty('--d',Math.min(j*22,700)+'ms'); nuevo.classList.add('flash','escalon'); } });
+    const c=cabecera();
+    salir(rows,()=>{ pintar(); if(window.islaAvisar) islaAvisar({tipo:'ok',t:`${fmt(n)} ${n===1?'fila corregida':'filas corregidas'}`,s:c.pend?`${fmt(c.pend)} ${c.pend===1?'queda para decidir':'quedan para decidir'}`:'No queda nada pendiente'},2800); },Math.min(rows.length*22,700)+520);
+  }
+
+  /* ---------- editar un dato en su lugar ---------- */
+  function editar(i,k){
+    const f=F()[i], r=lista.querySelector(`.cr-f[data-i="${i}"]`); if(!r) return;
+    const c=r.querySelector('.c-'+k); if(!c||c.querySelector('input')) return;
+    const inp=el('input',{class:'cr-in',type:'text',spellcheck:'false',autocomplete:'off','aria-label':CR_COLS.find(x=>x[0]===k)[1]});
+    let v=String(f[k]??''); if(k==='fecha'&&/^\d{4}-\d{2}-\d{2}$/.test(v)) v=v.split('-').reverse().join('/');
+    inp.value=v; if(k==='interno') inp.setAttribute('list','cr-dl-int'); if(k==='conductor') inp.setAttribute('list','cr-dl-cond');
+    if(k==='fecha') inp.placeholder='dd/mm/aaaa';
+    c.classList.add('ed'); c.innerHTML=''; c.append(inp); inp.focus(); inp.select();
+    let hecho=false;
+    const fin=(guardar,mover)=>{
+      if(hecho) return; hecho=true;
+      let nv=inp.value.trim(); if(k==='fecha') nv=plFecha(nv);
+      const cambio=guardar&&nv!==String(f[k]??'');
+      if(!cambio){ const nr=filaEl(f,i); r.replaceWith(nr); if(mover) seguir(); else nr.focus(); return; }
+      resolver(i,ff=>{ crCambiar(ff,k,nv); if(ff._o&&!Object.keys(crValidar(ff).e).length) ff._ok=true; });
+      if(mover) seguir();
+      function seguir(){ if(ocupado) return; const ks=CR_COLS.map(x=>x[0]), j=ks.indexOf(k)+mover; if(j>=0&&j<ks.length&&lista.querySelector(`.cr-f[data-i="${i}"]`)) editar(i,ks[j]); }
+    };
+    inp.addEventListener('keydown',ev=>{ ev.stopPropagation();
+      if(ev.key==='Enter'){ ev.preventDefault(); fin(true); }
+      else if(ev.key==='Escape'){ ev.preventDefault(); fin(false); }
+      else if(ev.key==='Tab'){ ev.preventDefault(); fin(true,ev.shiftKey?-1:1); } });
+    inp.addEventListener('blur',()=>fin(true));
+  }
+  function aMano(){
+    PL.tab='pend'; if(!PL.origen) PL.origen='';
+    F().push({...plVacia('operacion'),_m:true}); const i=F().length-1;
+    pintar(); editar(i,'fecha');
+  }
+
+  /* ---------- guardar ---------- */
+  function guardar(){
+    if(ocupado) return;
+    const listas=F().filter(f=>crEstado(f)==='lista'); if(!listas.length) return;
+    const condNuevos=[], filas=[];
+    listas.forEach(f=>{
+      const u=unidades.find(x=>x.interno===String(f.interno).trim());
+      let c=f.conductor?conductores.find(x=>tokensNombre(x.nombre)===tokensNombre(f.conductor)):null;
+      if(!c&&f.conductor){ c=condNuevos.find(x=>tokensNombre(x.nombre)===tokensNombre(f.conductor));
+        if(!c){ c={id:'C'+(conductores.length+condNuevos.length+1),nombre:String(f.conductor).trim(),pais:u.pais,base:u.base}; condNuevos.push(c); } }
+      const vm=crNum(f.vmax);
+      filas.push({f:f.fecha,interno:u.interno,pais:u.pais,base:u.base,cond:(c||condDe(u.conductor)).id,km:crNum(f.km),litros:crNum(f.litros),horas:crNum(f.horas),vmax:vm,
+        excesos:vm!=null&&vm>CFG.velMax?Math.max(1,Math.round((vm-CFG.velMax)/4)):0});
+    });
+    filas.forEach(x=>{ for(let k=reg.length-1;k>=0;k--) if(reg[k].f===x.f&&reg[k].interno===x.interno) reg.splice(k,1); }); _regN=-1;
+    agregarOperacion(filas,condNuevos); _regN=-1;
+    const p=enviarServidor(filas,condNuevos);
+    if(!enServidor&&window.islaAvisar) islaAvisar({tipo:'ok',t:'Guardado',s:`${fmt(filas.length)} filas en esta copia`},2600);
+    const rows=[...lista.querySelectorAll('.cr-f.lista')];
+    PL.filas.operacion=F().filter(f=>!listas.includes(f)); PL.guardadas=(PL.guardadas||0)+filas.length;
+    if(PL.tab==='lista'&&rows.length){ rows.forEach(r=>r.classList.add('flash')); salir(rows,()=>{ PL.tab='pend'; pintar(); },260); }
+    else pintar();
+    return p;
+  }
+
+  /* ---------- teclado y pegar ---------- */
+  lista.addEventListener('keydown',e=>{
+    const r=e.target.closest('.cr-f'); if(!r||e.target.closest('input')||ocupado) return;
+    const rs=[...lista.querySelectorAll('.cr-f')], k=rs.indexOf(r), i=+r.dataset.i, f=F()[i], est=r.dataset.e;
+    if(e.key==='Enter'&&est==='conf'&&f._o&&f._o.otra){ e.preventDefault(); elegirEsta(i); return; }
+    if(e.key==='ArrowDown'){ e.preventDefault(); (rs[k+1]||r).focus(); }
+    else if(e.key==='ArrowUp'){ e.preventDefault(); (rs[k-1]||r).focus(); }
+    else if(e.key==='Enter'){ e.preventDefault();
+      if(est==='desc') recuperar(i);
+      else if(Object.keys(crSugerir(f)).length&&(est==='error'||est==='conf')) aplicar(i);
+      else if(est==='conf') confirmar(i);
+      else { const kk=CR_COLS.map(x=>x[0]).find(x=>f._v&&f._v.e[x])||'fecha'; editar(i,kk); } }
+    else if(e.key==='Delete'||e.key==='Backspace'){ e.preventDefault(); if(est==='desc') recuperar(i); else descartar(i); }
+    else if(e.key==='F2'){ e.preventDefault(); editar(i,CR_COLS.map(x=>x[0]).find(x=>f._v&&f._v.e[x])||'fecha'); }
+  });
+  const alPegar=e=>{
+    if(!sec.isConnected){ document.removeEventListener('paste',alPegar); return; }
+    const txt=(e.clipboardData||window.clipboardData).getData('text')||'';
+    if(e.target.closest&&e.target.closest('input')&&!/[\t\n]/.test(txt.trim())) return;
+    const lineas=txt.replace(/\r/g,'').split('\n').filter(l=>l.trim()); if(!lineas.length) return;
+    e.preventDefault();
+    if(!/\d/.test(lineas[0].split('\t')[0]||'')) lineas.shift();   // la fila de títulos
+    const antes=crContar();
+    lineas.forEach(l=>{ const cs=l.split('\t'), o={_m:true}; CR_COLS.forEach(([k],j)=>{ let v=(cs[j]||'').trim(); if(k==='fecha') v=plFecha(v); o[k]=v; }); F().push(o); });
+    PL.tab='pend'; pintar(); const d=crContar();
+    if(window.islaAvisar) islaAvisar({tipo:'ok',t:`Se ${lineas.length===1?'pegó 1 fila':'pegaron '+fmt(lineas.length)+' filas'}`,s:`${fmt(d.lista-antes.lista)} listas · ${fmt(d.pend-antes.pend)} para revisar`},2800);
+  };
+  document.addEventListener('paste',alPegar);
+  $('.cr-aplicar').onclick=aplicarTodo;
+  $('.cr-guardar').onclick=guardar;
+
   pintar();
-  const ay=card('Por qué esto reemplaza al Excel'); ay.style.marginTop='16px'; m.append(ay);
+
+  const ay=card('Por qué esto reemplaza al Excel'); ay.classList.add('cr-porque'); m.append(ay);
   ay.append(Object.assign(el('div',{class:'flujo'}),{innerHTML:[
     ['Controla al cargar','Un interno que no existe, una fecha imposible, un dato repetido o un consumo raro se marcan en el momento, no cuando el tablero ya salió mal.'],
-    ['Nunca se rompe','Los datos van a una base, no a un archivo. No hay límite de filas ni fórmulas que se arrastran mal.'],
+    ['Propone, no adivina','Cuando el error tiene una sola explicación posible, el sistema la propone. Cuando no, lo decide una persona.'],
     ['Varios a la vez','Paraguay y Argentina cargan al mismo tiempo, cada uno en su base, sin pisarse ni mandarse archivos.'],
     ['Queda registro','Cada fila guarda quién la cargó y cuándo. Si alguien corrige un dato, queda el antes y el después.']].map(([a,b],i)=>`<div class="paso"><div class="num">0${i+1}</div><b>${a}</b><div style="margin-top:6px">${b}</div></div>`).join('')}));
 };
@@ -1597,8 +2035,7 @@ function escena(R){
     verdad.classList.add('on');
     setTimeout(()=>verdad.querySelectorAll('.pista i').forEach(i=>i.style.width=i.dataset.w+'%'),250);
     verdad.querySelector('#v-mandar').onclick=mandar;
-    const rv=verdad.querySelector('#v-revisar'); if(rv) rv.onclick=()=>{ cerrar(()=>{ PL.hoja='operacion'; PL.filas.operacion=R.errores.slice(0,200).map(e=>({...e.crudo,fecha:plFecha(e.crudo.fecha)}));
-      PL.msg=`<span class="badge b-aviso">${Math.min(200,R.errores.length)} filas traídas del Excel para corregir</span>`; ST.vista='planillas'; render(); window.scrollTo(0,0); }); };
+    const rv=verdad.querySelector('#v-revisar'); if(rv) rv.onclick=()=>{ cerrar(()=>{ plCargarErrores(R.errores,R.archivo); ST.vista='planillas'; render(); window.scrollTo(0,0); }); };
     verdad.querySelector('#v-detalle').onclick=()=>cerrar(()=>{ render(); window.scrollTo(0,0); });
   }
 
@@ -1709,7 +2146,7 @@ render();
 
   /* ---------- dónde estás ---------- */
   function pendientes(){
-    try{ return ['operacion','taller'].reduce((a,h)=>a+(PL.filas[h]||[]).filter(f=>Object.values(f).some(v=>v!==''&&v!=null)).length,0); }
+    try{ return crContar().pend; }
     catch(e){ return 0; }
   }
   function moverInd(){
@@ -1844,6 +2281,8 @@ render();
   const _copiar=copiar;
   copiar=function(txt,btn){ const r=_copiar.apply(this,arguments); aviso({tipo:'ok',t:'Copiado',s:'Listo para pegar en Power BI'},1800); return r; };
   document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[download]'); if(a) aviso({tipo:'baja',t:'Descargando',s:esc(a.getAttribute('download')||'archivo')},2400); },true);
+
+  window.islaAvisar=aviso; window.islaSync=sync;
 
   /* ---------- sesión ---------- */
   if(enServidor) fetch('/demo/anjoro/yo',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{
