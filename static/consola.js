@@ -96,7 +96,6 @@ const VC_DIVISIONES = [
       { sec: "corp_marcados", nombre: "Servicios marcados", icono: "ti-checklist", desc: "Quién marcó cada servicio del día, y quién marcó más" },
       { sec: "corp_resumen", nombre: "Rendiciones y pagos", icono: "ti-clipboard-check", desc: "Revisar, liquidar y lo ya pagado",
         dato: r => r.corp_pend && { txt: `${vcN(r.corp_pend.servicios)} sin liquidar · ${vcGs(r.corp_pend.monto)}`, tono: r.corp_pend.servicios ? "aviso" : "ok" } },
-      { sec: "corp_empresas", nombre: "Control", icono: "ti-building-factory", desc: "Por empresa, servicios y ranking de choferes" },
       { sec: "corp_combustible", nombre: "Combustible", icono: "ti-gas-station", desc: "Las cargas y dónde se carga" },
     ],
   },
@@ -143,15 +142,6 @@ const VC_DIVISIONES = [
       { sec: "repuestos", nombre: "Inventario de repuestos", icono: "ti-packages", desc: "Stock y movimientos" },
       { sec: "inventario_neu", nombre: "Inventario de neumáticos", icono: "ti-box", desc: "Cubiertas en stock y montadas" },
       { sec: "proveedores", nombre: "Proveedores", icono: "ti-address-book", desc: "Contactos y condiciones" },
-    ],
-  },
-  {
-    id: "finanzas", nombre: "Finanzas", icono: "ti-cash-register", tono: "#D6A531",
-    lema: "Cajas, tesorería y contabilidad.",
-    cifras: () => [],
-    subs: [
-      { sec: "cajas", nombre: "Cajas y tesorería", icono: "ti-cash-register", desc: "Ingresos, egresos y cierres" },
-      { abrir: "/contabilidad", mismaPestana: true, nombre: "Contabilidad", icono: "ti-calculator", desc: "Asientos, balances e impuestos" },
     ],
   },
   {

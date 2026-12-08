@@ -33,7 +33,6 @@ GRUPOS_SECCIONES = [
         ("kpis", "Coches: pestaña KPIs"),
     ]),
     ("Contabilidad", [
-        ("contabilidad", "Contabilidad y tesorería"),
     ]),
     ("Compras", [
         ("compras", "Compras / Depósito"),
@@ -42,7 +41,6 @@ GRUPOS_SECCIONES = [
         ("inventario_neu", "Inventario de neumáticos"),
     ]),
     ("Tesorería", [
-        ("cajas", "Tesorería: cajas, flujo, pagos, cheques y conciliación"),
     ]),
     ("Reportes", [
         ("gerencial", "Reporte gerencial"),
@@ -52,9 +50,6 @@ GRUPOS_SECCIONES = [
         ("corp_marcados", "Servicios marcados"),
         ("corp_resumen", "Rendiciones y pagos: Rendiciones"),
         ("corp_historial", "Rendiciones y pagos: Pagos hechos"),
-        ("corp_empresas", "Control: Por empresa"),
-        ("corp_servicios", "Control: Servicios"),
-        ("corp_ranking", "Control: Ranking de choferes"),
         ("corp_combustible", "Combustible: Cargas"),
         ("corp_cargas", "Combustible: Dónde se carga"),
     ]),

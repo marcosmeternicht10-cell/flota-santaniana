@@ -84,7 +84,9 @@ app.config["MAX_CONTENT_LENGTH"] = 60 * 1024 * 1024
 # ─── Módulo de Contabilidad y Tesorería ─────────────────────────────────────
 from contabilidad import bp_contabilidad, init_contabilidad
 init_contabilidad(app)
-app.register_blueprint(bp_contabilidad)
+# (Dic 2026) Sacado del sistema a pedido de Marcos: el módulo queda en el repo y sus
+# tablas se siguen creando, pero sus rutas no se registran.
+# app.register_blueprint(bp_contabilidad)
 
 # ─── Módulo de Inventario de Repuestos ───────────────────────────────────────
 # Se engancha como blueprint aparte (repuestos_db.py + repuestos_routes.py).
@@ -258,9 +260,13 @@ from compras_reposicion import bp_reposicion, init_compras_reposicion
 init_compras_reposicion()
 app.register_blueprint(bp_reposicion)
 init_cajas()
-app.register_blueprint(bp_cajas)
+# (Dic 2026) Sacado del sistema a pedido de Marcos: el módulo queda en el repo y sus
+# tablas se siguen creando, pero sus rutas no se registran.
+# app.register_blueprint(bp_cajas)
 init_tesoreria()
-app.register_blueprint(bp_teso)
+# (Dic 2026) Sacado del sistema a pedido de Marcos: el módulo queda en el repo y sus
+# tablas se siguen creando, pero sus rutas no se registran.
+# app.register_blueprint(bp_teso)
 init_compras_motivo()
 app.register_blueprint(bp_compras_motivo)
 # Servicios de corporativos: el ranking por servicio sacado de las rendiciones
@@ -268,7 +274,9 @@ from corp_servicios import bp_corp_servicios
 app.register_blueprint(bp_corp_servicios)
 # Ranking de choferes de corporativos (puntaje por cumplimiento, carga a tiempo, prolijidad y consumo)
 from corp_ranking import bp_corp_ranking
-app.register_blueprint(bp_corp_ranking)
+# (Dic 2026) Sacado del sistema a pedido de Marcos: el módulo queda en el repo y sus
+# tablas se siguen creando, pero sus rutas no se registran.
+# app.register_blueprint(bp_corp_ranking)
 # Servicios marcados: todo lo del día, quién marcó cada uno y quién marcó más
 from corp_marcados import bp_corp_marcados
 app.register_blueprint(bp_corp_marcados)
@@ -687,15 +695,13 @@ def proteger_rutas():
     # Contabilidad: acceso aislado al módulo financiero. No alcanza con ocultar el menú;
     # también se bloquean por servidor las rutas operativas de flota/taller/compras.
     if session.get("rol") == "contabilidad":
-        permitido = (
-            p in ("/", "/contabilidad", "/api/logout", "/api/me", "/api/me/permisos", "/api/usuario_actual")
-            or p.startswith("/api/contabilidad/")
-            or p.startswith("/static/")
-        )
-        if not permitido:
-            if p.startswith("/api/"):
-                return jsonify({"error": "Tu usuario solo tiene acceso al módulo de Contabilidad"}), 403
-            return redirect("/contabilidad")
+        # El módulo de Contabilidad se sacó del sistema (dic 2026)
+        if p in ("/api/logout", "/logout") or p.startswith("/static/"):
+            return None
+        if p.startswith("/api/"):
+            return jsonify({"error": "El módulo de Contabilidad ya no está en el sistema"}), 403
+        session.clear()
+        return redirect("/login")
 
     # El rol Compras accede a la app principal pero solo a sus endpoints + lectura básica.
     if session.get("rol") == "compras":
