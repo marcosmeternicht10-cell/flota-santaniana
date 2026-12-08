@@ -1853,7 +1853,7 @@ render();
     if(!j||!j.usuario) return;
     const nom=String(j.usuario).trim(), ini=(nom.charAt(0)||'?').toUpperCase();
     isla.querySelectorAll('.i-av').forEach(a=>{ a.textContent=ini; a.hidden=false; });
-    $('.ia-quien').innerHTML=`<b>${esc(nom)}</b><span>${j.anjoro?'ANJORO':'Administrador'}</span>`;
+    const rol=j.anjoro?'ANJORO':'Administrador'; $('.ia-quien').innerHTML=`<b>${esc(nom)}</b>${rol.toLowerCase()===nom.toLowerCase()?'':`<span>${rol}</span>`}`;
     const s=$('.ia-salir'); s.href=j.anjoro?'/anjoro/salir':'/'; s.innerHTML=IC.salir+`<span>${j.anjoro?'Cerrar sesión':'Volver al sistema'}</span>`; s.hidden=false;
     isla.classList.add('con-av'); moverInd(); medir();
   }).catch(()=>{});
