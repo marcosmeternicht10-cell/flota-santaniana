@@ -144,11 +144,11 @@ def _t_ots(d, desde, hasta):
 
 
 TABLAS = {
-    "unidades": ("Dimensión", "Un registro por camión", _t_unidades),
+    "unidades": ("Dimensión", "Un registro por unidad", _t_unidades),
     "conductores": ("Dimensión", "Un registro por conductor", _t_conductores),
     "bases": ("Dimensión", "Bases operativas y país", _t_bases),
     "calendario": ("Dimensión", "Un registro por día, para filtrar por mes y semana", _t_calendario),
-    "operacion_diaria": ("Hechos", "Un registro por camión y día: km, litros, horas, velocidad", _t_operacion),
+    "operacion_diaria": ("Hechos", "Un registro por unidad y día: kilometraje, litros, horas y velocidad", _t_operacion),
     "ordenes_trabajo": ("Hechos", "Órdenes de trabajo del taller", _t_ots),
 }
 
@@ -182,7 +182,7 @@ def demo_anjoro():
 def demo_anjoro_ejemplo():
     """El Excel de ejemplo (con todos sus problemas) para probar la demo con un clic."""
     if not _puede_ver():
-        return jsonify({"error": "Sin permiso"}), 403
+        return jsonify({"error": "Acceso no autorizado"}), 403
     ruta = os.path.join(_DIR, "ejemplo.xlsx")
     if not os.path.isfile(ruta):
         return "No encontrado", 404
@@ -195,7 +195,7 @@ def demo_anjoro_ejemplo():
 @bp_demo_anjoro.route("/demo/anjoro/clave")
 def demo_anjoro_clave():
     if not _puede_ver():
-        return jsonify({"error": "Sin permiso"}), 403
+        return jsonify({"error": "Acceso no autorizado"}), 403
     base = request.host_url.rstrip("/")
     if base.startswith("http://") and "localhost" not in base and "127.0.0.1" not in base:
         base = "https://" + base[len("http://"):]      # Render atiende por https
@@ -207,7 +207,7 @@ def demo_anjoro_clave():
 @bp_demo_anjoro.route("/demo/anjoro/datos")
 def demo_anjoro_catalogo():
     if not _clave_ok():
-        return jsonify({"error": "Falta la clave o no es válida"}), 401
+        return jsonify({"error": "Clave ausente o inválida"}), 401
     d = _datos()
     return jsonify({"empresa": "ANJORO (demo)", "datos_hasta": d["fechas"][-1],
                     "datos_desde": d["fechas"][0],
@@ -219,12 +219,12 @@ def demo_anjoro_catalogo():
 @bp_demo_anjoro.route("/demo/anjoro/datos/<tabla>.<fmt>")
 def demo_anjoro_tabla(tabla, fmt):
     if not _clave_ok():
-        return jsonify({"error": "Falta la clave o no es válida"}), 401
+        return jsonify({"error": "Clave ausente o inválida"}), 401
     if tabla not in TABLAS or fmt not in ("csv", "json"):
         return jsonify({"error": "Tabla o formato desconocido", "tablas": list(TABLAS)}), 404
     desde, hasta = _fecha_param("desde"), _fecha_param("hasta")
     if "error" in (desde, hasta):
-        return jsonify({"error": "Fecha inválida: usá AAAA-MM-DD"}), 400
+        return jsonify({"error": "Fecha inválida: utilice el formato AAAA-MM-DD"}), 400
     cols, filas = TABLAS[tabla][2](_datos(), desde, hasta)
     if fmt == "json":
         r = jsonify([dict(zip(cols, f)) for f in filas])
@@ -253,7 +253,7 @@ def _num(v, lo, hi, opcional=False):
 def demo_anjoro_importar():
     """Recibe filas ya limpias por el importador de la demo (solo admin)."""
     if not _puede_ver():
-        return jsonify({"error": "Sin permiso"}), 403
+        return jsonify({"error": "Acceso no autorizado"}), 403
     if request.method == "GET":
         return jsonify({"operacion": list(_IMPORT["operacion"].values()),
                         "conductores": list(_IMPORT["conductores"].values())})
@@ -265,7 +265,7 @@ def demo_anjoro_importar():
     if not isinstance(filas, list) or not isinstance(conds, list):
         return jsonify({"error": "Formato inválido"}), 400
     if len(_IMPORT["operacion"]) + len(filas) > _MAX_IMPORT:
-        return jsonify({"error": f"La demo admite hasta {_MAX_IMPORT} filas importadas"}), 413
+        return jsonify({"error": f"La demo admite hasta {_MAX_IMPORT:,} registros importados".replace(",", ".")}), 413
     d = _base()
     internos = {u["interno"] for u in d["unidades"]}
     base_keys = {(r["f"], r["interno"]) for r in d["reg"]}
@@ -376,7 +376,7 @@ def odata_tabla(clave, tabla):
         return _odata_error("404", "No existe la tabla " + tabla, 404)
     for no in ("$filter", "$orderby", "$expand", "$apply", "$search"):
         if request.args.get(no):
-            return _odata_error("501", f"La demo no admite {no}: filtrá en Power BI", 501)
+            return _odata_error("501", f"La demo no admite {no}: aplique el filtro en Power BI", 501)
     _ent, _k, tipos = _ODATA[tabla]
     cols, filas = TABLAS[tabla][2](_datos(), None, None)
     sel = [c.strip() for c in request.args.get("$select", "").split(",") if c.strip()]
@@ -492,7 +492,7 @@ def _pagina_login(error="", usuario=""):
     logo = _logo_b64()
     aviso = (f'<div class="err">{escape(error)}</div>' if error else "")
     if not configurado:
-        aviso = '<div class="err">El acceso todavía no está habilitado.</div>'
+        aviso = '<div class="err">El acceso aún no se encuentra habilitado.</div>'
     html = f"""<!DOCTYPE html><html lang="es"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
 <title>ANJORO · Acceso</title>
@@ -520,11 +520,11 @@ button:hover{{filter:brightness(1.07)}}
 </style></head><body><div class="wrap">
 <section class="lado">{f'<img src="data:image/png;base64,{logo}" alt="ANJORO">' if logo else '<b>ANJORO</b>'}</section>
 <section class="form"><form method="post" action="/anjoro" autocomplete="on">
-<h2>Iniciar sesión</h2><p class="sub">Ingresá con el usuario que te pasaron.</p>{aviso}
+<h2>Iniciar sesión</h2><p class="sub">Ingrese con las credenciales asignadas.</p>{aviso}
 <input type="hidden" name="csrf" value="{token}">
 <label for="u">Usuario</label><input id="u" name="usuario" value="{escape(usuario)}" autocomplete="username" required autofocus>
 <label for="c">Contraseña</label><input id="c" name="clave" type="password" autocomplete="current-password" required>
-<button type="submit">Entrar</button>
+<button type="submit">Ingresar</button>
 <div class="pie">ANJORO · Energía en movimiento</div></form></section></div></body></html>"""
     r = Response(html, mimetype="text/html")
     r.headers["Cache-Control"] = "no-store"
@@ -542,9 +542,9 @@ def anjoro_login():
         return _pagina_login()
     ip = _ip()
     if _bloqueado(ip):
-        return _pagina_login("Demasiados intentos. Probá de nuevo en unos minutos.")
+        return _pagina_login("Se superó la cantidad de intentos permitidos. Intente nuevamente en unos minutos.")
     if not hmac.compare_digest(request.form.get("csrf", ""), session.pop("anjoro_csrf", "") or "x"):
-        return _pagina_login("La página venció. Volvé a intentar.")
+        return _pagina_login("La sesión expiró. Vuelva a intentarlo.")
     usuarios = _usuarios_anjoro()
     usuario = request.form.get("usuario", "").strip()
     clave = request.form.get("clave", "")
@@ -585,7 +585,7 @@ def anjoro_salir():
 @bp_demo_anjoro.route("/demo/anjoro/yo")
 def anjoro_yo():
     if not _puede_ver():
-        return jsonify({"error": "Sin permiso"}), 403
+        return jsonify({"error": "Acceso no autorizado"}), 403
     es_anjoro = session.get("anjoro") is True and "usuario_id" not in session
     return jsonify({"anjoro": es_anjoro,
                     "usuario": session.get("anjoro_usuario") if es_anjoro else (session.get("nombre") or session.get("usuario")),
