@@ -411,6 +411,135 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 @media (max-width:900px){.esc-cuerpo{grid-template-columns:1fr}.esc-riel{display:none}.ver-resumen{grid-template-columns:repeat(2,1fr)}}
 @media (prefers-reduced-motion:reduce){.hx-h .roto i{animation:none;transform:translateY(var(--y)) rotate(var(--r))}}
 
+
+/* ================== Isla dinámica (reemplaza la barra del costado) ==================
+   Solo se animan ancho/alto/radio de UN elemento chico (con contain) y
+   opacidad/transform de su contenido: nada de blur ni sombras animadas
+   pesadas. Fluido en cualquier PC. */
+:root{--gut:max(40px,calc((100vw - 1440px)/2));--topc:92px;--pie:60px;
+  --isla-sp:cubic-bezier(.3,1.3,.46,1);--isla-ease:cubic-bezier(.22,1,.36,1)}
+.app{grid-template-columns:minmax(0,1fr)}
+.app>aside{display:none}
+.contenido{max-width:none;padding:var(--topc) var(--gut) var(--pie)}
+.hx{margin:calc(-1*var(--topc)) calc(-1*var(--gut)) calc(-1*var(--pie));padding:0 var(--gut);min-height:100vh}
+.hx-h{font-size:clamp(44px,min(6.4vw,10.6vh),92px)}
+.hx-in{padding:66px 0 34px}
+.esc-top{border-bottom-color:transparent}
+.esc-top>*{visibility:hidden}
+@media (max-width:900px){:root{--gut:16px;--topc:78px;--pie:40px}}
+
+.isla{position:fixed;top:12px;left:50%;z-index:300;width:290px;height:44px;border-radius:22px;transform:translateX(-50%);
+  background:#000;color:#f3f3f4;font-size:13px;line-height:1.2;overflow:hidden;contain:layout paint style;
+  box-shadow:0 0 0 1px rgba(255,255,255,.075),0 14px 34px -10px rgba(0,0,0,.85);
+  -webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.isla [hidden]{display:none!important}
+.isla.lista{transition:width .6s var(--isla-sp),height .6s var(--isla-sp),border-radius .6s var(--isla-ease),box-shadow .5s ease}
+.isla[data-e="act"]{box-shadow:0 0 0 1px rgba(215,137,47,.3),0 14px 40px -12px rgba(215,137,47,.38)}
+.isla[data-e="aviso"]{box-shadow:0 0 0 1px rgba(255,255,255,.1),0 18px 44px -12px rgba(0,0,0,.9)}
+.isla .capa{position:absolute;top:0;left:50%;display:flex;align-items:center;white-space:nowrap;opacity:0;visibility:hidden;
+  transform:translateX(-50%) scale(.9);transform-origin:50% 0}
+.isla.lista .capa{transition:opacity .16s ease,transform .45s var(--isla-ease),visibility 0s linear .16s}
+.isla .capa.on{opacity:1;visibility:visible;transform:translateX(-50%) scale(1)}
+.isla.lista .capa.on{transition:opacity .3s ease .12s,transform .6s var(--isla-sp) .05s,visibility 0s}
+.isla .ii{width:17px;height:17px;flex:none}
+.isla .i-logo{display:block;height:14px;overflow:hidden;flex:none}
+.isla .i-logo img{display:block;height:18.4px;width:auto}
+.isla.late{animation:isla-pulso .5s var(--isla-ease)}
+@keyframes isla-pulso{0%{transform:translateX(-50%) scale(1)}40%{transform:translateX(-50%) scale(1.045)}100%{transform:translateX(-50%) scale(1)}}
+
+/* reposo: dónde estás */
+.c-reposo{height:44px;padding:0 18px;gap:12px;cursor:pointer;outline:none}
+.isla.con-av .c-reposo{padding-right:7px}
+.c-reposo:focus-visible{box-shadow:inset 0 0 0 2px var(--marca);border-radius:22px}
+.i-sep{width:1px;height:16px;background:rgba(255,255,255,.14);flex:none}
+.i-sec{display:flex;align-items:center;gap:8px;color:#ececee;font-weight:500}
+.i-pt{width:6px;height:6px;border-radius:50%;background:var(--marca);box-shadow:0 0 8px var(--marca);flex:none}
+.i-bdg{font-size:11px;font-weight:600;color:#ff8b85;background:rgba(255,90,82,.14);padding:4px 9px;border-radius:999px;font-variant-numeric:tabular-nums}
+.i-av{width:30px;height:30px;border-radius:50%;background:rgba(215,137,47,.18);color:var(--marca);display:grid;place-items:center;font-weight:700;font-size:13px;flex:none;text-transform:uppercase}
+
+/* abierta: secciones y sesión */
+.c-abierta{flex-direction:column;align-items:stretch;padding:6px}
+.ia-fila{display:flex;align-items:center;gap:16px;height:44px;padding-left:12px}
+.ia-tabs{position:relative;display:flex;flex-direction:row;gap:2px}
+.ia-ind{position:absolute;top:0;left:0;height:100%;width:0;border-radius:999px;background:#1c1d22;box-shadow:inset 0 0 0 1px rgba(255,255,255,.06)}
+.isla.lista .ia-ind{transition:transform .5s var(--isla-sp),width .5s var(--isla-sp)}
+.ia-tabs button{all:unset;position:relative;z-index:1;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:40px;padding:0 15px;
+  border-radius:999px;cursor:pointer;color:#9a9ea7;background:transparent;font-size:13.5px;font-weight:500;transition:color .2s}
+.ia-tabs button:hover,.ia-tabs button.on{color:#fff}
+.ia-tabs button.on .ii{color:var(--marca)}
+.ia-tabs button:focus-visible{box-shadow:0 0 0 2px var(--marca)}
+.ia-bdg{font-size:10.5px;font-weight:700;color:#fff;background:var(--mal);min-width:18px;height:18px;padding:0 5px;box-sizing:border-box;border-radius:9px;display:grid;place-items:center;font-variant-numeric:tabular-nums}
+.ia-pie{display:flex;align-items:center;gap:10px;margin-top:6px;padding:8px 6px 3px 10px;border-top:1px solid rgba(255,255,255,.07);font-size:12px;color:#7d818b}
+.ia-pie .i-av{width:26px;height:26px;font-size:12px}
+.ia-quien{display:flex;align-items:baseline;gap:7px}
+.ia-quien b{color:#ececee;font-weight:600;text-transform:capitalize}
+.ia-teclas{margin-left:auto;padding-left:18px}
+.ia-teclas kbd{font:600 10.5px/1 ui-monospace,Menlo,Consolas,monospace;color:#c9ccd2;background:#17181c;border:1px solid #2a2c32;border-bottom-width:2px;border-radius:5px;padding:2px 5px;margin-right:3px}
+.ia-salir{display:flex;align-items:center;gap:6px;color:#a3a7b0;text-decoration:none;padding:7px 12px;border-radius:999px;background:#141519;transition:background .15s,color .15s}
+.ia-teclas[hidden]+.ia-salir,.ia-quien+.ia-salir{margin-left:auto}
+.ia-salir:hover{color:#fff;background:#1f2126}
+.ia-salir:focus-visible{outline:none;box-shadow:0 0 0 2px var(--marca)}
+.ia-salir .ii{width:15px;height:15px}
+
+/* actividad en vivo */
+.c-act{height:56px;padding:0 9px 0 11px;gap:12px}
+.ac-anillo{position:relative;width:34px;height:34px;flex:none;display:grid;place-items:center}
+.ac-anillo svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.ac-anillo circle{fill:none;stroke-width:3}
+.ac-anillo .pista{stroke:rgba(255,255,255,.1)}
+.ac-anillo .arco{stroke:var(--marca);stroke-linecap:round;stroke-dasharray:94.25;stroke-dashoffset:94.25}
+.ac-anillo i{width:8px;height:8px;border-radius:50%;background:var(--marca)}
+.isla[data-e="act"] .ac-anillo i{animation:isla-late 1.4s ease-in-out infinite}
+@keyframes isla-late{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.55);opacity:.5}}
+.c-act.ind .arco{stroke-dasharray:24 70.25;stroke-dashoffset:0}
+.isla[data-e="act"] .c-act.ind svg{animation:isla-giro .9s linear infinite}
+@keyframes isla-giro{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+.c-act.verde .arco{stroke:var(--ok)}
+.c-act.verde .ac-anillo i{background:var(--ok)}
+.ac-txt{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ac-t{font-size:13.5px;font-weight:600;color:#fff}
+.ac-s{font-size:11.5px;color:#7d818b;max-width:250px;overflow:hidden;text-overflow:ellipsis}
+.ac-n{display:none;flex-direction:column;align-items:flex-end;min-width:66px;margin-left:6px}
+.c-act.con-n .ac-n{display:flex}
+.ac-n b{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.02em;line-height:1}
+.ac-n small{font-size:10.5px;color:#7d818b;margin-top:3px}
+.ac-bt{all:unset;display:none;cursor:pointer;font-size:12.5px;color:#c9ccd2;background:#17181c;padding:9px 14px;border-radius:999px;transition:background .15s,color .15s}
+.c-act.con-bt .ac-bt{display:block}
+.ac-bt:hover{background:#22242a;color:#fff}
+.ac-bt:focus-visible{box-shadow:0 0 0 2px var(--marca)}
+.ac-barra{position:absolute;left:26px;right:26px;bottom:0;height:2px;border-radius:2px;background:var(--marca);transform:scaleX(0);transform-origin:0 50%}
+.c-act.ind .ac-barra{display:none}
+.c-act.verde .ac-barra{background:var(--ok)}
+
+/* avisos */
+.c-aviso{height:44px;padding:0 18px 0 12px;gap:10px}
+.c-aviso .av-ic{color:var(--c,var(--marca));display:grid}
+.c-aviso .av-ic .ii{width:20px;height:20px}
+.av-txt{display:flex;align-items:baseline;gap:8px}
+.av-txt b{font-weight:600;color:#fff;font-size:13.5px}
+.av-txt span{color:#8b8f98;font-size:12.5px}
+.c-aviso.grande{height:68px;padding:0 26px 0 16px;gap:14px}
+.c-aviso.grande .av-ic .ii{width:32px;height:32px;stroke-width:1.6}
+.c-aviso.grande .av-txt{flex-direction:column;align-items:flex-start;gap:5px}
+.c-aviso.grande .av-txt b{font-size:15px}
+@media (prefers-reduced-motion:no-preference){
+  .isla .c-aviso.on .tilde{stroke-dasharray:14;stroke-dashoffset:14;animation:isla-tilde .5s .28s ease forwards}
+}
+@keyframes isla-tilde{to{stroke-dashoffset:0}}
+
+@media (max-width:640px){
+  .isla{top:8px}
+  .ia-tabs button span{display:none}
+  .ia-tabs button{padding:0 14px}
+  .c-reposo .i-bdg,.av-txt span{display:none}
+  .c-aviso.grande .av-txt span{display:block}
+  .ac-s{max-width:110px}
+}
+@media (hover:none),(max-width:640px){.ia-teclas{display:none}}
+@media (prefers-reduced-motion:reduce){
+  .isla.lista,.isla.lista .capa,.isla.lista .capa.on,.isla.lista .ia-ind{transition-duration:.01s!important;transition-delay:0s!important}
+  .isla,.isla *{animation:none!important}
+}
 </style>
 </head>
 <body>
@@ -1364,6 +1493,7 @@ function escena(R){
     return {zL,zA,zR,gL,gA,gR};
   })();
   const T3=T2+D2+300, D3=2600, T4=T3+D3+200;
+  if(window.islaEsc) islaEsc.inicio({archivo:R.archivo,hojas:nHojas,T2,T3,T4,cerrar,saltar:final});
 
   /* --- contadores del costado --- */
   const nums={tot:ov.querySelector('#e-tot')}; ['bien','arreglo','aparte','revisar'].forEach(k=>nums[k]=ov.querySelector('#c-'+k));
@@ -1375,12 +1505,13 @@ function escena(R){
     requestAnimationFrame(()=>box.firstChild&&box.firstChild.classList.add('on')); };
 
   /* --- el reloj --- */
-  let t0=performance.now(), fin=false, hechos={};
+  let t0=performance.now(), fin=false, hechos={}, vistosIsla=0;
   const una=(k,fn)=>{ if(!hechos[k]){ hechos[k]=1; fn(); } };
   function cuadro(ahora){
     if(fin||!ov.isConnected) return;
     const t=ahora-t0;
     barra.style.width=Math.min(100,t/T4*100)+'%';
+    if(window.islaEsc) islaEsc.progreso(t,vistosIsla);
     // 1 · hojas
     una('h0',()=>decir(`Leyendo <em>${nHojas} hojas</em> del Excel…`));
     chips.forEach(ch=>{ const i=+ch.dataset.fila; if(t>120+i*110&&!ch.dataset.on){ ch.dataset.on=1; ch.style.opacity=1; } });
@@ -1409,6 +1540,7 @@ function escena(R){
         if(enT3){ const q=Math.max(0,Math.min(1,(k3-p.dl)/1300)), e=ease(q); x=p.x+(p.tx-p.x)*e; y=p.y+(p.ty-p.y)*e; d=dot+(p.td-dot)*e; if(p.e==='aparte') a=1-.55*e; }
         const key=col+'|'+a; (lotes[key]||(lotes[key]=[])).push(x,y,d);
       }
+      vistosIsla=vistos;
       for(const key in lotes){ const [col,a]=key.split('|'); ctx.globalAlpha=+a; ctx.fillStyle=col; const L=lotes[key]; for(let i=0;i<L.length;i+=3) ctx.fillRect(L[i],L[i+1],L[i+2],L[i+2]); }
       ctx.globalAlpha=1;
       if(!enT3){
@@ -1445,6 +1577,7 @@ function escena(R){
     chips.forEach(ch=>ch.style.opacity=0); cab.style.opacity=0; cv.style.opacity=0;
     decir('');
     const crudo=s.crudoKm, hayDif=crudo>kmLimpio*1.05&&kmLimpio>0, pct=hayDif?Math.round((crudo/kmLimpio-1)*100):0;
+    if(window.islaEsc) islaEsc.final({limpias,corregidas,aparte:tot.aparte,revisar:tot.revisar,pct});
     verdad.innerHTML=`<div class="ver-in">
       <div class="ver-eye">${hayDif?'Lo que le llegaba a la gerencia':'Resultado'}</div>
       <h2 class="ver-h">${hayDif?`Con el Excel de hoy, el tablero mostraba <span class="rojo">${fmt(pct)} % más</span> kilómetros de los que se hicieron.`:`${fmt(limpias)} filas listas para Power BI.`}</h2>
@@ -1493,6 +1626,7 @@ function escena(R){
   }
 
   function cerrar(despues){
+    if(window.islaEsc) islaEsc.cerrar();
     fin=true; if(hechos.iv) clearInterval(hechos.iv);
     ov.classList.remove('on'); document.body.style.overflow='';
     setTimeout(()=>{ ov.remove(); if(despues) despues(); },420);
@@ -1506,6 +1640,230 @@ function escena(R){
 }
 
 render();
+</script>
+<script>
+/* ================== La isla ==================
+   Reemplaza la barra del costado. Una sola pieza negra, arriba al centro, que
+   cambia de forma según lo que pasa:
+   · reposo   → dónde estás (y si quedaron filas por corregir)
+   · abierta  → al pasar el mouse, tocarla o con Tab: las secciones y la sesión
+   · actividad→ mientras el sistema trabaja: avance en vivo, fase y contador
+   · aviso    → cuando algo termina; se va sola
+   Teclas 1·2·3 cambian de sección. */
+(function(){
+  const SVG=(d)=>`<svg class="ii" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const IC_V={
+    importar:SVG('<path d="M12 15V4M7.5 8.5L12 4l4.5 4.5"/><path d="M4 14v4a2 2 0 002 2h12a2 2 0 002-2v-4"/>'),
+    planillas:SVG('<path d="M4 20h4L19 9a2.83 2.83 0 00-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>'),
+    powerbi:SVG('<rect x="4" y="12" width="4" height="8" rx="1"/><rect x="10" y="7" width="4" height="13" rx="1"/><rect x="16" y="3" width="4" height="17" rx="1"/>'),
+  };
+  const IC={
+    ok:SVG('<circle cx="12" cy="12" r="9"/><path class="tilde" d="M8 12.5l2.8 2.8L16.5 9.5"/>'),
+    mal:SVG('<circle cx="12" cy="12" r="9"/><path d="M12 7.5v5.5M12 16.5v.01"/>'),
+    baja:SVG('<path d="M12 4v11M7.5 10.5L12 15l4.5-4.5"/><path d="M5 20h14"/>'),
+    salir:SVG('<path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 17l5-5-5-5M15 12H4"/>'),
+  };
+  const COLOR={ok:'#3ecf8e',mal:'#ff5a52',baja:'#d7892f'};
+  const CIRC=94.25;  // 2·π·15
+
+  const logo=`<span class="i-logo" aria-hidden="true"><img src="${logoSrc()}" alt=""></span>`;
+  const isla=el('div',{class:'isla',id:'isla'});
+  isla.innerHTML=`
+    <div class="capa c-reposo" tabindex="0" role="button" aria-label="Abrir el menú de ANJORO">${logo}<span class="i-sep"></span>
+      <span class="i-sec"><i class="i-pt"></i><span class="i-sec-t"></span></span><b class="i-bdg" hidden></b><span class="i-av" hidden></span></div>
+    <div class="capa c-abierta">
+      <div class="ia-fila">${logo}<div class="ia-tabs" role="navigation" aria-label="Secciones"><i class="ia-ind" aria-hidden="true"></i>${
+        VISTAS.map(([k,t],i)=>`<button type="button" data-v="${k}" title="${t} · tecla ${i+1}">${IC_V[k]||''}<span>${t}</span>${k==='planillas'?'<b class="ia-bdg" hidden></b>':''}</button>`).join('')}</div></div>
+      <div class="ia-pie"><span class="i-av" hidden></span><span class="ia-quien"><b>Demo</b><span>con datos de ejemplo</span></span>
+        <span class="ia-teclas"><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> cambian de sección</span><a class="ia-salir" hidden></a></div>
+    </div>
+    <div class="capa c-act" role="status">
+      <span class="ac-anillo"><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="pista" cx="18" cy="18" r="15"/><circle class="arco" cx="18" cy="18" r="15"/></svg><i></i></span>
+      <span class="ac-txt"><b class="ac-t"></b><span class="ac-s"></span></span>
+      <span class="ac-n"><b></b><small>filas</small></span>
+      <button type="button" class="ac-bt">Saltar <span aria-hidden="true">→</span></button>
+      <i class="ac-barra"></i>
+    </div>`;
+  document.body.prepend(isla);
+
+  const $=q=>isla.querySelector(q);
+  const capas={reposo:$('.c-reposo'),abierta:$('.c-abierta'),act:$('.c-act')};
+  Object.values(capas).forEach(c=>c.inert=true);
+  const arco=$('.arco'), barra=$('.ac-barra'), nNum=$('.ac-n b'), nTxt=$('.ac-n small');
+  const I={abierto:false,act:null,aviso:null,actual:null};
+
+  /* ---------- forma ---------- */
+  function estado(){ return I.act?'act':I.abierto?'abierta':I.aviso?'aviso':'reposo'; }
+  function pintar(){
+    const e=estado(), c=e==='aviso'?I.aviso.el:capas[e];
+    if(I.actual!==c){
+      if(I.actual){ I.actual.classList.remove('on'); I.actual.inert=true; }
+      c.classList.add('on'); c.inert=false; I.actual=c; isla.dataset.e=e;
+    }
+    medir();
+  }
+  function medir(){
+    const c=I.actual; if(!c) return;
+    const w=Math.min(c.offsetWidth,innerWidth-16), h=c.offsetHeight;
+    isla.style.width=w+'px'; isla.style.height=h+'px'; isla.style.borderRadius=(h<=68?h/2:28)+'px';
+  }
+  function latir(){ isla.classList.remove('late'); void isla.offsetWidth; isla.classList.add('late'); }
+  isla.addEventListener('animationend',e=>{ if(e.target===isla) isla.classList.remove('late'); });
+
+  /* ---------- dónde estás ---------- */
+  function pendientes(){
+    try{ return ['operacion','taller'].reduce((a,h)=>a+(PL.filas[h]||[]).filter(f=>Object.values(f).some(v=>v!==''&&v!=null)).length,0); }
+    catch(e){ return 0; }
+  }
+  function moverInd(){
+    const b=$('.ia-tabs button.on'), ind=$('.ia-ind'); if(!b){ ind.style.opacity=0; return; }
+    ind.style.opacity=1; ind.style.width=b.offsetWidth+'px'; ind.style.transform=`translateX(${b.offsetLeft}px)`;
+  }
+  function sync(){
+    const v=ST.vista; $('.i-sec-t').textContent=(VISTAS.find(x=>x[0]===v)||['',''])[1];
+    isla.querySelectorAll('.ia-tabs button').forEach(b=>{ const on=b.dataset.v===v; b.classList.toggle('on',on);
+      if(on) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+    const n=pendientes();
+    const bR=$('.i-bdg'); bR.hidden=!n; bR.textContent=fmt(n)+' por corregir';
+    const bT=$('.ia-bdg'); bT.hidden=!n; bT.textContent=n>999?'999+':fmt(n);
+    moverInd(); medir();
+  }
+  const _render=render;
+  render=function(){ const r=_render.apply(this,arguments); sync(); return r; };
+
+  let cerrarEscena=null;
+  function ir(v){
+    const go=()=>{ ST.vista=v; render(); window.scrollTo(0,0); };
+    if(cerrarEscena&&document.querySelector('.esc')) cerrarEscena(go); else go();
+  }
+
+  /* ---------- abrir / cerrar ---------- */
+  let tA=0,tC=0;
+  function abrir(si){
+    clearTimeout(tA); clearTimeout(tC);
+    if(si&&I.act) return; if(I.abierto===si) return;
+    I.abierto=si; if(si) moverInd(); pintar();
+  }
+  isla.addEventListener('pointerenter',e=>{ if(e.pointerType!=='mouse') return; clearTimeout(tC); tA=setTimeout(()=>abrir(true),70); });
+  isla.addEventListener('pointerleave',e=>{ if(e.pointerType!=='mouse') return; clearTimeout(tA);
+    tC=setTimeout(()=>{ if(!isla.querySelector(':focus-visible')) abrir(false); },320); });
+  isla.addEventListener('click',e=>{ if(!I.act&&!I.abierto&&!e.target.closest('a,button')) abrir(true); });
+  document.addEventListener('pointerdown',e=>{ if(I.abierto&&!isla.contains(e.target)) abrir(false); },true);
+  capas.reposo.addEventListener('focus',()=>{ abrir(true); requestAnimationFrame(()=>{ const b=$('.ia-tabs button.on')||$('.ia-tabs button'); if(b) b.focus(); }); });
+  capas.reposo.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); abrir(true); } });
+  isla.addEventListener('focusout',e=>{ if(!isla.contains(e.relatedTarget)) abrir(false); });
+  isla.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&I.abierto){ e.stopPropagation(); abrir(false); if(document.activeElement) document.activeElement.blur(); return; }
+    if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&e.target.closest('.ia-tabs')){
+      const bs=[...isla.querySelectorAll('.ia-tabs button')], i=bs.indexOf(e.target);
+      if(i>=0){ e.preventDefault(); bs[(i+(e.key==='ArrowRight'?1:bs.length-1))%bs.length].focus(); }
+    }
+  });
+  isla.querySelectorAll('.ia-tabs button').forEach(b=>b.addEventListener('click',e=>{
+    e.stopPropagation(); ir(b.dataset.v); tC=setTimeout(()=>abrir(false),450);
+  }));
+  // Teclas 1 · 2 · 3
+  document.addEventListener('keydown',e=>{
+    if(e.ctrlKey||e.metaKey||e.altKey||e.repeat) return;
+    const n='123'.indexOf(e.key); if(n<0||!VISTAS[n]) return;
+    const t=e.target; if(t&&t.closest&&t.closest('input,textarea,select,[contenteditable]')) return;
+    if(document.querySelector('.esc')||I.act) return;
+    e.preventDefault(); if(ST.vista!==VISTAS[n][0]){ ir(VISTAS[n][0]); latir(); }
+  });
+
+  /* ---------- actividad en vivo ---------- */
+  let ultQ=-1;
+  function progreso(q){
+    q=Math.max(0,Math.min(1,q)); if(Math.abs(q-ultQ)<.004&&q<1) return; ultQ=q;
+    arco.style.strokeDashoffset=(CIRC*(1-q)).toFixed(2); barra.style.transform=`scaleX(${q.toFixed(4)})`;
+  }
+  function actividad(o){
+    I.act=o; I.abierto=false; const c=capas.act; ultQ=-1;
+    c.classList.toggle('ind',!!o.ind); c.classList.toggle('con-n',o.n!=null); c.classList.toggle('con-bt',!!o.saltar); c.classList.remove('verde');
+    arco.style.strokeDashoffset=''; $('.ac-t').textContent=o.t; $('.ac-s').textContent=o.s||'';
+    if(o.n!=null){ nNum.textContent=fmt(o.n); nTxt.textContent=o.nt||'filas'; }
+    if(!o.ind) progreso(o.q||0);
+    pintar();
+  }
+  function finActividad(tipo){ if(I.act&&(!tipo||I.act.tipo===tipo)){ I.act=null; pintar(); } }
+
+  /* ---------- avisos ---------- */
+  let tAv=0;
+  function aviso(o,ms){
+    const c=el('div',{class:'capa c-aviso'+(o.grande?' grande':''),role:'status'});
+    c.style.setProperty('--c',COLOR[o.tipo]||COLOR.ok);
+    c.innerHTML=`<span class="av-ic">${IC[o.tipo]||IC.ok}</span><span class="av-txt"><b>${o.t}</b>${o.s?`<span>${o.s}</span>`:''}</span>`;
+    c.inert=true; isla.append(c);
+    const prev=I.aviso; I.aviso={el:c};
+    if(prev) setTimeout(()=>prev.el.remove(),700);
+    clearTimeout(tAv);
+    tAv=setTimeout(()=>{ if(I.aviso&&I.aviso.el===c){ I.aviso=null; pintar(); } setTimeout(()=>c.remove(),700); },ms||2600);
+    pintar(); if(estado()==='aviso') latir();
+  }
+
+  /* ---------- la escena del Excel ---------- */
+  let esc_=null, fase='', ultV=-1;
+  window.islaEsc={
+    inicio(o){
+      esc_=o; cerrarEscena=o.cerrar; fase=''; ultV=-1; clearTimeout(tAv); I.aviso=null;
+      actividad({tipo:'escena',t:`Leyendo ${o.hojas} hojas`,s:o.archivo,n:o.hojas,nt:'hojas',saltar:true,q:0});
+    },
+    progreso(t,vistos){
+      if(!esc_) return;
+      const f=t<2050?`Leyendo ${esc_.hojas} hojas`:t<esc_.T2?'Uniendo las columnas':t<esc_.T3?'Revisando fila por fila':'Separando lo limpio';
+      if(f!==fase){ fase=f; $('.ac-t').textContent=f; capas.act.classList.toggle('verde',t>=esc_.T3); medir(); }
+      if(t>=esc_.T2&&vistos!==ultV){ if(ultV<0) nTxt.textContent='filas'; ultV=vistos; nNum.textContent=fmt(vistos); }
+      progreso(t/esc_.T4);
+    },
+    final(o){
+      if(!esc_) return; esc_=null; progreso(1); I.act=null;
+      const s=[o.corregidas?fmt(o.corregidas)+' arreglos solos':'',o.revisar?fmt(o.revisar)+' para revisar':'',o.aparte?fmt(o.aparte)+' no eran datos':''].filter(Boolean).join(' · ');
+      aviso({tipo:'ok',grande:true,t:`Listo · ${fmt(o.limpias)} filas limpias`,s},4200);
+    },
+    cerrar(){ esc_=null; cerrarEscena=null; finActividad('escena'); },
+  };
+  $('.ac-bt').addEventListener('click',e=>{ e.stopPropagation(); if(esc_&&esc_.saltar) esc_.saltar(); });
+
+  /* ---------- lo que hace el sistema, contado por la isla ---------- */
+  const _usar=usarEjemplo;
+  usarEjemplo=async function(btn){
+    actividad({tipo:'leer',t:'Abriendo el Excel de ejemplo',s:'Control_flota_ANJORO_2026.xlsx',ind:true});
+    try{ return await _usar(btn); } finally { finActividad('leer'); }
+  };
+  const _leer=leerArchivo;
+  leerArchivo=async function(f){
+    if(f) actividad({tipo:'leer',t:'Leyendo el Excel',s:f.name,ind:true});
+    try{ return await _leer(f); } finally { finActividad('leer'); }
+  };
+  const _env=enviarServidor;
+  enviarServidor=async function(filas,cond){
+    if(!enServidor||!filas||!filas.length) return _env(filas,cond);
+    actividad({tipo:'envio',t:'Guardando en la base',s:fmt(filas.length)+' filas para Power BI',ind:true});
+    let r=null; try{ r=await _env(filas,cond); } finally { finActividad('envio'); }
+    if(r) aviso({tipo:'ok',t:'Guardado',s:'Power BI ya lo puede leer'},3000);
+    else aviso({tipo:'mal',t:'No se pudo guardar',s:'Probá de nuevo en un momento'},3600);
+    return r;
+  };
+  const _copiar=copiar;
+  copiar=function(txt,btn){ const r=_copiar.apply(this,arguments); aviso({tipo:'ok',t:'Copiado',s:'Listo para pegar en Power BI'},1800); return r; };
+  document.addEventListener('click',e=>{ const a=e.target.closest&&e.target.closest('a[download]'); if(a) aviso({tipo:'baja',t:'Descargando',s:esc(a.getAttribute('download')||'archivo')},2400); },true);
+
+  /* ---------- sesión ---------- */
+  if(enServidor) fetch('/demo/anjoro/yo',{credentials:'same-origin'}).then(r=>r.ok?r.json():null).then(j=>{
+    if(!j||!j.usuario) return;
+    const nom=String(j.usuario).trim(), ini=(nom.charAt(0)||'?').toUpperCase();
+    isla.querySelectorAll('.i-av').forEach(a=>{ a.textContent=ini; a.hidden=false; });
+    $('.ia-quien').innerHTML=`<b>${esc(nom)}</b><span>${j.anjoro?'ANJORO':'Administrador'}</span>`;
+    const s=$('.ia-salir'); s.href=j.anjoro?'/anjoro/salir':'/'; s.innerHTML=IC.salir+`<span>${j.anjoro?'Cerrar sesión':'Volver al sistema'}</span>`; s.hidden=false;
+    isla.classList.add('con-av'); moverInd(); medir();
+  }).catch(()=>{});
+
+  /* ---------- arranque ---------- */
+  let tR=0; addEventListener('resize',()=>{ clearTimeout(tR); tR=setTimeout(()=>{ moverInd(); medir(); },120); });
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(()=>{ moverInd(); medir(); });
+  sync(); pintar();
+  requestAnimationFrame(()=>requestAnimationFrame(()=>isla.classList.add('lista')));
+})();
 </script>
 </body>
 </html>
