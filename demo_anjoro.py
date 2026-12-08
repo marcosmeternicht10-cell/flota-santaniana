@@ -178,6 +178,20 @@ def demo_anjoro():
     return r
 
 
+@bp_demo_anjoro.route("/demo/anjoro/ejemplo.xlsx")
+def demo_anjoro_ejemplo():
+    """El Excel de ejemplo (con todos sus problemas) para probar la demo con un clic."""
+    if not _puede_ver():
+        return jsonify({"error": "Sin permiso"}), 403
+    ruta = os.path.join(_DIR, "ejemplo.xlsx")
+    if not os.path.isfile(ruta):
+        return "No encontrado", 404
+    r = send_file(ruta, mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                  as_attachment=False, download_name="Control_flota_ANJORO_2026.xlsx")
+    r.headers["Cache-Control"] = "no-cache"
+    return r
+
+
 @bp_demo_anjoro.route("/demo/anjoro/clave")
 def demo_anjoro_clave():
     if not _puede_ver():

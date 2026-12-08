@@ -291,6 +291,126 @@ svg.i{width:22px;height:22px;display:inline-block;flex:none;overflow:visible}
 @media (prefers-reduced-motion:reduce){.linea-mod{stroke-dashoffset:0}.v-aj{opacity:1}}
 ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-thumb{background:#2a2c33;border-radius:8px}
 @media (max-width:900px){aside .sesion{margin-top:0;width:100%}.app{grid-template-columns:1fr}aside{position:static;height:auto;flex-direction:row;align-items:center;flex-wrap:wrap;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--linea)}nav{flex-direction:row;overflow-x:auto;width:100%}aside .pie{display:none}.contenido{padding:22px 16px}.grid,.antes-despues{grid-template-columns:1fr}.kpi+.kpi{border-left:0;padding-left:0}.top h1{font-size:26px}.insight{font-size:18px}}
+/* ================== Portada: "El Excel entra roto" ================== */
+.hx{position:relative;min-height:calc(100vh - 94px);margin:-34px -40px -60px;padding:0 40px;display:grid;place-items:center;overflow:hidden;isolation:isolate}
+.hx-fondo{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hx::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+  background:radial-gradient(ellipse 60% 55% at 50% 48%,rgba(12,13,15,.96) 30%,rgba(12,13,15,.55) 70%,rgba(12,13,15,.15) 100%)}
+.hx-in{width:min(980px,100%);text-align:center;padding:70px 0 60px}
+.hx-eye{display:inline-flex;align-items:center;gap:10px;color:var(--marca);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.hx-eye i{width:6px;height:6px;border-radius:50%;background:var(--marca);box-shadow:0 0 12px var(--marca)}
+.hx-h{margin:22px 0 0;font-size:clamp(44px,6.4vw,92px);line-height:.98;font-weight:700;letter-spacing:-.045em}
+.hx-h .entra{color:#d9dadc}
+.hx-h .roto{display:inline-block;color:var(--mal);white-space:nowrap}
+.hx-h .roto i{display:inline-block;font-style:normal;animation:hx-cae .9s cubic-bezier(.3,1.6,.5,1) both}
+.hx-h .roto i:nth-child(1){--r:-7deg;--y:.04em;animation-delay:.55s}
+.hx-h .roto i:nth-child(2){--r:5deg;--y:-.05em;animation-delay:.62s}
+.hx-h .roto i:nth-child(3){--r:-4deg;--y:.08em;animation-delay:.69s;opacity:.85}
+.hx-h .roto i:nth-child(4){--r:11deg;--y:.02em;animation-delay:.76s}
+.hx-h .roto i:nth-child(5){--r:0deg;--y:0em;animation-delay:.83s}
+@keyframes hx-cae{from{transform:none}to{transform:translateY(var(--y)) rotate(var(--r))}}
+.hx-h .sale{display:block;margin-top:.08em;background:linear-gradient(92deg,#f2b25e 0%,var(--marca) 45%,#b9661a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hx-p{margin:26px auto 0;max-width:640px;color:var(--suave);font-size:18px;line-height:1.55;letter-spacing:-.01em}
+.hx-p b{color:var(--texto);font-weight:600}
+.hx-drop{position:relative;margin:44px auto 0;max-width:620px;border-radius:24px;padding:34px 30px 30px;background:linear-gradient(180deg,rgba(28,29,34,.82),rgba(18,19,22,.82));backdrop-filter:blur(8px);
+  border:1px solid rgba(255,255,255,.07);box-shadow:0 30px 80px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);transition:transform .25s,border-color .25s,box-shadow .25s;cursor:pointer}
+.hx-drop::before{content:"";position:absolute;inset:10px;border-radius:16px;border:1.5px dashed rgba(215,137,47,.28);pointer-events:none;transition:border-color .25s}
+.hx-drop:hover::before,.hx-drop.sobre::before{border-color:rgba(215,137,47,.8)}
+.hx-drop.sobre{transform:scale(1.015);box-shadow:0 30px 90px rgba(215,137,47,.18)}
+.hx-hoja{width:64px;height:76px;margin:0 auto 16px;position:relative}
+.hx-hoja span{position:absolute;inset:0;border-radius:9px;background:#1f2127;border:1px solid #2c2f36}
+.hx-hoja span:nth-child(1){transform:rotate(-9deg) translate(-8px,4px);opacity:.55}
+.hx-hoja span:nth-child(2){transform:rotate(6deg) translate(7px,2px);opacity:.75}
+.hx-hoja span:nth-child(3){background:linear-gradient(180deg,#262830,#1c1e23);display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:12px 9px;align-content:start}
+.hx-hoja i{height:5px;border-radius:2px;background:#3a3d45}
+.hx-hoja i.r{background:var(--mal)}.hx-hoja i.n{background:var(--marca)}
+.hx-drop b.t{display:block;font-size:19px;font-weight:600;letter-spacing:-.02em}
+.hx-drop .nota{margin-top:6px}
+.hx-bts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.btn.fantasma{background:transparent;color:var(--texto);box-shadow:inset 0 0 0 1px #34373f}
+.btn.fantasma:hover{box-shadow:inset 0 0 0 1px #5a5e68}
+.hx-tres{display:flex;justify-content:center;gap:34px;margin-top:40px;color:var(--tenue);font-size:12.5px;flex-wrap:wrap}
+.hx-tres span{display:flex;align-items:center;gap:8px}
+.hx-tres em{font-style:normal;color:var(--suave);font-weight:600}
+.hx-tres svg{width:16px;height:16px;color:var(--marca)}
+
+/* ================== Escena: la transformación en vivo ================== */
+.esc{position:fixed;inset:0;z-index:200;background:#08090b;color:var(--texto);display:grid;grid-template-rows:64px 1fr auto;opacity:0;transition:opacity .45s}
+.esc.on{opacity:1}
+.esc::before{content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 70% 60% at 40% 45%,rgba(215,137,47,.07),transparent 70%),
+  linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px) 0 0/100% 32px,
+  linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px) 0 0/32px 100%}
+.esc-top{position:relative;display:flex;align-items:center;justify-content:space-between;padding:0 28px;border-bottom:1px solid #16181c}
+.esc-top .izq{display:flex;align-items:center;gap:16px;min-width:0}
+.esc-top img{height:26px}
+.esc-top .arch{color:var(--tenue);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.esc-top .arch b{color:var(--suave);font-weight:500}
+.esc-saltar{all:unset;cursor:pointer;color:var(--suave);font-size:13px;padding:8px 14px;border-radius:999px;background:#15161a}
+.esc-saltar:hover{color:var(--texto);background:#1d1f24}
+.esc-cuerpo{position:relative;display:grid;grid-template-columns:1fr 300px;min-height:0}
+.esc-esc{position:relative;min-width:0;overflow:hidden}
+.esc-esc canvas{position:absolute;inset:0;width:100%;height:100%;transition:opacity .8s}
+.esc-hojas{position:absolute;inset:0}
+.esc-fila{position:absolute;left:0;display:flex;align-items:center;gap:6px;white-space:nowrap}
+.esc-fila .nom{position:absolute;right:calc(100% + 14px);color:var(--tenue);font-size:12px;transition:opacity .4s}
+.chip{position:absolute;left:0;top:0;padding:5px 10px;border-radius:7px;font-size:12px;font-weight:600;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:-.01em;white-space:nowrap;
+  transition:transform .95s cubic-bezier(.7,0,.2,1),opacity .5s,background .4s,color .4s;will-change:transform}
+.chip.sobra{color:#4b4f58!important;background:#121317!important;text-decoration:line-through}
+.esc-cab{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;gap:8px;opacity:0;transition:opacity .4s,top .9s cubic-bezier(.7,0,.2,1),transform .9s cubic-bezier(.7,0,.2,1)}
+.esc-cab span{padding:7px 14px;border-radius:8px;font-size:13px;font-weight:600;white-space:nowrap}
+.esc-cab.arriba{top:26px;transform:translate(-50%,0) scale(.86)}
+.esc-riel{position:relative;border-left:1px solid #16181c;padding:28px 24px;display:flex;flex-direction:column;gap:18px;overflow:hidden}
+.esc-riel .total .n{font-size:44px;font-weight:700;letter-spacing:-.04em;line-height:1;font-variant-numeric:tabular-nums}
+.esc-riel .total .t{color:var(--tenue);font-size:12px;margin-top:6px}
+.cnt{display:grid;grid-template-columns:12px 1fr auto;gap:2px 12px;align-items:center;padding:14px 0;border-top:1px solid #16181c}
+.cnt .pto{width:10px;height:10px;border-radius:3px}
+.cnt .t{font-size:13.5px;color:var(--suave)}
+.cnt .n{font-size:22px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;text-align:right}
+.cnt .s{grid-column:2/4;color:var(--tenue);font-size:11.5px;line-height:1.45}
+.cnt.apagado{opacity:.35}
+.cambio{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;display:flex;gap:8px;align-items:center;margin-top:6px;opacity:0;transform:translateY(4px);transition:all .35s}
+.cambio.on{opacity:1;transform:none}
+.cambio s{color:#8b5a5a;text-decoration-color:var(--mal)}
+.cambio b{color:var(--marca);font-weight:600}
+.esc-pie{position:relative;padding:18px 28px 22px;border-top:1px solid #16181c}
+.esc-leyenda{font-size:20px;letter-spacing:-.02em;font-weight:500;color:var(--texto);min-height:28px;transition:opacity .35s}
+.esc-leyenda em{font-style:normal;color:var(--marca)}
+.esc-barra{position:absolute;left:0;top:-1px;height:2px;background:linear-gradient(90deg,var(--marca),#f2b25e);box-shadow:0 0 12px var(--marca);width:0}
+
+/* final: la verdad */
+.esc-verdad{position:absolute;inset:0;display:grid;place-items:center;padding:30px;opacity:0;pointer-events:none;transition:opacity .7s}
+.esc-verdad.on{opacity:1;pointer-events:auto}
+.ver-in{width:min(860px,100%)}
+.ver-eye{color:var(--marca);font-size:12px;font-weight:600;letter-spacing:.16em;text-transform:uppercase}
+.ver-h{margin:14px 0 30px;font-size:clamp(30px,3.6vw,48px);line-height:1.06;font-weight:700;letter-spacing:-.035em}
+.ver-h .rojo{color:var(--mal)}
+.ver-barras{display:grid;gap:16px;margin-bottom:34px}
+.vb .t{display:flex;justify-content:space-between;gap:16px;font-size:13.5px;color:var(--suave);margin-bottom:8px}
+.vb .t b{color:var(--texto);font-size:16px;font-variant-numeric:tabular-nums}
+.vb .pista{height:14px;border-radius:7px;background:#15161a;overflow:hidden}
+.vb .pista i{display:block;height:100%;width:0;border-radius:7px;transition:width 1.4s cubic-bezier(.2,.8,.2,1)}
+.vb.mal .pista i{background:linear-gradient(90deg,#b8322d,var(--mal))}
+.vb.bien .pista i{background:linear-gradient(90deg,#b9661a,var(--marca))}
+.ver-resumen{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1px solid #1a1c21;border-bottom:1px solid #1a1c21;margin-bottom:30px}
+.ver-resumen div{padding:16px 14px 14px 0}
+.ver-resumen div+div{padding-left:16px;border-left:1px solid #1a1c21}
+.ver-resumen b{display:block;font-size:24px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ver-resumen span{color:var(--tenue);font-size:12px}
+.ver-bts{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.ver-bts .lnk{all:unset;cursor:pointer;color:var(--suave);font-size:13px;margin-left:6px;text-decoration:underline;text-underline-offset:3px;text-decoration-color:#3a3d45}
+.ver-bts .lnk:hover{color:var(--texto)}
+.ver-envio{display:flex;align-items:center;gap:0;margin:6px 0 26px}
+.ve-paso{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--suave);opacity:0;transform:translateY(6px);transition:all .45s}
+.ve-paso.on{opacity:1;transform:none;color:var(--texto)}
+.ve-paso .ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:rgba(62,207,142,.12);color:var(--ok)}
+.ve-paso .ic svg{width:18px;height:18px}
+.ve-linea{flex:1;height:2px;margin:0 14px;background:#1d1f24;position:relative;overflow:hidden;min-width:30px}
+.ve-linea i{position:absolute;inset:0;width:0;background:var(--ok);transition:width .5s}
+.ve-linea.on i{width:100%}
+@media (max-width:900px){.esc-cuerpo{grid-template-columns:1fr}.esc-riel{display:none}.ver-resumen{grid-template-columns:repeat(2,1fr)}}
+@media (prefers-reduced-motion:reduce){.hx-h .roto i{animation:none;transform:translateY(var(--y)) rotate(var(--r))}}
+
 </style>
 </head>
 <body>
@@ -500,6 +620,7 @@ function procesarLibro(libro, nombreArchivo){
   const st={hojas:0,hojasSinCab:[],leidas:0,vacias:0,subtotales:0,duplicadas:0,yaEstaban:0,fechasTexto:0,internosMal:0,numTexto:0,nombresDistintos:0,sinHoras:0,sinVel:0,crudoKm:0};
   const ej={};   // un ejemplo real de cada corrección, para mostrar antes → después
   const ok=[], errores=[], vistos={}, condNuevos=[], hojas=[];
+  const traza=[]; // qué le pasó a cada fila, en orden: bien · arreglo · aparte · revisar (para la animación)
   const enBase={}; reg.forEach(r=>enBase[r.f+'|'+r.interno]=r);
   const porNombre={}; conductores.forEach(c=>porNombre[tokensNombre(c.nombre)]=c);
   const txt=v=>v instanceof Date?v.toISOString().slice(0,10):(v==null?'':String(v));
@@ -509,15 +630,15 @@ function procesarLibro(libro, nombreArchivo){
     if(hi<0){ st.hojasSinCab.push(sheet); continue; }
     st.hojas++;
     const hoja={sheet,cab:(data[hi]||[]).filter(h=>h!=null&&String(h).trim()).map(h=>({h:String(h).trim(),k:colDe(String(h))})),titulo:hi,filas:0};
-    hojas.push(hoja);
+    hojas.push(hoja); const hI=hojas.length-1;
     for(let i=hi+1;i<data.length;i++){
       const row=data[i]||[]; const g=k=>cols[k]!=null?row[cols[k]]:null; const filaN=i+1;
       const kmCrudo=g('km'); if(typeof kmCrudo==='number') st.crudoKm+=kmCrudo;
-      if(row.every(v=>v==null||String(v).trim()==='')){ st.vacias++; continue; }
-      st.leidas++; hoja.filas++;
-      if(row.some(v=>typeof v==='string'&&/total/i.test(v))){ st.subtotales++; if(!ej.subtotal) ej.subtotal={txt:row.find(v=>typeof v==='string'&&/total/i.test(v)),km:g('km'),hoja:sheet,fila:filaN}; continue; }
+      if(row.every(v=>v==null||String(v).trim()==='')){ st.vacias++; traza.push({h:hI,e:'aparte'}); continue; }
+      st.leidas++; hoja.filas++; const c0=st.fechasTexto+st.internosMal+st.numTexto+st.nombresDistintos;
+      if(row.some(v=>typeof v==='string'&&/total/i.test(v))){ st.subtotales++; traza.push({h:hI,e:'aparte'}); if(!ej.subtotal) ej.subtotal={txt:row.find(v=>typeof v==='string'&&/total/i.test(v)),km:g('km'),hoja:sheet,fila:filaN}; continue; }
       const crudo={fecha:txt(g('fecha')),interno:txt(g('interno')),conductor:txt(g('conductor')),km:txt(g('km')),litros:txt(g('litros')),horas:txt(g('horas')),vmax:txt(g('vmax'))};
-      const err=(tipo,p,val)=>errores.push({hoja:sheet,fila:filaN,tipo,problema:p,valor:val==null?'':String(val),crudo});
+      const err=(tipo,p,val)=>{ traza.push({h:hI,e:'revisar'}); errores.push({hoja:sheet,fila:filaN,tipo,problema:p,valor:val==null?'':String(val),crudo}); };
       const antesF=st.fechasTexto; const f=fechaDe(g('fecha'),st);
       if(!f||f==='X'){ err('fecha','Fecha inválida o vacía',g('fecha')); continue; }
       if(st.fechasTexto>antesF&&!ej.fecha) ej.fecha=[String(g('fecha')),f];
@@ -538,17 +659,18 @@ function procesarLibro(libro, nombreArchivo){
       let hs=numDe(g('horas'),st); if(hs!=null&&(isNaN(hs)||hs<0||hs>24)){ err('otro','Horas fuera de rango',g('horas')); continue; } if(hs==null) st.sinHoras++;
       let vm=numDe(g('vmax'),st); if(vm!=null&&(isNaN(vm)||vm<0||vm>180)){ err('otro','Velocidad fuera de rango',g('vmax')); continue; } if(vm==null){ st.sinVel++; if(!ej.sinVel) ej.sinVel=String(g('vmax')??'vacío'); }
       const key=f+'|'+u.interno;
-      if(vistos[key]){ const a=vistos[key]; if(a.km===km&&a.litros===lt){ st.duplicadas++; if(!ej.dup) ej.dup={interno:u.interno,f,km,hoja:sheet,filas:[a.filaN,filaN]}; continue; } err('choque','Mismo interno y fecha que la fila '+a.filaN+' de '+a.hoja+', con otros datos',km+' km / '+lt+' L'); continue; }
-      if(enBase[key]){ const b=enBase[key]; if(b.km===km&&b.litros===lt){ st.yaEstaban++; continue; } err('choque','Ya hay otro dato de este interno ese día en el sistema',km+' km / '+lt+' L'); continue; }
+      if(vistos[key]){ const a=vistos[key]; if(a.km===km&&a.litros===lt){ st.duplicadas++; traza.push({h:hI,e:'aparte'}); if(!ej.dup) ej.dup={interno:u.interno,f,km,hoja:sheet,filas:[a.filaN,filaN]}; continue; } err('choque','Mismo interno y fecha que la fila '+a.filaN+' de '+a.hoja+', con otros datos',km+' km / '+lt+' L'); continue; }
+      if(enBase[key]){ const b=enBase[key]; if(b.km===km&&b.litros===lt){ st.yaEstaban++; traza.push({h:hI,e:'aparte'}); continue; } err('choque','Ya hay otro dato de este interno ese día en el sistema',km+' km / '+lt+' L'); continue; }
       let cond=null; const nom=String(g('conductor')??'').trim();
       if(nom){ cond=porNombre[tokensNombre(nom)]; if(cond && cond.nombre!==nom){ st.nombresDistintos++; if(!ej.nombre||(nom===nom.toUpperCase()&&ej.nombre[0]!==ej.nombre[0].toUpperCase())) ej.nombre=[nom,cond.nombre]; }
         if(!cond){ cond={id:'C'+(conductores.length+condNuevos.length+1),nombre:nom,pais:u.pais,base:u.base}; condNuevos.push(cond); porNombre[tokensNombre(nom)]=cond; } }
       else cond=condDe(u.conductor);
       const fila={f,interno:u.interno,pais:u.pais,base:u.base,cond:cond.id,km,litros:lt,horas:hs,vmax:vm,excesos:vm!=null&&vm>CFG.velMax?Math.max(1,Math.round((vm-CFG.velMax)/4)):0};
       vistos[key]={...fila,filaN,hoja:sheet}; ok.push(fila);
+      traza.push({h:hI,e:(st.fechasTexto+st.internosMal+st.numTexto+st.nombresDistintos)>c0?'arreglo':'bien'});
     }
   }
-  return {archivo:nombreArchivo,st,ej,ok,errores,condNuevos,hojas};
+  return {archivo:nombreArchivo,st,ej,ok,errores,condNuevos,hojas,traza};
 }
 
 /* --- íconos (trazos simples, mismo estilo) --- */
@@ -612,7 +734,7 @@ V.importar=m=>{
     if(!file){ res.innerHTML='<span class="badge b-mal">No llegó ningún archivo. Probá con el botón Elegir archivo.</span>'; return; }
     res.innerHTML='<div class="leyendo"><div class="spin"></div><p class="nota">Leyendo '+esc(file.name)+'…</p></div>'; const t0=performance.now();
     try{ const libro=await leerLibro(file); IMP.resultado=procesarLibro(libro,file.name); IMP.resultado.ms=performance.now()-t0; IMP.resultado.guardado=null;
-      render(); requestAnimationFrame(()=>{ const h=document.querySelector('.st-hero'); if(h) h.scrollIntoView({behavior:reducir?'auto':'smooth',block:'start'}); }); }
+      if(typeof escena==='function') escena(IMP.resultado); else render(); }
     catch(e){ console.error(e); const r2=document.querySelector('.historia')||res; r2.innerHTML='<span class="badge b-mal">No se pudo leer: '+esc(e.message||e)+'</span>'; }
   }
   if(R) historia(res,R);
@@ -1044,6 +1166,346 @@ if(enServidor) fetch('/demo/anjoro/yo',{credentials:'same-origin'}).then(r=>r.ok
   if(t==='drop'){ const f=e.dataTransfer.files[0]; if(ST.vista!=='importar'){ ST.vista='importar'; render(); } setTimeout(()=>IMP.leer&&IMP.leer(f),0); } } }));
 window.addEventListener('paste',e=>{ const f=e.clipboardData&&e.clipboardData.files&&e.clipboardData.files[0]; if(!f) return;
   if(ST.vista==='planillas') return; e.preventDefault(); if(ST.vista!=='importar'){ ST.vista='importar'; render(); } setTimeout(()=>IMP.leer&&IMP.leer(f),0); });
+</script>
+<script>
+/* ================== La transformación en vivo ==================
+   Portada nueva ("El Excel entra roto. Sale listo para Power BI.") y la escena
+   que muestra, fila por fila, qué hace el sistema con el Excel: lo lee, une las
+   columnas de todas las hojas, clasifica cada fila (bien · arreglado solo · no
+   era un dato · para revisar), separa lo limpio y muestra la diferencia que
+   llegaba a la gerencia. Usa el mismo motor de siempre (procesarLibro). */
+
+const REG_BASE = reg.length, COND_BASE = conductores.length;   // lo de la demo, sin importados
+function quitarImportadosLocales(){ reg.splice(REG_BASE); conductores.splice(COND_BASE); }
+
+const EST = {
+  bien:    { c:'#3ecf8e', t:'Bien de entrada' },
+  arreglo: { c:'#d7892f', t:'Arreglado solo' },
+  aparte:  { c:'#5a5f69', t:'No eran datos' },
+  revisar: { c:'#ff5a52', t:'Para revisar' },
+};
+const CLAVES7 = ['fecha','interno','conductor','km','litros','horas','vmax'];
+const rgba = (hex,a)=>{ const n=parseInt(hex.slice(1),16); return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`; };
+const ease = t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+const logoSrc = ()=>{ const i=document.querySelector('aside .logo img'); return i?i.src:''; };
+
+/* ---------- La parte de arriba (título y filtros) solo fuera de la portada ---------- */
+function mostrarTop(si){ const t=document.querySelector('.contenido > .top'); if(t) t.style.display=si?'':'none'; }
+Object.keys(V).forEach(k=>{ if(k==='importar') return; const orig=V[k]; V[k]=m=>{ mostrarTop(true); orig(m); }; });
+
+/* ---------- Leer un archivo y mostrar la escena ---------- */
+async function leerArchivo(file){
+  const msg=document.querySelector('.hx-msg');
+  if(!file){ if(msg) msg.innerHTML='<span class="badge b-mal">No llegó ningún archivo.</span>'; return; }
+  if(msg) msg.innerHTML='<p class="nota" style="margin-top:14px">Leyendo '+esc(file.name)+'…</p>';
+  const t0=performance.now();
+  try{
+    const libro=await leerLibro(file);
+    const R=procesarLibro(libro,file.name); R.ms=performance.now()-t0; R.guardado=null;
+    IMP.resultado=R; escena(R);
+  }catch(e){ console.error(e); if(msg) msg.innerHTML='<span class="badge b-mal" style="margin-top:14px;display:inline-block">No se pudo leer: '+esc(e.message||e)+'</span>'; else alert('No se pudo leer: '+(e.message||e)); }
+}
+async function usarEjemplo(btn){
+  btn.disabled=true; const txt=btn.textContent; btn.textContent='Abriendo el Excel…';
+  try{
+    // Demo repetible: lo que se importó antes no cuenta como "ya estaba"
+    if(enServidor){ try{ await fetch('/demo/anjoro/importar',{method:'DELETE',credentials:'same-origin'}); }catch(e){} }
+    quitarImportadosLocales();
+    const r=await fetch('/demo/anjoro/ejemplo.xlsx',{credentials:'same-origin'}); if(!r.ok) throw new Error('No se encontró el Excel de ejemplo');
+    const b=await r.blob();
+    await leerArchivo(new File([b],'Control_flota_ANJORO_2026.xlsx',{type:b.type}));
+  }catch(e){ const msg=document.querySelector('.hx-msg'); if(msg) msg.innerHTML='<span class="badge b-mal" style="margin-top:14px;display:inline-block">'+esc(e.message||e)+'</span>'; }
+  btn.disabled=false; btn.textContent=txt;
+}
+
+/* ---------- Portada ---------- */
+const V_importarConDatos = V.importar;
+V.importar = m=>{
+  if(IMP.resultado){ mostrarTop(true); V_importarConDatos(m); return; }
+  mostrarTop(false);
+  const sec=el('section',{class:'hx'});
+  sec.innerHTML=`<canvas class="hx-fondo"></canvas>
+    <div class="hx-in">
+      <div class="hx-eye"><i></i>ANJORO · Del Excel a Power BI</div>
+      <h1 class="hx-h"><span class="entra">El Excel entra <span class="roto" aria-label="roto"><i>r</i><i>o</i><i>t</i><i>o</i><i>.</i></span></span><span class="sale">Sale listo para Power BI.</span></h1>
+      <p class="hx-p">Soltá el archivo tal como lo usan hoy. Vas a ver <b>fila por fila</b> qué estaba mal, qué se arregló solo y qué número le llegaba equivocado a la gerencia.</p>
+      <div class="hx-drop" tabindex="0" role="button" aria-label="Elegir o soltar un Excel">
+        <div class="hx-hoja" aria-hidden="true"><span></span><span></span><span><i></i><i class="r"></i><i></i><i></i><i></i><i class="n"></i><i class="r"></i><i></i><i></i><i class="n"></i><i></i><i></i></span></div>
+        <b class="t">Soltá el Excel acá</b>
+        <div class="nota">o pegalo con Ctrl+V · .xlsx o .csv</div>
+        <div class="hx-bts"><button class="btn grande" id="hx-ej">Probar con el Excel de ejemplo</button><button class="btn fantasma" id="hx-el">Elegir un archivo…</button></div>
+        <div class="hx-msg"></div>
+      </div>
+      <div class="hx-tres"><span>${ICONO.hojas}<em>Lee</em> todas las hojas</span><span>${ICONO.ok}<em>Arregla</em> lo que puede solo</span><span>${ICONO.pbi}<em>Entrega</em> a Power BI</span></div>
+    </div>`;
+  m.append(sec);
+  const inp=el('input',{type:'file',class:'oculto'}); sec.append(inp);
+  const d=sec.querySelector('.hx-drop');
+  const elegir=()=>{ inp.value=''; inp.click(); };
+  d.onclick=e=>{ if(e.target.closest('button')) return; elegir(); };
+  d.onkeydown=e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); elegir(); } };
+  sec.querySelector('#hx-el').onclick=e=>{ e.stopPropagation(); elegir(); };
+  sec.querySelector('#hx-ej').onclick=e=>{ e.stopPropagation(); usarEjemplo(e.currentTarget); };
+  d.ondragover=e=>{ e.preventDefault(); d.classList.add('sobre'); };
+  d.ondragleave=()=>d.classList.remove('sobre');
+  d.ondrop=()=>d.classList.remove('sobre');
+  inp.onchange=()=>inp.files[0]&&leerArchivo(inp.files[0]);
+  IMP.leer=f=>leerArchivo(f);
+  fondoHero(sec.querySelector('.hx-fondo'));
+};
+
+/* El fondo: pedazos de un Excel real (fechas como texto, #¡VALOR!, subtotales) que suben despacio */
+function fondoHero(cv){
+  const ctx=cv.getContext('2d'); let W=0,H=0;
+  const TXT=['01/01/2026','Int. 122','175,5','S. GONZÁLEZ','TOTAL SEMANA 1','#¡VALOR!','N/D','3.450','13/13/2026','-576','Interno 117','999','Lts','KILOMETROS','Hs manejo','Vel. máx (GPS)','1630','=SUMA(E2:E40)','s/d','92,4','Móvil 21','Chofer','2 ene 2026','#¡REF!','Rend. km/l','Litros cargados','0','—'];
+  const MALO=/VALOR|REF|13\/13|-576|999|N\/D|s\/d|TOTAL|=SUMA|1630/;
+  const frag=[];
+  function tam(){ const dpr=Math.min(2,devicePixelRatio||1); W=cv.clientWidth; H=cv.clientHeight; cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  function nuevo(ini){ const t=TXT[Math.floor(Math.random()*TXT.length)];
+    return {t,x:Math.random()*W,y:ini?Math.random()*H:H+30,v:5+Math.random()*12,a:.07+Math.random()*.16,s:11+Math.random()*6,malo:MALO.test(t)&&Math.random()<.75,celda:Math.random()<.5}; }
+  tam(); for(let i=0;i<Math.round(W*H/16000);i++) frag.push(nuevo(true));
+  let ant=performance.now();
+  function dibujar(dt){
+    ctx.clearRect(0,0,W,H);
+    frag.forEach((f,i)=>{ f.y-=f.v*dt; if(f.y<-24){ frag[i]=nuevo(false); return; }
+      ctx.font=`500 ${f.s}px ui-monospace,SFMono-Regular,Menlo,monospace`; const w=ctx.measureText(f.t).width;
+      if(f.celda){ ctx.strokeStyle=`rgba(255,255,255,${f.a*.45})`; ctx.lineWidth=1; ctx.strokeRect(Math.round(f.x-7)+.5,Math.round(f.y-f.s-3)+.5,Math.round(w+14),Math.round(f.s+10)); }
+      ctx.fillStyle=f.malo?`rgba(255,90,82,${Math.min(.5,f.a*2)})`:`rgba(220,222,226,${f.a})`; ctx.fillText(f.t,f.x,f.y);
+      if(f.malo){ ctx.fillRect(f.x-2,f.y-f.s*.34,w+4,1.2); } });
+  }
+  if(reducir){ dibujar(0); return; }
+  (function paso(ahora){ if(!cv.isConnected) return; if(cv.clientWidth!==W||cv.clientHeight!==H) tam();
+    dibujar(Math.min(.05,(ahora-ant)/1000)); ant=ahora; requestAnimationFrame(paso); })(ant);
+}
+
+/* ---------- La escena ---------- */
+function escena(R){
+  const s=R.st, ej=R.ej;
+  const corregidas=s.fechasTexto+s.internosMal+s.numTexto+s.nombresDistintos;
+  const traza=R.traza||[];
+  const tot={bien:0,arreglo:0,aparte:0,revisar:0}; traza.forEach(x=>tot[x.e]++);
+  const limpias=R.ok.length, kmLimpio=sum(R.ok,'km');
+  const SUB={
+    bien:'Pasan tal como vinieron.',
+    arreglo:`${fmt(corregidas)} correcciones de forma: fechas, internos, números y nombres. El dato no cambia.`,
+    aparte:'Subtotales, filas copiadas dos veces y filas vacías. Inflaban los totales.',
+    revisar:'Datos imposibles. No se adivinan: los decide una persona.',
+  };
+  const ov=el('div',{class:'esc',role:'dialog','aria-label':'Análisis del Excel'});
+  ov.innerHTML=`
+    <div class="esc-top"><div class="izq"><img src="${logoSrc()}" alt="ANJORO"><span class="arch">Analizando <b>${esc(R.archivo)}</b></span></div><button class="esc-saltar">Ir al resultado →</button></div>
+    <div class="esc-cuerpo">
+      <div class="esc-esc"><canvas></canvas><div class="esc-hojas"></div><div class="esc-cab"></div><div class="esc-verdad"></div></div>
+      <div class="esc-riel">
+        <div class="total"><div class="n" id="e-tot">0</div><div class="t">filas del Excel revisadas, una por una</div></div>
+        ${['bien','arreglo','aparte','revisar'].map(k=>`<div class="cnt apagado" id="c-${k}"><span class="pto" style="background:${EST[k].c}"></span><span class="t">${EST[k].t}</span><span class="n">0</span><span class="s">${SUB[k]}</span></div>`).join('')}
+        <div id="e-cambios"></div>
+      </div>
+    </div>
+    <div class="esc-pie"><div class="esc-barra"></div><div class="esc-leyenda"></div></div>`;
+  document.body.append(ov); document.body.style.overflow='hidden';
+  requestAnimationFrame(()=>ov.classList.add('on'));
+
+  const escEl=ov.querySelector('.esc-esc'), capa=ov.querySelector('.esc-hojas'), cab=ov.querySelector('.esc-cab');
+  const cv=ov.querySelector('canvas'), ctx=cv.getContext('2d'), verdad=ov.querySelector('.esc-verdad');
+  const leyenda=ov.querySelector('.esc-leyenda'), barra=ov.querySelector('.esc-barra');
+  let W=escEl.clientWidth, H=escEl.clientHeight;
+  const dpr=Math.min(2,devicePixelRatio||1); cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); cv.style.opacity=0;
+
+  let texto='';
+  const decir=html=>{ if(html===texto) return; texto=html; leyenda.style.opacity=0; setTimeout(()=>{ leyenda.innerHTML=html; leyenda.style.opacity=1; },220); };
+  const nHojas=R.hojas.length;
+
+  /* --- 1 · las hojas, cada una con sus columnas a su manera --- */
+  const filaH=Math.min(42,(H-120)/Math.max(1,nHojas));
+  const yIni=H/2-nHojas*filaH/2;
+  const chips=[];
+  cab.innerHTML=CLAVES7.map(k=>`<span data-k="${k}" style="background:${rgba(COLK[k],.16)};color:${COLK[k]}">${NOMK[k]}</span>`).join('');
+  R.hojas.forEach((h,i)=>{
+    const y=yIni+i*filaH;
+    const fila=[]; let x=0;
+    const nom=el('div',{class:'chip',style:`color:var(--tenue);background:transparent;font-family:inherit;font-weight:500;opacity:0`},h.sheet.length>14?h.sheet.slice(0,13)+'…':h.sheet);
+    capa.append(nom);
+    h.cab.forEach(c=>{ const k=c.k&&CLAVES7.includes(c.k)?c.k:null;
+      const ch=el('div',{class:'chip'+(k?'':' sobra'),style:k?`background:${rgba(COLK[k],.16)};color:${COLK[k]};opacity:0`:'opacity:0'},c.h.length>18?c.h.slice(0,17)+'…':c.h);
+      ch.dataset.k=k||''; capa.append(ch); fila.push(ch); });
+    const anchos=fila.map(c=>c.offsetWidth); const gap=6; const ancho=anchos.reduce((a,b)=>a+b,0)+gap*(fila.length-1);
+    let x0=Math.max(110,(W-ancho)/2+40);
+    nom.style.transform=`translate(${x0-nom.offsetWidth-14}px,${y}px)`; nom.dataset.fila=i;
+    fila.forEach((c,j)=>{ c.style.transform=`translate(${x0}px,${y}px)`; c.dataset.fila=i; x0+=anchos[j]+gap; chips.push(c); });
+    chips.push(nom);
+  });
+
+  /* --- 2 · cada fila del Excel es un punto --- */
+  const porHoja=R.hojas.map(()=>[]); traza.forEach((t,i)=>porHoja[t.h]&&porHoja[t.h].push(t));
+  const yTop=86, altoDisp=H-yTop-58, gapX=Math.max(14,Math.min(30,W/60));
+  let c=8, w=10;
+  for(let cc=9;cc>=2.5;cc-=.5){ const ww=Math.floor(((W-60)-(nHojas-1)*gapX)/nHojas/cc); if(ww<3) continue;
+    const filas=Math.ceil(Math.max(1,...porHoja.map(p=>p.length))/ww); if(filas*cc<=altoDisp){ c=cc; w=ww; break; } c=cc; w=ww; }
+  const anchoTot=nHojas*w*c+(nHojas-1)*gapX, x0=(W-anchoTot)/2;
+  const yEtiq=yTop+Math.ceil(Math.max(1,...porHoja.map(p=>p.length))/w)*c+22;
+  const T2=3700, D2=6000;
+  const puntos=[];
+  porHoja.forEach((p,j)=>p.forEach((t,i)=>{
+    const x=x0+j*(w*c+gapX)+(i%w)*c, y=yTop+Math.floor(i/w)*c;
+    puntos.push({x,y,e:t.e,j,ver:T2+(i/Math.max(1,p.length))*D2*.94});
+  }));
+  const dot=Math.max(1.6,c-1.2);
+
+  /* --- 3 · se separa: lo limpio sigue, lo que no es dato sale, lo dudoso espera --- */
+  const zonas=(()=>{
+    const zL={x:W*.06,y:H*.20,w:W*.56,h:H*.62}, zA={x:W*.70,y:H*.16,w:W*.24,h:H*.26}, zR={x:W*.70,y:H*.56,w:W*.24,h:H*.26};
+    const acomodar=(lista,z)=>{ const n=lista.length||1; let cc=c; let ww=Math.max(1,Math.floor(z.w/cc));
+      while(Math.ceil(n/ww)*cc>z.h&&cc>2){ cc-=.5; ww=Math.max(1,Math.floor(z.w/cc)); }
+      lista.forEach((p,i)=>{ p.tx=z.x+(i%ww)*cc; p.ty=z.y+Math.floor(i/ww)*cc; p.td=Math.max(1.4,cc-1.2); }); return {cc,ww,filas:Math.ceil(n/ww)}; };
+    const L=puntos.filter(p=>p.e==='bien'||p.e==='arreglo'), A=puntos.filter(p=>p.e==='aparte'), Rv=puntos.filter(p=>p.e==='revisar');
+    const gL=acomodar(L,zL), gA=acomodar(A,zA), gR=acomodar(Rv,zR);
+    puntos.forEach(p=>p.dl=Math.random()*700);
+    return {zL,zA,zR,gL,gA,gR};
+  })();
+  const T3=T2+D2+300, D3=2600, T4=T3+D3+200;
+
+  /* --- contadores del costado --- */
+  const nums={tot:ov.querySelector('#e-tot')}; ['bien','arreglo','aparte','revisar'].forEach(k=>nums[k]=ov.querySelector('#c-'+k));
+  const ult={}; const poner=(k,v)=>{ if(ult[k]===v) return; ult[k]=v; if(k==='tot') nums.tot.textContent=fmt(v); else { nums[k].querySelector('.n').textContent=fmt(v); if(v>0) nums[k].classList.remove('apagado'); } };
+  const cambios=[['fecha',ej.fecha,v=>fLarga(v)],['interno',ej.interno,v=>'Interno '+v],['número',ej.num,v=>v],['nombre',ej.nombre,v=>v]].filter(x=>x[1]);
+  let iCambio=-1;
+  const mostrarCambio=()=>{ if(!cambios.length) return; iCambio=(iCambio+1)%cambios.length; const [tipo,[a,d],f]=cambios[iCambio];
+    const box=ov.querySelector('#e-cambios'); box.innerHTML=`<div class="cambio"><span style="color:var(--tenue);min-width:48px">${tipo}</span><s>${esc(a)}</s><span style="color:var(--tenue)">→</span><b>${esc(f(d))}</b></div>`;
+    requestAnimationFrame(()=>box.firstChild&&box.firstChild.classList.add('on')); };
+
+  /* --- el reloj --- */
+  let t0=performance.now(), fin=false, hechos={};
+  const una=(k,fn)=>{ if(!hechos[k]){ hechos[k]=1; fn(); } };
+  function cuadro(ahora){
+    if(fin||!ov.isConnected) return;
+    const t=ahora-t0;
+    barra.style.width=Math.min(100,t/T4*100)+'%';
+    // 1 · hojas
+    una('h0',()=>decir(`Leyendo <em>${nHojas} hojas</em> del Excel…`));
+    chips.forEach(ch=>{ const i=+ch.dataset.fila; if(t>120+i*110&&!ch.dataset.on){ ch.dataset.on=1; ch.style.opacity=1; } });
+    if(t>1300) una('h1',()=>decir('Cada hoja llama distinto a la <em>misma columna</em>.'));
+    if(t>2050) una('h2',()=>{
+      decir('El sistema entiende que son lo mismo: <em>una sola tabla</em>.');
+      cab.style.opacity=0.001; const rE=escEl.getBoundingClientRect(); const pos={};
+      cab.querySelectorAll('span').forEach(sp=>{ const r=sp.getBoundingClientRect(); pos[sp.dataset.k]={x:r.left-rE.left,y:r.top-rE.top}; });
+      chips.forEach(ch=>{ const k=ch.dataset.k;
+        if(k&&pos[k]) ch.style.transform=`translate(${pos[k].x}px,${pos[k].y}px)`;
+        else { ch.style.opacity=0; } });
+    });
+    if(t>3050) una('h3',()=>{ cab.style.opacity=1; chips.forEach(ch=>ch.style.opacity=0); });
+    if(t>3450) una('h4',()=>{ cab.classList.add('arriba'); cv.style.opacity=1; });
+    // 2 · fila por fila
+    if(t>T2) una('p0',()=>decir(`Revisando <em>fila por fila</em>: ${fmt(traza.length)} filas.`));
+    if(t>T2&&t<T3+D3){
+      ctx.clearRect(0,0,W,H);
+      const enT3=t>T3; const k3=enT3?(t-T3):0;
+      const cuenta={bien:0,arreglo:0,aparte:0,revisar:0}; let vistos=0;
+      const lotes={};
+      for(const p of puntos){
+        if(t<p.ver) continue;
+        vistos++; const edad=t-p.ver; let col, x=p.x, y=p.y, d=dot, a=1;
+        if(edad<170) col='#f4f4f5'; else { col=EST[p.e].c; cuenta[p.e]++; }
+        if(enT3){ const q=Math.max(0,Math.min(1,(k3-p.dl)/1300)), e=ease(q); x=p.x+(p.tx-p.x)*e; y=p.y+(p.ty-p.y)*e; d=dot+(p.td-dot)*e; if(p.e==='aparte') a=1-.55*e; }
+        const key=col+'|'+a; (lotes[key]||(lotes[key]=[])).push(x,y,d);
+      }
+      for(const key in lotes){ const [col,a]=key.split('|'); ctx.globalAlpha=+a; ctx.fillStyle=col; const L=lotes[key]; for(let i=0;i<L.length;i+=3) ctx.fillRect(L[i],L[i+1],L[i+2],L[i+2]); }
+      ctx.globalAlpha=1;
+      if(!enT3){
+        // la línea que va leyendo y el nombre de cada hoja
+        porHoja.forEach((p,j)=>{ const q=Math.min(1,Math.max(0,(t-T2)/(D2*.94))); const fil=Math.floor(q*p.length/w);
+          const bx=x0+j*(w*c+gapX), by=yTop+fil*c+c+1;
+          if(q<1){ ctx.fillStyle='rgba(215,137,47,.95)'; ctx.shadowColor='#d7892f'; ctx.shadowBlur=10; ctx.fillRect(bx-3,by,w*c+6,1.6); ctx.shadowBlur=0; }
+          ctx.fillStyle='#6c717c'; ctx.font='500 11.5px Inter,system-ui,sans-serif'; ctx.textAlign='center';
+          const nombre=R.hojas[j].sheet; ctx.fillText(nombre.length>12?nombre.slice(0,11)+'…':nombre,bx+w*c/2,yEtiq); ctx.textAlign='left'; });
+      } else {
+        const aparecer=Math.max(0,Math.min(1,(k3-1500)/600));
+        if(aparecer>0){ ctx.globalAlpha=aparecer; ctx.font='600 15px Inter,system-ui,sans-serif';
+          const z=zonas;
+          ctx.fillStyle='#f3f3f4'; const tL=fmt(limpias)+' filas limpias'; ctx.fillText(tL,z.zL.x,z.zL.y-16);
+          const wL=ctx.measureText(tL).width; ctx.fillStyle='#d7892f'; ctx.font='500 13px Inter,system-ui,sans-serif'; ctx.fillText('  →  siguen a Power BI',z.zL.x+wL,z.zL.y-16);
+          ctx.font='600 15px Inter,system-ui,sans-serif'; ctx.fillStyle='#a3a7b0'; ctx.fillText(fmt(tot.aparte)+' no eran datos',z.zA.x,z.zA.y-16);
+          ctx.fillStyle='#ff5a52'; ctx.fillText(fmt(tot.revisar)+' para revisar',z.zR.x,z.zR.y-16);
+          ctx.globalAlpha=1; }
+      }
+      poner('tot',vistos); ['bien','arreglo','aparte','revisar'].forEach(k=>poner(k,cuenta[k]));
+      if(cuenta.arreglo>0) una('cb',()=>{ mostrarCambio(); hechos.iv=setInterval(mostrarCambio,1500); });
+    }
+    if(t>T3) una('s0',()=>decir('Lo limpio sigue. Lo que no es un dato, sale. Lo dudoso <em>espera a una persona</em>.'));
+    if(t>T4){ final(); return; }
+    requestAnimationFrame(cuadro);
+  }
+
+  /* --- 4 · lo que llegaba a la gerencia --- */
+  function final(){
+    if(fin) return; fin=true; if(hechos.iv) clearInterval(hechos.iv);
+    barra.style.width='100%'; ov.querySelector('.esc-saltar').style.visibility='hidden';
+    ['tot','bien','arreglo','aparte','revisar'].forEach(k=>poner(k,k==='tot'?traza.length:tot[k]));
+    if(!cambios.length||iCambio<0) mostrarCambio();
+    chips.forEach(ch=>ch.style.opacity=0); cab.style.opacity=0; cv.style.opacity=0;
+    decir('');
+    const crudo=s.crudoKm, hayDif=crudo>kmLimpio*1.05&&kmLimpio>0, pct=hayDif?Math.round((crudo/kmLimpio-1)*100):0;
+    verdad.innerHTML=`<div class="ver-in">
+      <div class="ver-eye">${hayDif?'Lo que le llegaba a la gerencia':'Resultado'}</div>
+      <h2 class="ver-h">${hayDif?`Con el Excel de hoy, el tablero mostraba <span class="rojo">${fmt(pct)} % más</span> kilómetros de los que se hicieron.`:`${fmt(limpias)} filas listas para Power BI.`}</h2>
+      ${hayDif?`<div class="ver-barras">
+        <div class="vb mal"><div class="t"><span>Sumando el Excel tal como venía</span><b>${fmt(crudo)} km</b></div><div class="pista"><i data-w="100"></i></div></div>
+        <div class="vb bien"><div class="t"><span>Con los datos limpios</span><b>${fmt(kmLimpio)} km</b></div><div class="pista"><i data-w="${(kmLimpio/crudo*100).toFixed(1)}"></i></div></div>
+      </div>`:''}
+      <div class="ver-resumen">
+        <div><b>${fmt(limpias)}</b><span>filas limpias</span></div>
+        <div><b style="color:var(--marca)">${fmt(corregidas)}</b><span>arreglos automáticos</span></div>
+        <div><b style="color:#8b9099">${fmt(tot.aparte)}</b><span>no eran datos</span></div>
+        <div><b style="color:var(--mal)">${fmt(tot.revisar)}</b><span>para revisar</span></div>
+      </div>
+      <div id="v-acc"><div class="ver-bts">
+        <button class="btn grande" id="v-mandar">Mandar a Power BI</button>
+        ${tot.revisar?`<button class="btn sec" id="v-revisar">Revisar las ${fmt(tot.revisar)} filas</button>`:''}
+        <button class="lnk" id="v-detalle">Ver el detalle completo</button>
+      </div></div>
+    </div>`;
+    verdad.classList.add('on');
+    setTimeout(()=>verdad.querySelectorAll('.pista i').forEach(i=>i.style.width=i.dataset.w+'%'),250);
+    verdad.querySelector('#v-mandar').onclick=mandar;
+    const rv=verdad.querySelector('#v-revisar'); if(rv) rv.onclick=()=>{ cerrar(()=>{ PL.hoja='operacion'; PL.filas.operacion=R.errores.slice(0,200).map(e=>({...e.crudo,fecha:plFecha(e.crudo.fecha)}));
+      PL.msg=`<span class="badge b-aviso">${Math.min(200,R.errores.length)} filas traídas del Excel para corregir</span>`; ST.vista='planillas'; render(); window.scrollTo(0,0); }); };
+    verdad.querySelector('#v-detalle').onclick=()=>cerrar(()=>{ render(); window.scrollTo(0,0); });
+  }
+
+  async function mandar(ev){
+    const b=ev.currentTarget; b.disabled=true; b.textContent='Enviando…';
+    if(!R.guardado){ agregarOperacion(R.ok,R.condNuevos); const sv=await enviarServidor(R.ok,R.condNuevos); R.guardado={n:R.ok.length,servidor:!!sv,total:sv&&sv.total_importado}; }
+    const ok=R.guardado.servidor;
+    const pasos=ok?[['Validado',ICONO.ok],['Guardado en la base',ICONO.base],['Disponible en Power BI',ICONO.pbi]]:[['Validado',ICONO.ok]];
+    const acc=verdad.querySelector('#v-acc');
+    acc.innerHTML=`<div class="ver-envio">${pasos.map(([t,ic],i)=>`<div class="ve-paso" data-i="${i}"><span class="ic">${ic}</span><span>${t}</span></div>`).join('<span class="ve-linea"><i></i></span>')}</div>
+      <p class="st-lead" style="margin:0 0 22px;max-width:640px">${ok?`Las ${fmt(R.guardado.n)} filas ya están en la base que lee Power BI. Abrí el archivo de conexión y tocá <b>Actualizar</b>: el tablero muestra los números reales.`:'Esta copia se abrió sin el servidor. Desde el sistema, este paso deja los datos en las tablas que lee Power BI.'}</p>
+      <div class="ver-bts">${ok?'<button class="btn grande" id="v-pbids">Descargar la conexión para Power BI</button>':''}<button class="btn sec" id="v-cerrar">Listo</button><button class="lnk" id="v-detalle2">Ver el detalle completo</button></div>`;
+    const pp=[...acc.querySelectorAll('.ve-paso')], ll=[...acc.querySelectorAll('.ve-linea')];
+    pp.forEach((p,i)=>setTimeout(()=>{ p.classList.add('on'); if(ll[i-1]) ll[i-1].classList.add('on'); },150+i*550));
+    const pb=acc.querySelector('#v-pbids');
+    if(pb) pb.onclick=async()=>{ try{ const k=await fetch('/demo/anjoro/clave',{credentials:'same-origin'}).then(r=>r.json());
+        const pbids={version:'0.1',connections:[{details:{protocol:'odata',address:{url:k.odata}},options:{},mode:'Import'}]};
+        const a=el('a',{href:URL.createObjectURL(new Blob([JSON.stringify(pbids,null,2)],{type:'application/json'})),download:'ANJORO.pbids'}); document.body.append(a); a.click(); a.remove();
+        pb.textContent='Descargado ✓ — abrilo con doble clic'; }catch(e){ pb.textContent='No se pudo descargar'; } };
+    acc.querySelector('#v-cerrar').onclick=()=>cerrar(()=>{ ST.vista='powerbi'; render(); window.scrollTo(0,0); });
+    acc.querySelector('#v-detalle2').onclick=()=>cerrar(()=>{ render(); window.scrollTo(0,0); });
+  }
+
+  function cerrar(despues){
+    fin=true; if(hechos.iv) clearInterval(hechos.iv);
+    ov.classList.remove('on'); document.body.style.overflow='';
+    setTimeout(()=>{ ov.remove(); if(despues) despues(); },420);
+  }
+  ov.querySelector('.esc-saltar').onclick=final;
+  const tecla=e=>{ if(!ov.isConnected){ document.removeEventListener('keydown',tecla); return; } if(e.key==='Escape') final(); };
+  document.addEventListener('keydown',tecla);
+
+  if(reducir){ final(); return; }
+  requestAnimationFrame(cuadro);
+}
+
+render();
 </script>
 </body>
 </html>
