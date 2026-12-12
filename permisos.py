@@ -50,6 +50,8 @@ GRUPOS_SECCIONES = [
         ("corp_marcados", "Servicios marcados"),
         ("corp_resumen", "Rendiciones y pagos: Rendiciones"),
         ("corp_historial", "Rendiciones y pagos: Pagos hechos"),
+        ("corp_empresas", "Control: Por empresa"),
+        ("corp_servicios", "Control: Servicios"),
         ("corp_combustible", "Combustible: Cargas"),
         ("corp_cargas", "Combustible: Dónde se carga"),
     ]),

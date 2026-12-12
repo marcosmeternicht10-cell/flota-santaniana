@@ -96,6 +96,7 @@ const VC_DIVISIONES = [
       { sec: "corp_marcados", nombre: "Servicios marcados", icono: "ti-checklist", desc: "Quién marcó cada servicio del día, y quién marcó más" },
       { sec: "corp_resumen", nombre: "Rendiciones y pagos", icono: "ti-clipboard-check", desc: "Revisar, liquidar y lo ya pagado",
         dato: r => r.corp_pend && { txt: `${vcN(r.corp_pend.servicios)} sin liquidar · ${vcGs(r.corp_pend.monto)}`, tono: r.corp_pend.servicios ? "aviso" : "ok" } },
+      { sec: "corp_empresas", nombre: "Control", icono: "ti-building-factory", desc: "Control por empresa y por servicio" },
       { sec: "corp_combustible", nombre: "Combustible", icono: "ti-gas-station", desc: "Las cargas y dónde se carga" },
     ],
   },

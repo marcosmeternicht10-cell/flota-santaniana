@@ -162,7 +162,7 @@ const SECCION_VIEJA = { planes: "coches", mantenimientos: "coches", mantenimient
                         correctivos: "coches", historial_carga: "coches" };
 // Botones del menú que agrupan varias secciones: se ven si tiene alguna
 const SECCION_GRUPO = { ots: ["personal", "tablero_taller"], coches: ["costos", "kpis"],
-                        corp_resumen: ["corp_historial"],
+                        corp_resumen: ["corp_historial"], corp_empresas: ["corp_servicios"],
                         corp_combustible: ["corp_cargas"] };
 function tieneSeccion(secs, sec) { return secs.includes(sec) || (SECCION_CON[sec] && secs.includes(SECCION_CON[sec])); }
 function tieneSeccionMenu(secs, sec) { return tieneSeccion(secs, sec) || (SECCION_GRUPO[sec] || []).some(x => secs.includes(x)); }
@@ -236,7 +236,9 @@ function irA(sec) {
     gerencial: renderGerencial,
     corp_resumen: renderCorpResumen,
     corp_historial: renderCorpHistorial,
+    corp_empresas: renderCorpEmpresas,
     corp_cargas: renderCorpCargas,
+    corp_servicios: renderCorpServicios,
     corp_marcados: () => renderCorpMarcados(),
     mantenimientos: renderMantenimientos,
     corp_combustible: renderCorpCombustible,

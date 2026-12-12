@@ -31,7 +31,7 @@ const FC_TABS = [
 const FC_MENU_DE = { planes: "coches", mantenimientos: "coches", mantenimiento: "coches", neumaticos: "coches",
                      correctivos: "coches", historial_carga: "coches", costos: "coches", kpis: "coches",
                      personal: "ots", tablero_taller: "ots",
-                     corp_historial: "corp_resumen",
+                     corp_historial: "corp_resumen", corp_servicios: "corp_empresas",
                      corp_cargas: "corp_combustible" };
 // Secciones del menú que juntan varias pantallas: cada una es una pestaña
 // arriba de la pantalla. La primera es la del botón del menú.
@@ -43,6 +43,9 @@ const FC_GRUPOS = {
   corp_resumen: { nombre: "Rendiciones y pagos", tabs: [
     ["corp_resumen", "clipboard-check", "Rendiciones"],
     ["corp_historial", "receipt", "Pagos hechos"]] },
+  corp_empresas: { nombre: "Control de corporativos", tabs: [
+    ["corp_empresas", "building-factory", "Por empresa"],
+    ["corp_servicios", "chart-histogram", "Servicios"]] },
   corp_combustible: { nombre: "Combustible de corporativos", tabs: [
     ["corp_combustible", "gas-station", "Cargas"],
     ["corp_cargas", "map-pin", "Dónde se carga"]] },
