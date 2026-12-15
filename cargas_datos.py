@@ -189,6 +189,48 @@ def _habilitar_chofer_corp(conn, nombre):
     return res
 
 
+def _cuenta_unica_corp(conn, nombre):
+    """Deja al chofer con una sola cuenta que tenga línea y corporativos.
+    Si además de la cuenta corporativa nueva tenía su usuario de la app (de
+    línea o de reportes), ese usuario de siempre pasa a corporativo —conserva
+    su usuario, su contraseña y sus avisos— y la cuenta corporativa nueva, que
+    nunca se usó, se borra. Si la corporativa ya se usó, no se toca nada."""
+    from nombres import clave_persona
+    from choferes_app import _tiene_rendiciones
+    clave = clave_persona(nombre)
+    filas = [dict(r) for r in conn.execute(
+        """SELECT id, usuario, nombre, rol, COALESCE(alias_planilla,'') AS alias, ultimo_acceso,
+                  COALESCE(app_confirmado_el,'') AS conf
+           FROM usuarios WHERE rol IN ('tripulante','chofer','chofer_corp')""").fetchall()]
+    suyas = [u for u in filas if clave_persona(u["nombre"]) == clave
+             or any(clave_persona(a) == clave for a in u["alias"].split(";") if a.strip())]
+    corp = [u for u in suyas if u["rol"] == "chofer_corp"]
+    otras = [u for u in suyas if u["rol"] != "chofer_corp"]
+    if not otras:
+        return {"hecho": "ya tenía una sola cuenta"}
+    if any(c["ultimo_acceso"] or c["conf"] or _tiene_rendiciones(conn, c["usuario"]) for c in corp):
+        return {"hecho": "no se tocó: la cuenta de corporativos ya está en uso"}
+    queda = sorted(otras, key=lambda u: (bool(u["conf"]), u["ultimo_acceso"] or "", -u["id"]), reverse=True)[0]
+    alias = [a.strip() for a in queda["alias"].split(";") if a.strip()]
+    viejo = (queda["nombre"] or "").strip().upper()
+    if viejo and viejo != nombre and viejo not in alias:
+        alias.append(viejo)                      # «también figura como»: el nombre que tenía
+    conn.execute("UPDATE usuarios SET rol='chofer_corp', activo=1, nombre=?, alias_planilla=? WHERE id=?",
+                 (nombre, "; ".join(alias)[:500], queda["id"]))
+    from db_compat import columnas_de_tabla
+    hay = {t: bool(columnas_de_tabla(conn, t)) for t in ("corp_asig", "corp_asig_acuses", "push_subs")}
+    for c in corp:
+        for tabla in ("corp_asig", "corp_asig_acuses"):
+            if hay[tabla]:
+                conn.execute(f"UPDATE {tabla} SET chofer_usuario=? WHERE LOWER(chofer_usuario)=?",
+                             (queda["usuario"], c["usuario"].lower()))
+        if hay["push_subs"]:
+            conn.execute("UPDATE push_subs SET usuario_id=? WHERE usuario_id=?", (queda["id"], c["id"]))
+        conn.execute("DELETE FROM usuarios WHERE id=?", (c["id"],))
+    return {"hecho": f"{nombre} sigue con su usuario {queda['usuario']}, ahora con corporativos"
+                     + (f"; se borró la cuenta nueva {', '.join(c['usuario'] for c in corp)}" if corp else "")}
+
+
 def _detalle_habilitacion(r):
     partes = [f"{n} (usuario {u})" for u, n in r["usuarios"].items()]
     if r.get("reactivados"):
@@ -219,6 +261,9 @@ CARGAS = [
     ("unir_chofer_corp_almiron_arturo", lambda conn: _unir_choferes_corp_nov2026(conn, ("ALMIRON, ARTURO",)),
      "Pasó a corporativos el usuario de la app de Arturo Almirón", "Corporativos",
      lambda r: "; ".join(r["hechos"]) or "no hizo falta"),
+    ("cuenta_unica_almiron_arturo", lambda conn: _cuenta_unica_corp(conn, "ALMIRON, ARTURO"),
+     "Dejó a Arturo Almirón con una sola cuenta, con línea y corporativos", "Corporativos",
+     lambda r: r["hecho"]),
 ]
 
 
