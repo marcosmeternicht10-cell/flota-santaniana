@@ -167,6 +167,35 @@ def _unir_choferes_corp_nov2026(conn, nombres=("MARTINEZ, CANDIDO", "VELAZQUEZ, 
     return {"hechos": hechos}
 
 
+def _habilitar_chofer_corp(conn, nombre):
+    """Habilita a un chofer en corporativos. Si ya tenía cuenta de corporativos
+    (escrita de cualquier forma) y estaba desactivada, la reactiva; si no tenía,
+    se la crea (usuario = primer nombre; contraseña inicial = el usuario)."""
+    from corporativos import seed_choferes_corp
+    from nombres import clave_persona
+    clave = clave_persona(nombre)
+    propias = [dict(f) for f in conn.execute(
+        "SELECT id, usuario, nombre, activo FROM usuarios WHERE rol='chofer_corp'").fetchall()
+        if clave_persona(f["nombre"]) == clave]
+    if propias:
+        reactivados = []
+        for f in propias:
+            if not f["activo"]:
+                conn.execute("UPDATE usuarios SET activo=1 WHERE id=?", (f["id"],))
+                reactivados.append(f["usuario"])
+        return {"usuarios": {f["usuario"]: f["nombre"] for f in propias}, "reactivados": reactivados}
+    res = seed_choferes_corp([nombre])
+    res["reactivados"] = []
+    return res
+
+
+def _detalle_habilitacion(r):
+    partes = [f"{n} (usuario {u})" for u, n in r["usuarios"].items()]
+    if r.get("reactivados"):
+        partes.append("cuenta reactivada")
+    return ", ".join(partes) or "sin cambios"
+
+
 # (clave, qué hace, qué se anota en la auditoría, el detalle según el resultado)
 CARGAS = [
     (POLIZA_RC_2026["clave"], lambda conn: _aplicar_poliza_rc(conn, POLIZA_RC_2026),
@@ -184,6 +213,11 @@ CARGAS = [
      lambda r: ", ".join(f"{n} (usuario {u})" for u, n in r["usuarios"].items()) or "ya tenía cuenta"),
     ("unir_chofer_corp_jara_augusto", lambda conn: _unir_choferes_corp_nov2026(conn, ("JARA, AUGUSTO",)),
      "Pasó a corporativos el usuario de la app de Augusto Jara", "Corporativos",
+     lambda r: "; ".join(r["hechos"]) or "no hizo falta"),
+    ("chofer_corp_almiron_arturo", lambda conn: _habilitar_chofer_corp(conn, "ALMIRON, ARTURO"),
+     "Habilitó a Arturo Almirón como chofer de corporativos", "Corporativos", _detalle_habilitacion),
+    ("unir_chofer_corp_almiron_arturo", lambda conn: _unir_choferes_corp_nov2026(conn, ("ALMIRON, ARTURO",)),
+     "Pasó a corporativos el usuario de la app de Arturo Almirón", "Corporativos",
      lambda r: "; ".join(r["hechos"]) or "no hizo falta"),
 ]
 
