@@ -1,8 +1,10 @@
-// Panel del gerente: lee /api/gerencia/panel y pinta cómo viene el día y la
-// plata del mes. Solo lectura: no hay nada que guardar desde acá.
+// Panel de gerencia: lee /api/gerencia/panel y presenta lo que requiere
+// atención, la operación del día, el taller, las finanzas y los indicadores
+// del mes. Solo consulta: no hay nada que guardar desde esta pantalla.
 "use strict";
 
-const G = { fecha: null, mes: null, d: null, todas: false, soloSin: false, parados: false, cargado: 0 };
+const G = { fecha: null, mes: null, d: null, todas: false, soloSin: false, parados: false, cargado: 0,
+  abiertos: {}, todasOts: false };
 const NF = new Intl.NumberFormat("es-PY", { maximumFractionDigits: 0 });
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
   "setiembre", "octubre", "noviembre", "diciembre"];
@@ -54,7 +56,7 @@ async function gCargar() {
     pintar();
     act.innerHTML = `<i class="ti ti-refresh"></i> Actualizado ${esc(G.d.actualizado)}`;
   } catch (e) {
-    act.innerHTML = `<i class="ti ti-wifi-off"></i> Sin conexión; se reintenta en unos minutos`;
+    act.innerHTML = `<i class="ti ti-wifi-off"></i> Sin conexión; se reintentará en unos minutos`;
   } finally {
     act.classList.remove("g-girando");
   }
@@ -81,33 +83,210 @@ async function gSalir() {
 function pintar() {
   const d = G.d, op = d.operacion;
   document.getElementById("gSaludo").textContent = NOMBRE ? `${d.saludo}, ${NOMBRE}` : d.saludo;
-  document.getElementById("gFecha").textContent = op.fecha_larga;
-  document.getElementById("gResumen").innerHTML = resumenHero(op);
+  document.getElementById("gFecha").textContent = fechaLargaHoy(d.hoy);
+  document.getElementById("gResumen").innerHTML = resumenHero(d.resumen);
+  pintarEstado();
   document.getElementById("gBtnHoy").classList.toggle("g-activo", op.es_hoy);
-  document.getElementById("gOpTit").textContent = op.es_hoy ? "Cómo viene el día" : cap(op.fecha_larga);
+  document.getElementById("gOpTit").textContent = op.es_hoy ? "Operación del día" : cap(op.fecha_larga);
+  pintarTiles();
+  pintarAtencion();
   pintarOperacion();
+  pintarTaller();
   pintarPlata();
+  pintarIndicadores();
 }
 
-function resumenHero(op) {
-  const t = op.trafico, tu = op.turismo, fl = op.flota;
-  const partes = [];
-  if (!t.existe) {
-    partes.push(op.es_hoy ? "Todavía no se cargó el tráfico de hoy." : "Ese día no tiene tráfico cargado.");
-  } else if (op.es_hoy) {
-    partes.push(`Hoy hay <b>${plural(t.total, "salida", "salidas")}</b> en el tráfico: ` +
-      `${num(t.salieron)} ya ${t.salieron === 1 ? "salió" : "salieron"} y ${num(t.por_salir)} ${t.por_salir === 1 ? "está" : "están"} por salir.`);
+const DIAS_SEM = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+function fechaLargaHoy(iso) {
+  const f = new Date(iso + "T12:00:00");
+  return `${cap(DIAS_SEM[f.getDay()])} ${f.getDate()} de ${MESES[f.getMonth()]}`;
+}
+
+function resumenHero(r) {
+  const k = r.kpis, partes = [];
+  if (!k.trafico_cargado) {
+    partes.push("El tráfico del día aún no fue cargado.");
   } else {
-    partes.push(`<b>${plural(t.total, "salida", "salidas")}</b> en el tráfico de ese día.`);
+    partes.push(`<b>${plural(k.salidas, "salida programada", "salidas programadas")}</b> para hoy: ` +
+      `${num(k.salieron)} ya ${k.salieron === 1 ? "cumplió" : "cumplieron"} su horario.`);
+    if (k.sin_coche) partes.push(`<span class="g-alerta-txt">${plural(k.sin_coche, "salida sin coche asignado", "salidas sin coche asignado")}.</span>`);
   }
-  if (t.existe && t.sin_coche) {
-    partes.push(`<span class="g-alerta-txt">${plural(t.sin_coche, "salida todavía no tiene", "salidas todavía no tienen")} coche.</span>`);
-  } else if (t.existe && t.total) {
-    partes.push("Todas tienen coche.");
-  }
-  if (tu.total) partes.push(`Turismo: ${plural(tu.total, "servicio", "servicios")}.`);
-  partes.push(`Hay <b>${num(fl.disponibles)} de ${num(fl.activos)}</b> coches disponibles.`);
+  partes.push(`Flota disponible: <b>${num(k.flota_disponible)} de ${num(k.flota_total)}</b> coches.`);
   return partes.join(" ");
+}
+
+function pintarEstado() {
+  const a = G.d.resumen.atencion, el = document.getElementById("gEstado");
+  const altas = a.filter(x => x.nivel === "alta").length;
+  el.hidden = false;
+  el.className = "g-estado " + (altas ? "rojo" : a.length ? "ambar" : "verde");
+  el.innerHTML = a.length
+    ? `<i class="ti ${altas ? "ti-alert-octagon" : "ti-alert-triangle"}"></i><span>${plural(a.length, "situación requiere atención", "situaciones requieren atención")}${altas ? ` · ${plural(altas, "prioritaria", "prioritarias")}` : ""}</span><i class="ti ti-arrow-down"></i>`
+    : `<i class="ti ti-circle-check"></i><span>Operación sin situaciones pendientes</span>`;
+  const b = document.getElementById("gNavAten");
+  b.hidden = !a.length;
+  b.textContent = a.length;
+  b.className = altas ? "rojo" : "";
+}
+
+// ─── Indicadores clave (arriba de todo) ─────────────────────────────────────
+function pintarTiles() {
+  const r = G.d.resumen, k = r.kpis, p = G.d.plata;
+  const pct = k.salidas ? Math.round(k.salieron * 100 / k.salidas) : 0;
+  const disp = k.flota_total ? Math.round(k.flota_disponible * 100 / k.flota_total) : 0;
+  const varTxt = (p.variacion === null || p.variacion === undefined) ? "sin período anterior para comparar"
+    : p.variacion === 0 ? `sin variación respecto de ${p.mes_ant_txt}` : `${p.variacion > 0 ? "▲" : "▼"} ${Math.abs(p.variacion)} % respecto de ${p.mes_ant_txt}`;
+  const tiles = [
+    { ir: "s-operacion", ic: "ti-bus", lbl: "Salidas de hoy",
+      num: k.trafico_cargado ? `${num(k.salieron)}<small>/${num(k.salidas)}</small>` : "—",
+      sub: !k.trafico_cargado ? "tráfico sin cargar" : k.sin_coche ? `<span class="rojo">${num(k.sin_coche)} sin coche asignado</span>` : "todas con coche asignado",
+      barra: k.trafico_cargado ? pct : null, cls: k.sin_coche ? "alerta" : "" },
+    { ir: "s-operacion", ic: "ti-steering-wheel", lbl: "Flota disponible",
+      num: `${num(k.flota_disponible)}<small>/${num(k.flota_total)}</small>`,
+      sub: [`${num(k.en_taller)} en taller`, k.fuera_servicio ? `${num(k.fuera_servicio)} fuera de servicio` : ""].filter(Boolean).join(" · "),
+      barra: disp, cls: "" },
+    { ir: "s-taller", ic: "ti-tool", lbl: "Órdenes de trabajo abiertas", num: num(k.ots),
+      sub: `${plural(k.trabajos_pendientes, "trabajo pendiente", "trabajos pendientes")}${k.urgentes ? ` · <span class="rojo">${plural(k.urgentes, "urgente", "urgentes")}</span>` : ""}`,
+      cls: k.urgentes ? "alerta" : "" },
+    { ir: "s-atencion", ic: "ti-message-report", lbl: "Reportes de choferes", num: num(k.reportes_nuevos),
+      sub: k.reportes_nuevos ? `pendientes de decisión${r.reportes.urgentes ? ` · <span class="rojo">${plural(r.reportes.urgentes, "urgente", "urgentes")}</span>` : ""}` : "sin reportes pendientes",
+      cls: r.reportes.urgentes ? "alerta" : "" },
+    { ir: "s-finanzas", ic: "ti-coin", lbl: `Gasto de ${p.mes_txt.split(" ")[0]}`, num: `<small>Gs.</small>${esc(corto(p.total))}`,
+      sub: `<span class="${p.variacion > 0 ? "rojo" : p.variacion < 0 ? "verde" : ""}">${esc(varTxt)}</span>`, cls: "" },
+  ];
+  document.getElementById("gTiles").innerHTML = tiles.map(t => `
+    <a class="g-tile ${t.cls}" href="#${t.ir}">
+      <div class="g-tile-lbl"><i class="ti ${t.ic}"></i>${esc(t.lbl)}</div>
+      <div class="g-tile-num">${t.num}</div>
+      <div class="g-tile-sub">${t.sub}</div>
+      ${t.barra !== null && t.barra !== undefined ? `<div class="g-barrita"><i style="width:${t.barra}%"></i></div>` : ""}
+    </a>`).join("");
+}
+
+// ─── Requiere atención ─────────────────────────────────────────────────────
+const IC_AREA = { "Tráfico": "ti-route", "Taller": "ti-tool", "Turismo": "ti-map-2", "Administración": "ti-file-certificate",
+  "Tesorería": "ti-building-bank", "Corporativos": "ti-building-factory-2" };
+
+function claveAten(x) { return x.area + "|" + String(x.titulo).replace(/^[\d.\sGs]+/, ""); }
+
+function pintarAtencion() {
+  const a = G.d.resumen.atencion, cont = document.getElementById("gAtencion");
+  cont.classList.remove("g-cargando");
+  document.getElementById("gAtenSub").textContent = a.length ? "Ordenado por prioridad, con el área responsable" : "";
+  if (!a.length) {
+    cont.innerHTML = `<div class="g-aten-ok"><i class="ti ti-circle-check"></i><div><b>No hay situaciones que requieran atención en este momento.</b>
+      <span>Salidas con coche asignado, taller sin urgencias, reportes de choferes al día y documentación vigente.</span></div></div>`;
+    return;
+  }
+  cont.innerHTML = `<div class="g-aten-lista">${a.map((x, i) => {
+    const abierto = !!G.abiertos[claveAten(x)];
+    return `<article class="g-aten-item ${x.nivel}">
+      <div class="g-aten-ic"><i class="ti ${IC_AREA[x.area] || "ti-alert-circle"}"></i></div>
+      <div class="g-aten-cuerpo">
+        <div class="g-aten-cab"><span class="g-area">${esc(x.area)}</span>${x.nivel === "alta" ? `<span class="g-prio">Prioritario</span>` : ""}</div>
+        <h3>${esc(x.titulo)}</h3>
+        ${x.detalle ? `<p>${esc(x.detalle)}</p>` : ""}
+        ${x.lista.length ? `
+          <button type="button" class="g-mas" onclick="gAbrir(${i})" aria-expanded="${abierto}">
+            <i class="ti ${abierto ? "ti-chevron-up" : "ti-chevron-down"}"></i>${abierto ? "Ocultar detalle" : `Ver detalle (${x.lista.length})`}</button>
+          ${abierto ? `<ul class="g-aten-det">${x.lista.map(l => `<li><b>${esc(l.t)}</b><span>${esc(l.s)}</span></li>`).join("")}</ul>` : ""}` : ""}
+      </div>
+    </article>`;
+  }).join("")}</div>`;
+}
+function gAbrir(i) {
+  const x = G.d.resumen.atencion[i];
+  if (!x) return;
+  const k = claveAten(x);
+  G.abiertos[k] = !G.abiertos[k];
+  pintarAtencion();
+}
+
+// ─── Taller ────────────────────────────────────────────────────────────────
+function pintarTaller() {
+  const t = G.d.resumen.taller, rp = G.d.resumen.reportes, cont = document.getElementById("gTaller");
+  cont.classList.remove("g-cargando");
+  const mini = [
+    ["Órdenes abiertas", num(t.ots), ""],
+    ["Trabajos pendientes", num(t.pendientes), ""],
+    ["Urgentes", num(t.urgentes), t.urgentes ? "rojo" : ""],
+    ["Atrasados", num(t.atrasados), t.atrasados ? "ambar" : ""],
+  ].map(([l, n, c]) => `<div class="g-mini ${c}"><span>${l}</span><b>${n}</b></div>`).join("");
+  const lista = G.todasOts ? t.lista : t.lista.slice(0, 6);
+  const filas = lista.map(o => {
+    const pills = [];
+    if (o.salida) pills.push(`<span class="g-pill rojo"><i class="ti ti-clock-exclamation"></i> Sale ${esc(o.salida.cuando)}</span>`);
+    if (o.urgentes) pills.push(`<span class="g-pill rojo">${plural(o.urgentes, "urgente", "urgentes")}</span>`);
+    if (o.atrasados) pills.push(`<span class="g-pill ambar">${plural(o.atrasados, "atrasado", "atrasados")}${o.motivo ? ` · ${esc(o.motivo)}` : ""}</span>`);
+    if (o.compras) pills.push(`<span class="g-pill gris">${esc(o.compras)}</span>`);
+    if (o.espera_fondos) pills.push(`<span class="g-pill ambar">Pendiente de fondos</span>`);
+    const pct = o.total ? Math.round(o.hechos * 100 / o.total) : 0;
+    return `<li class="g-ot ${o.salida ? "sale" : ""}">
+      <div class="g-ot-coche"><small>Coche</small><b>${esc(o.coche)}</b></div>
+      <div class="g-ot-cuerpo">
+        <div class="g-ot-cab"><span>${o.dias ? `Abierta hace ${plural(o.dias, "día", "días")}` : "Abierta hoy"}</span>
+          <span class="g-ot-avance">${num(o.hechos)} de ${plural(o.total, "trabajo", "trabajos")} completados</span></div>
+        <div class="g-barrita"><i style="width:${pct}%"></i></div>
+        ${pills.length ? `<div class="g-pills g-pills-izq">${pills.join("")}</div>` : ""}
+        ${o.salida ? `<div class="g-ot-sal"><i class="ti ti-route"></i>${esc(o.salida.detalle)} · ${plural(o.pendientes, "trabajo pendiente", "trabajos pendientes")}</div>` : ""}
+      </div>
+    </li>`;
+  }).join("");
+  const filasMot = t.motivos.concat(t.sin_motivo ? [{ motivo: "Sin motivo registrado", n: t.sin_motivo, sin: true }] : []);
+  const motivos = filasMot.length ? `
+    <div class="g-bloque">
+      <div class="g-bloque-cab"><h3>Motivos de los trabajos atrasados</h3></div>
+      <div class="g-motivos">${filasMot.map(m => {
+        const w = t.atrasados ? Math.max(4, m.n * 100 / t.atrasados) : 0;
+        return `<div class="g-motivo ${m.sin ? "sin" : ""}"><span>${esc(m.motivo)}</span><div class="g-cat-barra"><i style="width:${w.toFixed(1)}%"></i></div><b>${num(m.n)}</b></div>`;
+      }).join("")}</div>
+    </div>` : "";
+  const reportes = `<div class="g-bloque"><div class="g-linea-info"><i class="ti ti-message-report"></i><div class="g-linea-txt">${rp.nuevos
+    ? `<span><b>${plural(rp.nuevos, "reporte de chofer pendiente", "reportes de choferes pendientes")}</b> de decisión${rp.urgentes ? ` · <span class="g-pill rojo">${plural(rp.urgentes, "urgente", "urgentes")}</span>` : ""}${rp.dias_max ? ` · el más antiguo, de hace ${plural(rp.dias_max, "día", "días")}` : ""}</span>`
+    : "<span>No hay reportes de choferes pendientes de decisión.</span>"}</div></div></div>`;
+  cont.innerHTML = `
+    <div class="g-minis">${mini}</div>
+    <div class="g-bloque">
+      <div class="g-bloque-cab"><h3>Órdenes abiertas${t.con_salida ? ` · <span class="g-rojo-txt">${plural(t.con_salida, "coche con salida próxima", "coches con salida próxima")}</span>` : ""}</h3></div>
+      ${t.lista.length ? `<ul class="g-lista g-ots">${filas}</ul>
+        ${t.lista.length > 6 ? `<button type="button" class="g-mas" onclick="G.todasOts=!G.todasOts;pintarTaller()">${G.todasOts ? `<i class="ti ti-chevron-up"></i> Ver menos` : `<i class="ti ti-list"></i> Ver las ${num(t.lista.length)} órdenes`}</button>` : ""}`
+        : `<div class="g-vacio"><i class="ti ti-circle-check"></i>No hay órdenes de trabajo abiertas</div>`}
+    </div>
+    ${motivos}
+    ${reportes}`;
+}
+
+// ─── Indicadores del mes ───────────────────────────────────────────────────
+function valorInd(i, v) {
+  if (v === null || v === undefined) return "—";
+  if (i.clave === "dias_cierre") return (Math.round(v * 10) / 10).toLocaleString("es-PY");
+  return i.unidad === "L" ? corto(v) : num(v);
+}
+function pintarIndicadores() {
+  const d = G.d.indicadores, cont = document.getElementById("gIndicadores");
+  cont.classList.remove("g-cargando");
+  document.getElementById("gIndTit").textContent = "Indicadores de " + d.mes_txt.split(" ")[0];
+  const fin = d.hasta.slice(8, 10).replace(/^0/, "");
+  const grupos = [];
+  d.indicadores.forEach(i => { let g = grupos.find(x => x.n === i.grupo); if (!g) grupos.push(g = { n: i.grupo, l: [] }); g.l.push(i); });
+  cont.innerHTML = `<p class="g-ind-intro">${d.es_actual ? `Del 1 al ${fin} de ${esc(d.mes_txt.split(" ")[0])}, comparado con el mismo período de ${esc(d.mes_ant_txt)}.`
+    : `${esc(cap(d.mes_txt))} completo, comparado con ${esc(d.mes_ant_txt)}.`}</p>
+    ${grupos.map(g => `<div class="g-ind-grupo"><h3>${esc(g.n)}</h3><div class="g-ind-grid">${g.l.map(i => {
+      let delta = `<span class="g-delta neutro">sin comparación</span>`;
+      if (i.valor !== null && i.anterior !== null && i.anterior !== undefined && i.anterior > 0) {
+        const v = Math.round((i.valor - i.anterior) * 100 / i.anterior);
+        const bueno = i.mejor === "sube" ? v > 0 : i.mejor === "baja" ? v < 0 : null;
+        const cls = v === 0 || bueno === null ? "neutro" : bueno ? "bien" : "mal";
+        delta = `<span class="g-delta ${cls}">${v === 0 ? "sin variación" : `${v > 0 ? "▲" : "▼"} ${Math.abs(v)} %`}</span>`;
+      } else if (i.valor && !i.anterior) {
+        delta = `<span class="g-delta neutro">sin registros previos</span>`;
+      }
+      return `<div class="g-ind">
+        <span class="g-ind-nom">${esc(i.nombre)}</span>
+        <b class="g-ind-num">${valorInd(i, i.valor)}${i.unidad && i.valor !== null ? `<small> ${esc(i.unidad)}</small>` : ""}</b>
+        <div class="g-ind-pie">${delta}<span>${esc(cap(d.mes_ant_txt))}: ${valorInd(i, i.anterior)}</span></div>
+      </div>`;
+    }).join("")}</div></div>`).join("")}`;
 }
 
 // ─── Operación del día ─────────────────────────────────────────────────────
@@ -120,9 +299,9 @@ function pintarOperacion() {
 function htmlOperacion(op) {
   const t = op.trafico, tu = op.turismo, fl = op.flota;
   const pct = t.total ? Math.round(t.salieron * 100 / t.total) : 0;
-  const subSalidas = !t.existe ? "sin tráfico cargado"
-    : op.es_hoy ? `${num(t.salieron)} salieron · ${num(t.por_salir)} por salir`
-      : (op.fecha < G.d.hoy ? `${plural(t.coches, "coche", "coches")} en ruta` : "programadas");
+  const subSalidas = !t.existe ? "tráfico sin cargar"
+    : op.es_hoy ? `${num(t.salieron)} cumplidas · ${num(t.por_salir)} pendientes`
+      : (op.fecha < G.d.hoy ? `${plural(t.coches, "coche", "coches")} en servicio` : "programadas");
   const tuSub = [];
   if (tu.completados) tuSub.push(`${num(tu.completados)} ${tu.completados === 1 ? "cumplido" : "cumplidos"}`);
   if (tu.sin_asignar) tuSub.push(`${num(tu.sin_asignar)} sin asignar`);
@@ -137,20 +316,20 @@ function htmlOperacion(op) {
         <div class="g-kpi-lbl"><i class="ti ti-bus"></i> Salidas</div>
         <div class="g-kpi-num">${num(t.total)}</div>
         <div class="g-kpi-sub">${subSalidas}</div>
-        ${op.es_hoy && t.total ? `<div class="g-barrita" title="${pct}% del día ya salió"><i style="width:${pct}%"></i></div>` : ""}
+        ${op.es_hoy && t.total ? `<div class="g-barrita" title="${pct} % de las salidas del día cumplió su horario"><i style="width:${pct}%"></i></div>` : ""}
       </div>
       <button type="button" class="g-kpi ${t.sin_coche ? "g-rojo" : t.total ? "g-verde" : ""}" onclick="gSoloSin()" ${t.sin_coche ? "" : "disabled"}
-        title="${t.sin_coche ? "Ver cuáles son" : ""}">
+        title="${t.sin_coche ? "Ver el detalle" : ""}">
         <div class="g-kpi-lbl"><i class="ti ${t.sin_coche ? "ti-alert-triangle" : "ti-circle-check"}"></i> Sin coche</div>
         <div class="g-kpi-num">${num(t.sin_coche)}</div>
-        <div class="g-kpi-sub">${t.sin_coche ? (G.soloSin ? "mostrando cuáles son" : "tocá para ver cuáles") : (t.total ? "todas tienen coche" : "—")}</div>
+        <div class="g-kpi-sub">${t.sin_coche ? (G.soloSin ? "detalle en pantalla" : "seleccione para ver el detalle") : (t.total ? "todas con coche asignado" : "—")}</div>
       </button>
       <div class="g-kpi">
         <div class="g-kpi-lbl"><i class="ti ti-map-2"></i> Turismo</div>
         <div class="g-kpi-num">${num(tu.total)}</div>
         <div class="g-kpi-sub">${tuSub.join(" · ") || (tu.total ? "agendados" : "sin servicios")}</div>
       </div>
-      <button type="button" class="g-kpi" onclick="gVerParados()" title="${G.parados ? "Ocultar" : "Ver"} los coches que no están disponibles">
+      <button type="button" class="g-kpi" onclick="gVerParados()" title="${G.parados ? "Ocultar" : "Ver"} los coches no disponibles">
         <div class="g-kpi-lbl"><i class="ti ti-tool"></i> Flota disponible</div>
         <div class="g-kpi-num">${num(fl.disponibles)}<small>/${num(fl.activos)}</small></div>
         <div class="g-kpi-sub">${flSub.join(" · ")}</div>
@@ -168,7 +347,7 @@ function htmlOperacion(op) {
 
 function htmlParados(fl) {
   if (!fl.parados.length) {
-    return `<div class="g-parados"><span class="g-parado">Están todos disponibles</span></div>`;
+    return `<div class="g-parados"><span class="g-parado">Toda la flota está disponible</span></div>`;
   }
   return `<div class="g-parados">${fl.parados.map(p => `
     <span class="g-parado ${p.tipo}" title="${esc(p.motivo)} desde el ${esc(p.desde.split("-").reverse().join("/"))}">
@@ -206,9 +385,9 @@ function htmlFranja(op) {
   return `
     <div class="g-bloque">
       <div class="g-bloque-cab">
-        <h3>Las salidas a lo largo del día</h3>
+        <h3>Distribución horaria de las salidas</h3>
         <div class="g-leyenda">
-          ${op.es_hoy ? `<span><i class="g-pt salio"></i> Ya salió</span><span><i class="g-pt por_salir"></i> Por salir</span>`
+          ${op.es_hoy ? `<span><i class="g-pt salio"></i> Horario cumplido</span><span><i class="g-pt por_salir"></i> Pendiente</span>`
             : `<span><i class="g-pt ${op.fecha < G.d.hoy ? "salio" : "programada"}"></i> Salida</span>`}
           <span><i class="g-pt sin"></i> Sin coche</span>
         </div>
@@ -239,7 +418,7 @@ function htmlSalidas(op) {
   const t = op.trafico;
   if (!t.existe || !t.total) {
     return `<div class="g-bloque-cab"><h3>Salidas</h3></div>
-      <div class="g-vacio"><i class="ti ti-calendar-off"></i>${op.es_hoy ? "Todavía no se cargó el tráfico de hoy" : "No hay tráfico cargado ese día"}</div>`;
+      <div class="g-vacio"><i class="ti ti-calendar-off"></i>${op.es_hoy ? "El tráfico del día aún no fue cargado" : "No hay tráfico cargado para esa fecha"}</div>`;
   }
   let lista, titulo;
   if (G.soloSin) {
@@ -257,7 +436,7 @@ function htmlSalidas(op) {
   }
   const cuerpo = lista.length
     ? `<ul class="g-lista">${lista.map(filaSalida).join("")}</ul>`
-    : `<div class="g-vacio"><i class="ti ti-circle-check"></i>Ya salieron todas las salidas del día</div>`;
+    : `<div class="g-vacio"><i class="ti ti-circle-check"></i>Todas las salidas del día cumplieron su horario</div>`;
   const boton = G.soloSin
     ? `<button type="button" class="g-mas" onclick="gSoloSin()"><i class="ti ti-arrow-back-up"></i> Volver a las próximas</button>`
     : `<button type="button" class="g-mas" onclick="gVerTodas()">${G.todas ? `<i class="ti ti-chevron-up"></i> Ver menos` : `<i class="ti ti-list"></i> Ver las ${num(t.total)} salidas`}</button>`;
@@ -294,7 +473,7 @@ function htmlTurismo(op) {
   const filas = tu.servicios.map(s => filaTurismo(s, false)).concat(tu.en_viaje.map(s => filaTurismo(s, true)));
   return `<div class="g-bloque-cab"><h3>Turismo</h3></div>` + (filas.length
     ? `<ul class="g-lista">${filas.join("")}</ul>`
-    : `<div class="g-vacio"><i class="ti ti-beach"></i>No hay servicios de turismo ese día</div>`);
+    : `<div class="g-vacio"><i class="ti ti-beach"></i>No hay servicios de turismo para esa fecha</div>`);
 }
 
 // Buenos Aires (el tráfico internacional) aparte: con la lista de próximas
@@ -304,7 +483,7 @@ function htmlInternacional(op) {
   const sal = (t.salidas || []).filter(s => s.tipo === "internacional");
   const cargado = (t.planillas || []).some(p => p.tipo === "internacional");
   const prox = op.internacional_proximo;
-  const cuando = op.es_hoy ? "hoy" : "ese día";
+  const cuando = op.es_hoy ? "hoy" : "en esa fecha";
   let cuerpo;
   if (sal.length) {
     const ida = sal.filter(s => s.lado !== "regreso").length, vuelta = sal.length - ida;
@@ -313,7 +492,7 @@ function htmlInternacional(op) {
       <ul class="g-lista">${sal.map(s => filaSalida(s, true)).join("")}</ul>`;
   } else {
     const msg = !cargado
-      ? `El tráfico internacional de ${cuando} no está cargado.`
+      ? `El tráfico internacional ${op.es_hoy ? "del día" : "de esa fecha"} no fue cargado.`
       : `${cap(cuando)} no hay salidas a Buenos Aires.`;
     cuerpo = `<div class="g-int-vacio"><i class="ti ${cargado ? "ti-calendar-off" : "ti-alert-circle"}"></i><span>${msg}${!cargado ? " Se carga en Tráfico → Internacional." : ""}</span></div>`;
     if (prox) cuerpo += `<p class="g-int-res">Próximas: <b>${esc(cap(prox.fecha_larga))}</b> · ${plural(prox.salidas.length, "salida", "salidas")}</p>
@@ -325,10 +504,10 @@ function htmlInternacional(op) {
 function htmlCorporativos(op) {
   const co = op.corporativos;
   const det = co.servicios || co.suspendidos
-    ? `<span><b>${plural(co.servicios, "servicio", "servicios")}</b> de corporativos reportados por los choferes` +
+    ? `<span><b>${plural(co.servicios, "servicio corporativo", "servicios corporativos")}</b> reportados por los choferes` +
       (co.suspendidos ? ` · <span class="g-pill ambar">${plural(co.suspendidos, "suspendido", "suspendidos")}</span>` : "") + `</span>` +
       co.clientes.map(c => `<span class="g-pill gris">${esc(c.cliente)} ${num(c.servicios)}</span>`).join("")
-    : `<span>${op.es_hoy ? "Los choferes de corporativos todavía no reportaron servicios de hoy." : "No hay servicios de corporativos reportados ese día."}</span>`;
+    : `<span>${op.es_hoy ? "Aún no hay servicios corporativos reportados para hoy." : "No hay servicios corporativos reportados para esa fecha."}</span>`;
   return `<div class="g-bloque"><div class="g-linea-info"><i class="ti ti-building-factory-2"></i><div class="g-linea-txt">${det}</div></div></div>`;
 }
 
@@ -339,8 +518,10 @@ function pintarPlata() {
   const p = G.d.plata;
   const actual = p.mes_actual_param;
   const anterior = isoMas(actual + "-01", -1).slice(0, 7);
-  document.getElementById("gMeses").innerHTML = [[actual, "Este mes"], [anterior, "Mes pasado"]]
+  const seg = [[actual, "Mes actual"], [anterior, "Mes anterior"]]
     .map(([m, txt]) => `<button type="button" class="${p.mes === m ? "g-activo" : ""}" onclick="gMes('${m}')">${txt}</button>`).join("");
+  document.getElementById("gMeses").innerHTML = seg;
+  document.getElementById("gMeses2").innerHTML = seg;
   document.getElementById("gPlataTit").textContent = cap(p.mes_txt);
   const cont = document.getElementById("gPlata");
   cont.classList.remove("g-cargando");
@@ -351,8 +532,8 @@ function pintarPlata() {
 function deltaTxt(monto, ant) {
   if (!ant) return "";
   const v = Math.round((monto - ant) * 100 / ant);
-  if (v === 0) return `<span class="g-delta">igual</span>`;
-  return `<span class="g-delta ${v > 0 ? "sube" : "baja"}">${v > 0 ? "▲" : "▼"} ${Math.abs(v)} % ${v > 0 ? "más" : "menos"}</span>`;
+  if (v === 0) return `<span class="g-delta">sin variación</span>`;
+  return `<span class="g-delta ${v > 0 ? "sube" : "baja"}">${v > 0 ? "▲" : "▼"} ${Math.abs(v)} %</span>`;
 }
 
 function detalleCat(c, p) {
@@ -370,16 +551,16 @@ function detalleCat(c, p) {
 }
 
 function htmlPlata(p) {
-  const comparaCon = p.es_actual ? `a esta altura de ${p.mes_ant_txt}` : `en ${p.mes_ant_txt}`;
+  const comparaCon = p.es_actual ? `el mismo período de ${p.mes_ant_txt}` : p.mes_ant_txt;
   let variacion;
   if (p.variacion === null || p.variacion === undefined) {
     variacion = `<span class="g-sub">Sin gastos registrados en ${esc(p.mes_ant_txt)} para comparar</span>`;
   } else if (p.variacion === 0) {
-    variacion = `<span class="g-pill gris">Igual</span><span>que ${esc(comparaCon)} (${esc(gsCorto(p.total_ant))})</span>`;
+    variacion = `<span class="g-pill gris">Sin variación</span><span>respecto de ${esc(comparaCon)} (${esc(gsCorto(p.total_ant))})</span>`;
   } else {
     const sube = p.variacion > 0;
-    variacion = `<span class="g-pill ${sube ? "rojo" : "verde"}">${sube ? "▲" : "▼"} ${Math.abs(p.variacion)} % ${sube ? "más" : "menos"}</span>
-      <span>que ${esc(comparaCon)} (${esc(gsCorto(p.total_ant))})</span>`;
+    variacion = `<span class="g-pill ${sube ? "rojo" : "verde"}">${sube ? "▲" : "▼"} ${Math.abs(p.variacion)} %</span>
+      <span>respecto de ${esc(comparaCon)} (${esc(gsCorto(p.total_ant))})</span>`;
   }
   const comb = p.categorias.find(c => c.clave === "combustible");
   const sinPrecio = comb && comb.monto === 0 && comb.info && comb.info.litros > 0;
@@ -394,22 +575,22 @@ function htmlPlata(p) {
       </div>
       <div class="g-cat-barra"><i style="width:${share.toFixed(1)}%;background:${COLOR_CAT[c.clave]}"></i></div>
       <div class="g-cat-pie"><span>${esc(detalleCat(c, p))}</span>
-        <span>${d ? `${d} que ${esc(p.mes_ant_txt)}` : ""}</span></div>
+        <span>${d ? `${d} respecto de ${esc(p.mes_ant_txt)}` : ""}</span></div>
     </div>`;
   }).join("");
   const e = p.espera_fondos;
   const espera = e.items
-    ? `<div class="g-espera"><i class="ti ti-hourglass-high"></i><div><b>${esc(gs(e.monto))}</b> esperando fondos de tesorería
-        · ${plural(e.items, "trabajo o repuesto", "trabajos y repuestos")}${e.dias_max ? `, el más viejo hace ${plural(e.dias_max, "día", "días")}` : ""}.
-        <div style="margin-top:2px">No está sumado en el gasto del mes porque todavía no se pagó.</div></div></div>`
-    : `<div class="g-espera ok"><i class="ti ti-circle-check"></i><div>No hay trabajos ni repuestos esperando fondos de tesorería.</div></div>`;
+    ? `<div class="g-espera"><i class="ti ti-hourglass-high"></i><div><b>${esc(gs(e.monto))}</b> pendientes de fondos de tesorería
+        · ${plural(e.items, "trabajo o repuesto", "trabajos y repuestos")}${e.dias_max ? `; el más antiguo, desde hace ${plural(e.dias_max, "día", "días")}` : ""}.
+        <div style="margin-top:2px">No se incluye en el gasto del mes por estar pendiente de pago.</div></div></div>`
+    : `<div class="g-espera ok"><i class="ti ti-circle-check"></i><div>No hay trabajos ni repuestos pendientes de fondos de tesorería.</div></div>`;
   const notas = [];
   if (comb && comb.info && comb.info.estimadas && comb.info.precio) {
     notas.push(`Combustible: ${plural(comb.info.estimadas, "carga sin precio se valuó", "cargas sin precio se valuaron")} al último precio cargado (${gs(comb.info.precio)} el litro).`);
   }
-  if (sinPrecio) notas.push("Combustible: no hay ninguna carga con precio, por eso no se puede pasar a guaraníes. Se muestran los litros.");
+  if (sinPrecio) notas.push("Combustible: no hay cargas con precio registrado, por lo que no es posible expresarlo en guaraníes. Se informan los litros.");
   return `
-    <div class="g-total-lbl">${p.es_actual ? `Gastado del 1 al ${num(p.hasta_dia)} de ${esc(p.mes_txt.split(" ")[0])}` : `Gastado en ${esc(p.mes_txt)}`}</div>
+    <div class="g-total-lbl">${p.es_actual ? `Gasto del 1 al ${num(p.hasta_dia)} de ${esc(p.mes_txt.split(" ")[0])}` : `Gasto de ${esc(p.mes_txt)}`}</div>
     <div class="g-total"><small>Gs.</small>${num(p.total)}</div>
     <div class="g-var">${variacion}</div>
     <div class="g-graf">
@@ -516,7 +697,7 @@ function tipSalida(btn) {
   if (!s) return;
   const r = btn.getBoundingClientRect();
   const tramo = s.origen && s.llega ? `${s.origen} → ${s.llega}` : s.destino;
-  const estado = s.estado === "salio" ? "ya salió" : s.estado === "por_salir" ? "por salir" : "programada";
+  const estado = s.estado === "salio" ? "horario cumplido" : s.estado === "por_salir" ? "pendiente" : "programada";
   mostrarTip(`<b>${esc(s.hora)}</b> · ${esc(s.corredor || s.destino)}<br>
     <span class="g-tip-sub">${esc(tramo)} · ${esc(estado)}</span><br>
     ${s.sin_coche ? `<span style="color:#FFB3BE">${s.a_confirmar ? "Coche a confirmar" : "Sin coche asignado"}</span>` : `Coche ${esc(s.coche)}`}`,
@@ -541,6 +722,44 @@ document.addEventListener("click", ev => {
   const b = ev.target.closest && ev.target.closest(".g-dot");
   if (b) { tipSalida(b); setTimeout(ocultarTip, 2500); }
 });
+
+// ─── Navegación por secciones ───────────────────────────────────────────────
+(function navegacion() {
+  const nav = document.getElementById("gNav");
+  const links = [...nav.querySelectorAll("a")];
+  const suave = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
+  function irA(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const y = id === "s-resumen" ? 0 : el.getBoundingClientRect().top + window.scrollY - nav.offsetHeight - 12;
+    window.scrollTo({ top: y, behavior: suave() });
+  }
+  document.addEventListener("click", ev => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#s-"]');
+    if (!a) return;
+    ev.preventDefault();
+    irA(a.getAttribute("href").slice(1));
+  });
+  const marcar = () => {
+    const tope = nav.offsetHeight + 40;
+    let actual = links[0];
+    for (const a of links) {
+      const el = document.getElementById(a.getAttribute("href").slice(1));
+      if (el && el.getBoundingClientRect().top - tope <= 0) actual = a;
+    }
+    if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) actual = links[links.length - 1];
+    links.forEach(a => a.classList.toggle("g-activo", a === actual));
+    const caja = nav.getBoundingClientRect(), r = actual.getBoundingClientRect();
+    if (r.left < caja.left || r.right > caja.right) {
+      const cont = nav.querySelector(".g-nav-in");
+      cont.scrollTo({ left: cont.scrollLeft + (r.left - caja.left) - (caja.width - r.width) / 2, behavior: "auto" });
+    }
+    nav.classList.toggle("g-pegado", nav.getBoundingClientRect().top <= 0.5);
+  };
+  let t = null;
+  window.addEventListener("scroll", () => { if (!t) t = requestAnimationFrame(() => { t = null; marcar(); }); }, { passive: true });
+  window.addEventListener("resize", marcar);
+})();
 
 // ─── Arranque y refresco ───────────────────────────────────────────────────
 let _redim = null;
