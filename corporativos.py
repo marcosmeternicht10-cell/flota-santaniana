@@ -4938,16 +4938,23 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
 def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
     """Planilla de liquidación para Recursos Humanos, SEPARADA POR CHOFER.
 
-    Cada chofer ocupa su propia hoja: arriba lo que hay que pagarle bien
+    Cada chofer ocupa UNA SOLA hoja: arriba lo que hay que pagarle bien
     grande, después el detalle de los servicios que lo justifican, y al pie un
     espacio para firmar. Al final, una hoja resumen con el total de todos.
+
+    Para que la hoja no se parta, el diseño se ajusta a la cantidad de
+    servicios: con pocos sale con el formato amplio; si no entra, pasa a un
+    formato compacto; y con muchos (un mes entero, por ejemplo) el detalle se
+    reparte en dos columnas. Como último recurso se reduce la escala lo justo
+    para que la firma quede en la misma hoja.
     """
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib import colors
     from reportlab.lib.units import mm
     from reportlab.platypus import (SimpleDocTemplate, Table, TableStyle,
-                                    Paragraph, Spacer, PageBreak)
+                                    Paragraph, Spacer, PageBreak, KeepInFrame)
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+    from reportlab.pdfbase.pdfmetrics import stringWidth
     import io
 
     buf = io.BytesIO()
@@ -5004,22 +5011,104 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
     choferes = sorted(por_chofer.keys())
     total_general = 0
 
-    for ci, nom in enumerate(choferes):
-        filas = sorted(por_chofer[nom], key=lambda x: x.get("fecha_servicio", ""))
-        l = liq_idx.get(nom, {})
-        total_general += l.get("total", 0)
+    ancho_util = doc.width - 12          # el marco de la hoja deja 6 pt por lado
+    alto_util = doc.height - 12
+    cortas = {"completado": "Completo", "entrante": "Entrante",
+              "saliente": "Saliente", "suspendido": "Suspendido"}
 
-        elems.append(Paragraph("Liquidación de Servicios Corporativos", st_tit))
+    def alto_de(flujo):
+        total = 0
+        for f in flujo:
+            _, h = f.wrap(ancho_util, alto_util)
+            total += h + f.getSpaceBefore() + f.getSpaceAfter()
+        return total
+
+    def recortar(texto, ancho_mm, tam):
+        """Recorta el texto con «…» para que no invada la columna de al lado."""
+        t = str(texto or "")
+        lim = ancho_mm * mm - 8                 # 4 pt de margen por lado
+        if stringWidth(t, "Helvetica", tam) <= lim:
+            return t
+        while t and stringWidth(t + "…", "Helvetica", tam) > lim:
+            t = t[:-1]
+        return t.rstrip() + "…"
+
+    def tabla_servicios(filas, modo, anchos_mm):
+        """Detalle de los servicios. En dos columnas se omite la columna de
+        pasajeros y el horario va junto, para que cada mitad entre a lo ancho."""
+        tam = 7.2 if modo == "dos_columnas" else 7.5
+        if modo == "dos_columnas":
+            data = [["Fecha", "Cliente", "Tramo", "Bus", "Horario", "Estado", "Monto Gs."]]
+            for r in filas:
+                f = r.get("fecha_servicio", "") or ""
+                data.append([
+                    f"{f[8:10]}/{f[5:7]}" if len(f) >= 10 else f,
+                    recortar(r.get("cliente", ""), anchos_mm[1], tam),
+                    recortar(r.get("tramo", ""), anchos_mm[2], tam),
+                    str(r.get("bus_interno", "") or ""),
+                    f"{r.get('hora_inicio', '') or ''}-{r.get('hora_fin', '') or ''}".strip("-"),
+                    cortas.get(r.get("estado", ""), r.get("estado", "")),
+                    gs(r.get("monto")),
+                ])
+            col_estado, col_monto = 5, 6
+        else:
+            data = [["Fecha", "Cliente", "Tramo", "Bus", "Inicio", "Fin",
+                     "Pas.", "Estado", "Monto Gs."]]
+            for r in filas:
+                data.append([
+                    r.get("fecha_servicio", ""), recortar(r.get("cliente", ""), anchos_mm[1], tam),
+                    recortar(r.get("tramo", ""), anchos_mm[2], tam), str(r.get("bus_interno", "")),
+                    r.get("hora_inicio", ""), r.get("hora_fin", ""),
+                    str(r.get("pasajeros") or 0),
+                    etiqueta.get(r.get("estado", ""), r.get("estado", "")),
+                    gs(r.get("monto")),
+                ])
+            col_estado, col_monto = 7, 8
+        pad = 4 if modo == "normal" else 2.2
+        t = Table(data, repeatRows=1, colWidths=[w * mm for w in anchos_mm])
+        estilo = [
+            ("BACKGROUND", (0, 0), (-1, 0), AZUL),
+            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+            ("FONTSIZE", (0, 0), (-1, 0), 8 if modo == "normal" else 7.5),
+            ("FONTSIZE", (0, 1), (-1, -1), tam),
+            ("LEADING", (0, 0), (-1, -1), 9),
+            ("ALIGN", (3, 0), (-1, -1), "CENTER"),
+            ("ALIGN", (col_monto, 0), (col_monto, -1), "RIGHT"),
+            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#DDDDDD")),
+            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, SUAVE]),
+            ("TOPPADDING", (0, 0), (-1, -1), pad),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
+            ("LEFTPADDING", (0, 0), (-1, -1), 4),
+            ("RIGHTPADDING", (0, 0), (-1, -1), 4),
+        ]
+        for i, r in enumerate(filas, start=1):
+            if r.get("estado") == "suspendido":
+                estilo.append(("TEXTCOLOR", (col_estado, i), (col_estado, i), ROJO))
+                estilo.append(("FONTNAME", (col_estado, i), (col_estado, i), "Helvetica-Bold"))
+        t.setStyle(TableStyle(estilo))
+        return t
+
+    def hoja_chofer(nom, filas, l, modo):
+        """Todo lo de un chofer, armado para una hoja. modo: normal,
+        compacto o dos_columnas."""
+        amplio = modo == "normal"
+        el = []
+        el.append(Paragraph("Liquidación de Servicios Corporativos", st_tit if amplio else ParagraphStyle(
+            "tc", parent=st_tit, fontSize=12.5, leading=15, spaceAfter=0)))
         if periodo:
-            elems.append(Paragraph(periodo, st_per))
+            el.append(Paragraph(periodo, st_per if amplio else ParagraphStyle(
+                "pc", parent=st_per, fontSize=8.5, spaceAfter=4)))
 
         # ── Cabecera: quién es y cuánto se le paga ──
         resumen = [[
-            Paragraph(nom, st_nom),
+            Paragraph(nom, st_nom if amplio else ParagraphStyle(
+                "nc", parent=st_nom, fontSize=14, leading=17)),
             Paragraph("<b>TOTAL A PAGAR</b>", ParagraphStyle(
                 "lb", parent=S["Normal"], fontSize=9, textColor=GRIS, alignment=2)),
             Paragraph(f"<b>Gs. {gs(l.get('total', 0))}</b>", ParagraphStyle(
-                "tt", parent=S["Normal"], fontSize=19, textColor=AZUL, alignment=2)),
+                "tt", parent=S["Normal"], fontSize=19 if amplio else 17,
+                leading=23 if amplio else 20, textColor=AZUL, alignment=2)),
         ]]
         th = Table(resumen, colWidths=[150*mm, 55*mm, 66*mm])
         th.setStyle(TableStyle([
@@ -5028,13 +5117,14 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
             ("BOX", (0, 0), (-1, -1), 0.7, AZUL),
             ("LEFTPADDING", (0, 0), (-1, -1), 12),
             ("RIGHTPADDING", (0, 0), (-1, -1), 12),
-            ("TOPPADDING", (0, 0), (-1, -1), 10),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 10),
+            ("TOPPADDING", (0, 0), (-1, -1), 10 if amplio else 6),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 10 if amplio else 6),
         ]))
-        elems.append(th)
+        el.append(th)
 
         # ── Cómo se compone ese total ──
-        elems.append(Paragraph("Cómo se compone", st_secc))
+        secc = st_secc if amplio else ParagraphStyle("scc", parent=st_secc, spaceBefore=4, spaceAfter=2)
+        el.append(Paragraph("Cómo se compone", secc))
         comp = [["Servicios", "Completos", "Medios", "Tramos Gs.",
                  "Semanas c/plus", "Plus Gs.", "TOTAL Gs."],
                 [str(l.get("servicios", 0)), str(l.get("completados", 0)),
@@ -5052,62 +5142,45 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
             ("ALIGN", (0, 0), (-1, -1), "CENTER"),
             ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#DDDDDD")),
             ("BACKGROUND", (-1, 1), (-1, 1), colors.HexColor("#EAF1F8")),
-            ("TOPPADDING", (0, 0), (-1, -1), 6),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+            ("TOPPADDING", (0, 0), (-1, -1), 6 if amplio else 3.5),
+            ("BOTTOMPADDING", (0, 0), (-1, -1), 6 if amplio else 3.5),
         ]))
-        elems.append(tc)
+        el.append(tc)
 
         # ── Detalle de los servicios ──
-        elems.append(Paragraph(f"Servicios del período ({len(filas)})", st_secc))
-        head = ["Fecha", "Cliente", "Tramo", "Bus", "Inicio", "Fin",
-                "Pas.", "Estado", "Monto Gs."]
-        data = [head]
-        for r in filas:
-            data.append([
-                r.get("fecha_servicio", ""), r.get("cliente", ""),
-                (r.get("tramo", "") or "")[:34], str(r.get("bus_interno", "")),
-                r.get("hora_inicio", ""), r.get("hora_fin", ""),
-                str(r.get("pasajeros") or 0),
-                etiqueta.get(r.get("estado", ""), r.get("estado", "")),
-                gs(r.get("monto")),
-            ])
-        t = Table(data, repeatRows=1,
-                  colWidths=[21*mm, 26*mm, 68*mm, 17*mm, 16*mm, 16*mm,
-                             14*mm, 24*mm, 26*mm])
-        estilo = [
-            ("BACKGROUND", (0, 0), (-1, 0), AZUL),
-            ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
-            ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
-            ("FONTSIZE", (0, 0), (-1, 0), 8),
-            ("FONTSIZE", (0, 1), (-1, -1), 7.5),
-            ("ALIGN", (3, 0), (-1, -1), "CENTER"),
-            ("ALIGN", (8, 0), (8, -1), "RIGHT"),
-            ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#DDDDDD")),
-            ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, SUAVE]),
-            ("TOPPADDING", (0, 0), (-1, -1), 4),
-            ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
-        ]
-        for i, r in enumerate(filas, start=1):
-            if r.get("estado") == "suspendido":
-                estilo.append(("TEXTCOLOR", (7, i), (7, i), ROJO))
-                estilo.append(("FONTNAME", (7, i), (7, i), "Helvetica-Bold"))
-        t.setStyle(TableStyle(estilo))
-        elems.append(t)
+        el.append(Paragraph(f"Servicios del período ({len(filas)})", secc))
+        if modo == "dos_columnas":
+            mitad = (len(filas) + 1) // 2
+            anchos = [11, 19, 39, 10, 20, 16, 16]           # 131 mm por columna
+            izq = tabla_servicios(filas[:mitad], modo, anchos)
+            der = tabla_servicios(filas[mitad:], modo, anchos) if filas[mitad:] else ""
+            par = Table([[izq, "", der]], colWidths=[131*mm, ancho_util - 262*mm, 131*mm])
+            par.setStyle(TableStyle([
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LEFTPADDING", (0, 0), (-1, -1), 0),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 0),
+                ("TOPPADDING", (0, 0), (-1, -1), 0),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 0),
+            ]))
+            el.append(par)
+        else:
+            el.append(tabla_servicios(filas, modo, [21, 26, 68, 17, 16, 16, 14, 24, 26]))
 
         # ── Suspendidos, con el motivo ──
         susp = [r for r in filas if r.get("estado") == "suspendido" and r.get("observacion")]
         if susp:
-            elems.append(Paragraph("Servicios suspendidos — motivos", st_secc))
+            el.append(Paragraph("Servicios suspendidos — motivos", secc))
             for r in susp:
-                elems.append(Paragraph(
+                el.append(Paragraph(
                     f"- {r.get('fecha_servicio','')} · {r.get('cliente','')} "
                     f"({r.get('tramo','')}): {r.get('observacion','')}", st_susp))
 
         # ── Firma ──
-        elems.append(Spacer(1, 14))
+        el.append(Spacer(1, 14 if amplio else 6))
         firma = [["", ""],
                  ["Firma del chofer", "Firma de Recursos Humanos"]]
-        tf = Table(firma, colWidths=[130*mm, 130*mm], rowHeights=[16*mm, 6*mm])
+        tf = Table(firma, colWidths=[130*mm, 130*mm],
+                   rowHeights=[16*mm if amplio else 12*mm, 6*mm])
         tf.setStyle(TableStyle([
             ("LINEABOVE", (0, 1), (0, 1), 0.6, colors.HexColor("#999999")),
             ("LINEABOVE", (1, 1), (1, 1), 0.6, colors.HexColor("#999999")),
@@ -5116,7 +5189,23 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
             ("TEXTCOLOR", (0, 1), (-1, 1), GRIS),
             ("TOPPADDING", (0, 1), (-1, 1), 3),
         ]))
-        elems.append(tf)
+        el.append(tf)
+        return el
+
+    for ci, nom in enumerate(choferes):
+        filas = sorted(por_chofer[nom], key=lambda x: x.get("fecha_servicio", ""))
+        l = liq_idx.get(nom, {})
+        total_general += l.get("total", 0)
+
+        # El formato más amplio que entre entero en la hoja. En compacto se
+        # acepta reducir un poco la escala; si haría falta reducir más, el
+        # detalle pasa a dos columnas, que se lee mejor que una letra diminuta.
+        hoja = hoja_chofer(nom, filas, l, "normal")
+        if alto_de(hoja) > alto_util:
+            hoja = hoja_chofer(nom, filas, l, "compacto")
+            if alto_util / alto_de(hoja) < 0.85 and len(filas) > 1:
+                hoja = hoja_chofer(nom, filas, l, "dos_columnas")
+        elems.append(KeepInFrame(0, 0, hoja, mode="shrink"))
 
         if ci < len(choferes) - 1:
             elems.append(PageBreak())
