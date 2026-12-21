@@ -2617,6 +2617,84 @@ def liquidar_semana(chofer_usuario, anio, semana_iso, admin=""):
     return True, f"Se liquidaron {n} servicio(s) de la semana.", n
 
 
+def liquidacion_general():
+    """Lo pendiente de pago de TODOS los choferes, agrupado por semana (de
+    lunes a domingo). Es lo que se usa para liquidar a todos juntos, ya que
+    cobran el mismo día. El plus se calcula igual que al liquidar de a uno."""
+    import datetime as _dt
+    conn = get_connection()
+    rows = conn.execute("""
+        SELECT chofer_usuario, chofer_nombre, fecha_servicio, estado, monto
+        FROM rendiciones_corp
+        WHERE COALESCE(liquidado,0)=0
+        ORDER BY fecha_servicio
+    """).fetchall()
+    conn.close()
+    cfg = config_plus()
+    semanas = {}
+    for r in rows:
+        sem = _semana_de(r["fecha_servicio"])
+        if not sem or not r["chofer_usuario"]:
+            continue
+        ch = semanas.setdefault(sem, {}).setdefault(r["chofer_usuario"], {
+            "usuario": r["chofer_usuario"], "nombre": r["chofer_nombre"] or r["chofer_usuario"],
+            "servicios": 0, "suspendidos": 0, "monto_tramos": 0.0, "nombre_plus": ""})
+        ch["servicios"] += 1
+        ch["monto_tramos"] += float(r["monto"] or 0)
+        if r["estado"] == "suspendido":
+            ch["suspendidos"] += 1
+        elif not ch["nombre_plus"]:
+            # El mismo nombre que toma liquidar_semana para el plus
+            ch["nombre_plus"] = r["chofer_nombre"] or ""
+    salida = []
+    for (anio, semana), por_chofer in sorted(semanas.items()):
+        lunes = _dt.date.fromisocalendar(anio, semana, 1)
+        domingo = _dt.date.fromisocalendar(anio, semana, 7)
+        choferes = []
+        for ch in por_chofer.values():
+            plus = monto_plus_de(ch["nombre_plus"], cfg) if ch["nombre_plus"] else 0
+            tramos = round(ch["monto_tramos"])
+            choferes.append({"usuario": ch["usuario"], "nombre": ch["nombre"],
+                             "servicios": ch["servicios"], "suspendidos": ch["suspendidos"],
+                             "monto_tramos": tramos, "plus": plus, "total": tramos + plus})
+        choferes.sort(key=lambda c: (c["nombre"] or "").upper())
+        salida.append({
+            "anio": anio, "semana_iso": semana,
+            "desde": lunes.isoformat(), "hasta": domingo.isoformat(),
+            "choferes": choferes,
+            "servicios": sum(c["servicios"] for c in choferes),
+            "total": sum(c["total"] for c in choferes),
+        })
+    return {"hoy": hoy(), "semanas": salida}
+
+
+def liquidar_lote(items, admin=""):
+    """Liquida de una sola vez varias semanas de varios choferes. Cada par
+    chofer–semana se procesa como una liquidación individual (mismo registro
+    del plus y misma forma de revertirla), de modo que si uno falla los demás
+    quedan liquidados igual y se informa cuál no se pudo."""
+    hechos, fallidos, servicios = [], [], 0
+    vistos = set()
+    for it in items:
+        chofer = str(it.get("chofer") or "").strip()
+        try:
+            anio, semana = int(it.get("anio")), int(it.get("semana_iso"))
+        except (TypeError, ValueError):
+            fallidos.append({"chofer": chofer, "msg": "Semana inválida."})
+            continue
+        if not chofer or (chofer, anio, semana) in vistos:
+            continue
+        vistos.add((chofer, anio, semana))
+        ok, msg, n = liquidar_semana(chofer, anio, semana, admin=admin)
+        if ok:
+            hechos.append({"chofer": chofer, "anio": anio, "semana_iso": semana, "servicios": n})
+            servicios += n
+        else:
+            fallidos.append({"chofer": chofer, "anio": anio, "semana_iso": semana, "msg": msg})
+    return {"hechos": hechos, "fallidos": fallidos, "servicios": servicios,
+            "choferes": len({h["chofer"] for h in hechos})}
+
+
 def revertir_liquidacion(chofer_usuario, anio, semana_iso):
     """Deshace una liquidación (por si se marcó por error): las rendiciones de
     esa semana vuelven a estar pendientes y reaparecen en el celular del chofer."""
@@ -3997,6 +4075,73 @@ def api_corp_liquidar():
     return jsonify({"ok": ok, "msg": msg, "liquidadas": n})
 
 
+@bp_corp.route("/api/corp/liquidacion_general", methods=["GET"])
+def api_corp_liquidacion_general():
+    """Lo pendiente de pago de todos los choferes, por semana."""
+    if _rol_efectivo() not in ("admin", "auditor", "operador_corp"):
+        return jsonify({"error": "Sin permiso"}), 403
+    return jsonify(liquidacion_general())
+
+
+@bp_corp.route("/api/corp/liquidar_lote", methods=["POST"])
+def api_corp_liquidar_lote():
+    """Liquida a varios choferes de una vez (cobran todos juntos)."""
+    if _rol_efectivo() not in ("admin", "operador_corp"):
+        return jsonify({"error": "Sin permiso"}), 403
+    items = (request.json or {}).get("items") or []
+    if not isinstance(items, list) or not items:
+        return jsonify({"ok": False, "msg": "No se seleccionó ningún chofer."}), 400
+    if len(items) > 2000:
+        return jsonify({"ok": False, "msg": "Demasiados elementos en una sola liquidación."}), 400
+    admin = session.get("nombre") or session.get("usuario", "")
+    res = liquidar_lote(items, admin=admin)
+    if res["hechos"]:
+        semanas = sorted({(h["anio"], h["semana_iso"]) for h in res["hechos"]})
+        txt_sem = ", ".join(f"{s}/{a}" for a, s in semanas)
+        auditar(f"Liquidación general: {res['choferes']} chofer(es), semana(s) {txt_sem}",
+                "Corporativos",
+                f"{res['servicios']} servicio(s). Choferes: "
+                + ", ".join(sorted({h['chofer'] for h in res['hechos']}))
+                + (f". Sin liquidar: {len(res['fallidos'])}" if res["fallidos"] else ""))
+    ok = bool(res["hechos"])
+    msg = (f"Se liquidaron {res['servicios']} servicio(s) de {res['choferes']} chofer(es)."
+           if ok else "No se liquidó ningún servicio.")
+    if res["fallidos"]:
+        msg += f" {len(res['fallidos'])} elemento(s) no se pudieron liquidar."
+    return jsonify({"ok": ok, "msg": msg, **res})
+
+
+@bp_corp.route("/api/corp/revertir_lote", methods=["POST"])
+def api_corp_revertir_lote():
+    """Deshace una liquidación general recién registrada (por si se confirmó
+    por error): cada chofer–semana vuelve a quedar pendiente."""
+    if _rol_efectivo() not in ("admin", "operador_corp"):
+        return jsonify({"error": "Sin permiso"}), 403
+    items = (request.json or {}).get("items") or []
+    if not isinstance(items, list) or not items or len(items) > 2000:
+        return jsonify({"ok": False, "msg": "No hay elementos para revertir."}), 400
+    vistos, revertidos, servicios = set(), [], 0
+    for it in items:
+        try:
+            clave = (str(it.get("chofer") or "").strip(), int(it.get("anio")), int(it.get("semana_iso")))
+        except (TypeError, ValueError):
+            continue
+        if not clave[0] or clave in vistos:
+            continue
+        vistos.add(clave)
+        ok, _msg, n = revertir_liquidacion(*clave)
+        if ok:
+            revertidos.append(clave)
+            servicios += n
+    if revertidos:
+        auditar(f"Revirtió una liquidación general: {len({c[0] for c in revertidos})} chofer(es)",
+                "Corporativos", f"{servicios} servicio(s) vuelven a quedar pendientes. Choferes: "
+                + ", ".join(sorted({c[0] for c in revertidos})))
+    return jsonify({"ok": bool(revertidos), "servicios": servicios,
+                    "msg": (f"Se revirtió la liquidación: {servicios} servicio(s) vuelven a quedar pendientes."
+                            if revertidos else "No había nada para revertir.")})
+
+
 @bp_corp.route("/api/corp/revertir_liquidacion", methods=["POST"])
 def api_corp_revertir():
     """Deshace una liquidación marcada por error."""
@@ -4064,6 +4209,19 @@ def api_corp_rendiciones_pdf():
     rends = obtener_rendiciones(chofer, desde, hasta, cliente)
     if request.args.get("pendientes") in ("1", "true", "si"):      # solo lo que falta pagarle
         rends = [r for r in rends if not r.get("liquidado")]
+    # Liquidación general: solo los choferes y las semanas seleccionados
+    if request.args.get("choferes"):
+        sel = {u.strip().lower() for u in request.args["choferes"].split(",") if u.strip()}
+        rends = [r for r in rends if (r.get("chofer_usuario") or "").lower() in sel]
+    if request.args.get("semanas"):
+        sems = set()
+        for x in request.args["semanas"].split(","):
+            try:
+                a, w = x.split("-")
+                sems.add((int(a), int(w)))
+            except ValueError:
+                pass
+        rends = [r for r in rends if _semana_de(r.get("fecha_servicio")) in sems]
     nombre = rends[0]["chofer_nombre"] if rends else (chofer or "Todos")
     if resumen:
         pdf_bytes = generar_pdf_resumen_liquidacion(rends, desde, hasta)

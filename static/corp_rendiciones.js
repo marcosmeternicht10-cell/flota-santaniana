@@ -52,6 +52,7 @@ async function renderCorpResumen() {
       <div><h1><i class="ti ti-clipboard-check"></i> Rendiciones y pagos</h1>
         <p>Lo que rindió cada chofer, por fechas</p></div>
       <div class="cr-cab-acc">
+        ${op ? `<button class="btn btn-success" onclick="lgAbrir()" title="Liquidación conjunta de todos los choferes"><i class="ti ti-cash"></i> Liquidar a todos</button>` : ""}
         <button class="btn btn-pdf" onclick="descargarRendicionesPDF(true)" title="Una hoja con el total de cada chofer"><i class="ti ti-file-type-pdf"></i> PDF resumido</button>
         <button class="btn btn-pdf" onclick="descargarRendicionesPDF(false)" title="Una hoja por chofer con el detalle"><i class="ti ti-file-description"></i> PDF detallado</button>
         ${op || ges ? `<details class="cr-mas"><summary class="btn btn-ghost"><i class="ti ti-tool"></i> Herramientas <i class="ti ti-chevron-down"></i></summary>
@@ -456,4 +457,199 @@ async function crAplicarPropuesta(clave, btn, n, chofer) {
   toast((r && (r.msg || r.error)) || "No se pudo", r && r.ok && !(r.errores || []).length ? "success" : "error");
   if (r && r.errores && r.errores.length) alert("Algunos no se pudieron:\n\n" + r.errores.join("\n"));
   crPropuestas(); cargarRendiciones();
+}
+
+
+// ════════════════════════════════════════════════════════════════════════════
+// LIQUIDACIÓN GENERAL: todos los choferes de una vez
+//
+// Los choferes de corporativos cobran el mismo día, así que la liquidación se
+// hace en conjunto: se eligen las semanas, se revisa a quiénes incluye y se
+// confirma. Cada chofer–semana se registra igual que una liquidación
+// individual (mismo plus, misma forma de revertirla).
+// ════════════════════════════════════════════════════════════════════════════
+const lg = { d: null, sel: new Set(), fuera: new Set(), paso: "elegir", res: null, enviando: false, deshacer: false, revertido: false };
+const lgClave = s => `${s.anio}-${s.semana_iso}`;
+
+function lgFechaCorta(f) { const d = crD(f); return `${d.getDate()} de ${CR_MESES[d.getMonth()]}`; }
+function lgRango(s) {
+  const a = crD(s.desde), b = crD(s.hasta);
+  return a.getMonth() === b.getMonth() ? `${a.getDate()} al ${b.getDate()} de ${CR_MESES[b.getMonth()]}`
+    : `${lgFechaCorta(s.desde)} al ${lgFechaCorta(s.hasta)}`;
+}
+
+async function lgAbrir() {
+  lg.d = null; lg.sel = new Set(); lg.fuera = new Set(); lg.paso = "elegir"; lg.res = null; lg.enviando = false;
+  lg.deshacer = false; lg.revertido = false;
+  document.getElementById("lg-overlay")?.remove();
+  const ov = document.createElement("div");
+  ov.id = "lg-overlay";
+  ov.className = "modal-overlay firma-overlay";
+  ov.innerHTML = `<div class="firma-modal lg-modal" role="dialog" aria-modal="true" aria-labelledby="lg-tit">
+      <div class="firma-head">
+        <div><h2 id="lg-tit"><i class="ti ti-cash"></i> Liquidación general</h2>
+          <p>Pago conjunto de los choferes de corporativos. Seleccione las semanas y verifique los choferes incluidos.</p></div>
+        <button class="firma-x" onclick="lgCerrar()" aria-label="Cerrar"><i class="ti ti-x"></i></button>
+      </div>
+      <div id="lg-cuerpo" class="lg-cuerpo"><div class="dossier-loading"><div class="dossier-spinner"></div></div></div>
+      <div id="lg-pie" class="firma-acciones lg-pie"></div>
+    </div>`;
+  ov.onclick = e => { if (e.target === ov && !lg.enviando) lgCerrar(); };
+  document.body.appendChild(ov);
+  const d = await api("/api/corp/liquidacion_general").catch(() => null);
+  if (!document.getElementById("lg-overlay")) return;
+  if (!d || d.error) {
+    $("#lg-cuerpo").innerHTML = `<div class="empty"><i class="ti ti-alert-circle"></i>${crE((d && d.error) || "No fue posible obtener los pagos pendientes.")}</div>`;
+    $("#lg-pie").innerHTML = `<span style="flex:1"></span><button class="btn btn-ghost" onclick="lgCerrar()">Cerrar</button>`;
+    return;
+  }
+  lg.d = d;
+  // Por defecto, la última semana ya cerrada (de lunes a domingo)
+  const cerradas = d.semanas.filter(s => s.hasta < d.hoy);
+  if (cerradas.length) lg.sel.add(lgClave(cerradas[cerradas.length - 1]));
+  lgPintar();
+}
+
+function lgCerrar() {
+  if (lg.enviando) return;
+  document.getElementById("lg-overlay")?.remove();
+}
+
+// Choferes de las semanas elegidas, sumados
+function lgChoferes() {
+  const por = {};
+  (lg.d?.semanas || []).filter(s => lg.sel.has(lgClave(s))).forEach(s => s.choferes.forEach(c => {
+    const x = por[c.usuario] = por[c.usuario] || { usuario: c.usuario, nombre: c.nombre, servicios: 0, suspendidos: 0, monto_tramos: 0, plus: 0, total: 0, semanas: [] };
+    x.servicios += c.servicios; x.suspendidos += c.suspendidos;
+    x.monto_tramos += c.monto_tramos; x.plus += c.plus; x.total += c.total;
+    x.semanas.push({ anio: s.anio, semana_iso: s.semana_iso });
+  }));
+  return Object.values(por).sort((a, b) => a.nombre.localeCompare(b.nombre));
+}
+
+function lgPintar() {
+  const cuerpo = $("#lg-cuerpo"), pie = $("#lg-pie");
+  if (!cuerpo || !lg.d) return;
+  if (lg.paso === "hecho") return lgPintarResultado();
+  const semanas = lg.d.semanas;
+  if (!semanas.length) {
+    cuerpo.innerHTML = `<div class="lg-vacio"><i class="ti ti-circle-check"></i><b>No hay pagos pendientes</b><span>Todos los servicios registrados se encuentran liquidados.</span></div>`;
+    pie.innerHTML = `<span style="flex:1"></span><button class="btn btn-ghost" onclick="lgCerrar()">Cerrar</button>`;
+    return;
+  }
+  const chs = lgChoferes(), inc = chs.filter(c => !lg.fuera.has(c.usuario));
+  const tot = inc.reduce((a, c) => a + c.total, 0), serv = inc.reduce((a, c) => a + c.servicios, 0);
+  const enCurso = semanas.some(s => lg.sel.has(lgClave(s)) && s.hasta >= lg.d.hoy);
+  const bloqueado = lg.paso === "confirmar";
+  cuerpo.innerHTML = `
+    <div class="lg-sec"><h3>Semanas pendientes</h3>
+      <div class="lg-semanas">${semanas.slice().reverse().map(s => {
+        const k = lgClave(s), on = lg.sel.has(k), curso = s.hasta >= lg.d.hoy;
+        return `<label class="lg-sem ${on ? "on" : ""}">
+          <input type="checkbox" ${on ? "checked" : ""} ${bloqueado ? "disabled" : ""} onchange="lgSemana('${k}', this.checked)">
+          <span class="lg-sem-txt"><b>${lgRango(s)}</b>
+            <small>Semana ${s.semana_iso} · ${s.choferes.length} ${s.choferes.length === 1 ? "chofer" : "choferes"} · ${s.servicios} ${s.servicios === 1 ? "servicio" : "servicios"}</small></span>
+          ${curso ? `<span class="lg-tag">En curso</span>` : ""}
+          <span class="lg-sem-tot">${crGs(s.total)}</span>
+        </label>`;
+      }).join("")}</div>
+      ${enCurso ? `<p class="lg-aviso"><i class="ti ti-info-circle"></i> La semana en curso aún no finalizó: los servicios que se registren después de esta liquidación quedarán pendientes para el próximo pago.</p>` : ""}
+    </div>
+    <div class="lg-sec"><h3>Choferes incluidos${chs.length ? ` <span>${inc.length} de ${chs.length}</span>` : ""}</h3>
+      ${!chs.length ? `<div class="lg-nada">Seleccione al menos una semana.</div>` : `
+      <div class="lg-tabla-caja"><table class="lg-tabla">
+        <thead><tr><th class="lg-ck"><input type="checkbox" aria-label="Incluir a todos" ${inc.length === chs.length ? "checked" : ""} ${bloqueado ? "disabled" : ""} onchange="lgTodos(this.checked)"></th>
+          <th>Chofer</th><th class="num">Servicios</th><th class="num">Tramos</th><th class="num">Plus</th><th class="num">Total</th></tr></thead>
+        <tbody>${chs.map(c => { const on = !lg.fuera.has(c.usuario);
+          return `<tr class="${on ? "" : "lg-fuera"}">
+            <td class="lg-ck"><input type="checkbox" ${on ? "checked" : ""} ${bloqueado ? "disabled" : ""} aria-label="Incluir a ${crE(c.nombre)}" onchange="lgChofer('${crE(c.usuario)}', this.checked)"></td>
+            <td><b>${crE(c.nombre)}</b>${c.semanas.length > 1 ? `<small>${c.semanas.length} semanas</small>` : ""}</td>
+            <td class="num">${c.servicios}${c.suspendidos ? `<small>${c.suspendidos} susp.</small>` : ""}</td>
+            <td class="num">${fmtNum(c.monto_tramos)}</td>
+            <td class="num">${c.plus ? fmtNum(c.plus) : "—"}</td>
+            <td class="num"><b>${fmtNum(c.total)}</b></td></tr>`; }).join("")}</tbody>
+        <tfoot><tr><td></td><th>Total a liquidar</th><td class="num">${serv}</td>
+          <td class="num">${fmtNum(inc.reduce((a, c) => a + c.monto_tramos, 0))}</td>
+          <td class="num">${fmtNum(inc.reduce((a, c) => a + c.plus, 0))}</td>
+          <td class="num"><b>${fmtNum(tot)}</b></td></tr></tfoot>
+      </table></div>`}
+    </div>`;
+  const pdf = inc.length ? `<button class="btn btn-ghost" onclick="lgPdf()" title="Planilla de liquidación de los choferes seleccionados, para la firma"><i class="ti ti-file-type-pdf"></i> Planilla para firmar</button>` : "";
+  pie.innerHTML = bloqueado
+    ? `<div class="lg-confirma"><i class="ti ti-alert-triangle"></i><span>Se registrará el pago de <b>${crGs(tot)}</b> a <b>${inc.length} ${inc.length === 1 ? "chofer" : "choferes"}</b> (${serv} ${serv === 1 ? "servicio" : "servicios"}). Las rendiciones dejarán de figurar como pendientes en el celular de cada chofer.</span></div>
+       <span style="flex:1"></span>
+       <button class="btn btn-ghost" onclick="lg.paso='elegir';lgPintar()" ${lg.enviando ? "disabled" : ""}>Volver</button>
+       <button class="btn btn-success" id="lg-ok" onclick="lgConfirmar()" ${lg.enviando ? "disabled" : ""}><i class="ti ti-check"></i> ${lg.enviando ? "Registrando…" : "Confirmar liquidación"}</button>`
+    : `<div class="lg-resumen"><b>${crGs(tot)}</b><span>${inc.length} ${inc.length === 1 ? "chofer" : "choferes"} · ${serv} ${serv === 1 ? "servicio" : "servicios"}</span></div>
+       <span style="flex:1"></span>${pdf}
+       <button class="btn btn-success" ${inc.length ? "" : "disabled"} onclick="lg.paso='confirmar';lgPintar()"><i class="ti ti-cash"></i> Liquidar ${inc.length ? `a ${inc.length}` : ""}</button>`;
+}
+
+function lgSemana(k, on) { on ? lg.sel.add(k) : lg.sel.delete(k); lgPintar(); }
+function lgChofer(u, on) { on ? lg.fuera.delete(u) : lg.fuera.add(u); lgPintar(); }
+function lgTodos(on) { lgChoferes().forEach(c => on ? lg.fuera.delete(c.usuario) : lg.fuera.add(c.usuario)); lgPintar(); }
+
+function lgPdf() {
+  const sems = lg.d.semanas.filter(s => lg.sel.has(lgClave(s)));
+  const inc = lgChoferes().filter(c => !lg.fuera.has(c.usuario));
+  if (!sems.length || !inc.length) return;
+  const q = new URLSearchParams({
+    desde: sems[0].desde, hasta: sems[sems.length - 1].hasta, pendientes: "1",
+    semanas: sems.map(lgClave).join(","), choferes: inc.map(c => c.usuario).join(","),
+  });
+  window.open(`/api/corp/rendiciones_pdf?${q}`, "_blank");
+}
+
+async function lgConfirmar() {
+  if (lg.enviando) return;
+  const items = lgChoferes().filter(c => !lg.fuera.has(c.usuario))
+    .flatMap(c => c.semanas.map(s => ({ chofer: c.usuario, anio: s.anio, semana_iso: s.semana_iso })));
+  if (!items.length) return;
+  lg.enviando = true; lgPintar();
+  const r = await api("/api/corp/liquidar_lote", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items }),
+  }).catch(() => null);
+  lg.enviando = false;
+  if (!r) { toast("No fue posible registrar la liquidación. Intente nuevamente.", "error"); lgPintar(); return; }
+  lg.res = r; lg.paso = "hecho";
+  lgPintar();
+  if (r.ok) toast(r.msg, "success");
+  cargarRendiciones();
+}
+
+function lgPintarResultado() {
+  const r = lg.res, nom = u => (lgChoferes().find(c => c.usuario === u) || {}).nombre || u;
+  $("#lg-cuerpo").innerHTML = `
+    <div class="lg-vacio ${r.ok ? "" : "mal"}"><i class="ti ${r.ok ? "ti-circle-check" : "ti-alert-circle"}"></i>
+      <b>${r.ok ? "Liquidación registrada" : "No se registró la liquidación"}</b><span>${crE(r.msg)}</span></div>
+    ${r.fallidos && r.fallidos.length ? `<div class="lg-sec"><h3>No liquidados</h3><ul class="lg-fallos">${r.fallidos.map(f =>
+      `<li><b>${crE(nom(f.chofer))}</b>${f.semana_iso ? ` · semana ${f.semana_iso}` : ""}<span>${crE(f.msg)}</span></li>`).join("")}</ul></div>` : ""}
+    `;
+  const pie = $("#lg-pie");
+  if (r.ok && !lg.revertido && lg.deshacer) {
+    pie.innerHTML = `<div class="lg-confirma"><i class="ti ti-arrow-back-up"></i><span>Las ${r.servicios} rendiciones liquidadas volverán a quedar pendientes de pago.</span></div>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost" onclick="lg.deshacer=false;lgPintar()" ${lg.enviando ? "disabled" : ""}>Volver</button>
+      <button class="btn btn-danger" onclick="lgDeshacer()" ${lg.enviando ? "disabled" : ""}><i class="ti ti-arrow-back-up"></i> ${lg.enviando ? "Revirtiendo…" : "Confirmar reversión"}</button>`;
+    return;
+  }
+  pie.innerHTML = `${r.ok && !lg.revertido ? `<button class="btn btn-ghost" onclick="lg.deshacer=true;lgPintar()" title="Por si se confirmó por error"><i class="ti ti-arrow-back-up"></i> Deshacer esta liquidación</button>` : ""}
+    <span style="flex:1"></span><button class="btn btn-primary" onclick="lgCerrar()">Cerrar</button>`;
+}
+
+async function lgDeshacer() {
+  if (lg.enviando || !lg.res) return;
+  lg.enviando = true; lgPintar();
+  const r = await api("/api/corp/revertir_lote", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: lg.res.hechos }),
+  }).catch(() => null);
+  lg.enviando = false;
+  if (!r || !r.ok) { toast((r && r.msg) || "No fue posible revertir la liquidación.", "error"); lgPintar(); return; }
+  toast(r.msg, "success");
+  // Se vuelve a la selección con los datos actualizados
+  lg.revertido = false; lg.deshacer = false; lg.res = null; lg.paso = "elegir";
+  const d = await api("/api/corp/liquidacion_general").catch(() => null);
+  if (d && !d.error) lg.d = d;
+  lgPintar();
+  cargarRendiciones();
 }
