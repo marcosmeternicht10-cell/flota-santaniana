@@ -2410,7 +2410,6 @@ async function renderTrafico() {
     </div>
     <div class="section tr-raiz" id="tr-raiz"><div class="dossier-loading"></div></div>
     <div id="tr-listas" hidden></div>`;
-  trPrepararCapturaImagen().catch(() => {});
   tr.asignar = null;
   trCerrarSug();
   const primera = !tr.fecha;
@@ -2987,26 +2986,87 @@ function trFila(s, lado, cambiada, k = 0) {
     </div>`;
 }
 
-// Captura una sola fila de Tráfico. Se carga al entrar en la sección para que
-// el primer clic ya tenga disponible la librería y conserve el permiso de copia.
-let _trHtml2Canvas = null;
-function trPrepararCapturaImagen() {
-  if (typeof window.html2canvas === "function") return Promise.resolve(window.html2canvas);
-  if (_trHtml2Canvas) return _trHtml2Canvas;
-  _trHtml2Canvas = new Promise((resolve, reject) => {
-    const script = document.createElement("script");
-    script.src = "https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js";
-    script.async = true;
-    script.onload = () => typeof window.html2canvas === "function"
-      ? resolve(window.html2canvas)
-      : reject(new Error("No se pudo iniciar la captura"));
-    script.onerror = () => {
-      _trHtml2Canvas = null;
-      reject(new Error("No se pudo cargar la herramienta de captura"));
-    };
-    document.head.appendChild(script);
-  });
-  return _trHtml2Canvas;
+// Un horario suelto como imagen para WhatsApp. Se dibuja directamente en un
+// canvas, no se captura la pantalla: la captura (html2canvas) encimaba los
+// números del coche y cortaba los campos.
+async function trDibujarHorario(h) {
+  const DISP = '"Barlow Semi Condensed", "Inter", system-ui, sans-serif';
+  const F = {
+    cab: `700 17px ${DISP}`, hora: `700 46px ${DISP}`, nota: `600 16px ${DISP}`,
+    coche: `700 27px ${DISP}`, def: `700 17px ${DISP}`, tramo: `700 30px ${DISP}`, trip: `600 22px ${DISP}`,
+  };
+  // Sin esto, la primera copia podría salir con otra letra
+  if (document.fonts?.load) {
+    await Promise.all(Object.values(F).map(f => document.fonts.load(f, "0Á").catch(() => {})));
+  }
+  const canvas = document.createElement("canvas");
+  let ctx = canvas.getContext("2d");
+  const ancho = (txt, fuente) => { ctx.font = fuente; return ctx.measureText(txt).width; };
+  // Hora y coche van dígito por dígito, todos con el mismo ancho y con aire:
+  // escritos de corrido, la letra junta los 1 (21610 se leía encimado).
+  const celdas = (txt, fuente, aire) => {
+    ctx.font = fuente;
+    const dig = Math.max(...[..."0123456789"].map(d => ctx.measureText(d).width));
+    return [...txt].map(c => (/\d/.test(c) ? dig : ctx.measureText(c).width) + aire);
+  };
+  const anchoNum = (txt, fuente, aire) => celdas(txt, fuente, aire).reduce((a, b) => a + b, 0);
+
+  const AIRE_H = 0, AIRE_C = 1;
+  const AZUL = "#1D344E", ROJO = "#DC2641", M = 26, CAB = 46, SEP = 26;
+  const trips = h.trips.length ? h.trips : ["TRIPULACIÓN A DEFINIR"];
+  const coche = h.coche || "A DEFINIR";
+  const fCoche = h.coche ? F.coche : F.def;
+  const izq = Math.max(124, anchoNum(h.hora || "--:--", F.hora, AIRE_H), anchoNum(coche, fCoche, h.coche ? AIRE_C : 0) + 32, ancho(h.nota, F.nota));
+  const der = Math.max(ancho(h.tramo, F.tramo), ...trips.map(t => ancho(t, F.trip)));
+  const cab = ancho(h.fecha, F.cab) + ancho(h.sentido, F.cab) + 40;
+  const W = Math.ceil(Math.max(440, M * 2 + izq + SEP * 2 + der, M * 2 + cab));
+  const extra = h.nota ? 22 : 0;
+  const cuerpo = Math.max(136 + extra, 54 + 32 * trips.length + 24);
+  const H = CAB + cuerpo;
+
+  const E = 3;                       // triple resolución: nítido al ampliar
+  canvas.width = W * E;
+  canvas.height = H * E;
+  ctx = canvas.getContext("2d");
+  ctx.scale(E, E);
+  ctx.textBaseline = "middle";
+  const texto = (txt, x, y, fuente, color, alinear = "left") => {
+    ctx.font = fuente; ctx.fillStyle = color; ctx.textAlign = alinear;
+    ctx.fillText(txt, x, y);
+  };
+  const numeros = (txt, centro, y, fuente, color, aire) => {
+    const c = celdas(txt, fuente, aire);
+    let x = centro - c.reduce((a, b) => a + b, 0) / 2;
+    [...txt].forEach((ch, i) => { texto(ch, x + c[i] / 2, y, fuente, color, "center"); x += c[i]; });
+  };
+
+  ctx.fillStyle = ROJO; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = AZUL; ctx.fillRect(0, 0, W, CAB - 4);
+  ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, CAB - 4, W, 4);
+  texto(h.fecha, M, (CAB - 4) / 2 + 1, F.cab, "#FFFFFF");
+  texto(h.sentido, W - M, (CAB - 4) / 2 + 1, F.cab, "#FFFFFF", "right");
+
+  // Izquierda: hora y coche
+  const cx = M + izq / 2;
+  let y = CAB + (cuerpo - (104 + extra)) / 2;
+  if (h.nota) { texto(h.nota, cx, y + 9, F.nota, "#FFFFFF", "center"); y += 22; }
+  numeros(h.hora || "--:--", cx, y + 25, F.hora, "#FFFFFF", AIRE_H);
+  y += 62;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(M, y, izq, 42, 9); else ctx.rect(M, y, izq, 42);
+  ctx.fillStyle = h.coche ? AZUL : "#FFF6E0"; ctx.fill();
+  if (!h.coche) { ctx.strokeStyle = "#E0A030"; ctx.lineWidth = 1.5; ctx.stroke(); }
+  if (h.coche) numeros(coche, cx, y + 22, fCoche, "#FFFFFF", AIRE_C);
+  else texto(coche, cx, y + 22, fCoche, "#8A5600", "center");
+
+  // Derecha: tramo y tripulación
+  const xs = M + izq + SEP;
+  ctx.fillStyle = "rgba(255,255,255,.45)"; ctx.fillRect(xs, CAB + 20, 1.5, cuerpo - 40);
+  const x = xs + SEP;
+  y = CAB + (cuerpo - (44 + 32 * trips.length)) / 2;
+  texto(h.tramo, x, y + 18, F.tramo, "#FFFFFF");
+  trips.forEach((t, i) => texto(t, x, y + 60 + 32 * i, F.trip, h.trips.length ? "#FFFFFF" : "#FFF0CC"));
+  return canvas;
 }
 
 async function trCopiarImagenFila(btn) {
@@ -3016,36 +3076,24 @@ async function trCopiarImagenFila(btn) {
     toast("Este navegador no permite copiar imágenes al portapapeles.", "error");
     return;
   }
+  const valor = campo => (fila.querySelector(`[data-campo="${campo}"]`)?.value || "").trim().toUpperCase();
   const anterior = btn.innerHTML;
   btn.disabled = true;
   btn.innerHTML = '<i class="ti ti-loader-2"></i>';
   try {
-    const capturar = await trPrepararCapturaImagen();
-    const id = fila.dataset.id, lado = fila.dataset.lado;
-    const fondo = getComputedStyle(fila.closest(".tr-corr") || fila).backgroundColor;
-    const canvas = await capturar(fila, {
-      backgroundColor: fondo,
-      scale: 2,
-      logging: false,
-      useCORS: true,
-      onclone: documento => {
-        const copia = [...documento.querySelectorAll(".tr-fila")]
-          .find(x => x.dataset.id === id && x.dataset.lado === lado);
-        if (!copia) return;
-        // Oculta los botones de edición en la imagen, sin alterar el ancho del horario.
-        const acciones = copia.querySelector(".tr-acc-fila");
-        if (acciones) acciones.style.visibility = "hidden";
-        // Asegura que la imagen use los valores que están visibles en los campos.
-        copia.querySelectorAll("input").forEach(input => input.setAttribute("value", input.value));
-      },
+    const canvas = await trDibujarHorario({
+      fecha: trLargo(tr.fecha),
+      sentido: (fila.dataset.lado === "regreso" ? "REGRESO" : "IDA") + (fila.classList.contains("refuerzo") ? " · REFUERZO" : ""),
+      hora: trHora(valor("hora")), nota: valor("nota"), tramo: valor("destino"), coche: valor("coche"),
+      trips: [valor("trip1"), valor("trip2")].filter(Boolean),
     });
     const imagen = await new Promise(resolve => canvas.toBlob(resolve, "image/png"));
     if (!imagen) throw new Error("No se pudo generar el PNG");
     await navigator.clipboard.write([new ClipboardItem({ "image/png": imagen })]);
-    toast("Horario copiado como imagen. Ya podés pegarlo en WhatsApp.", "success");
+    toast("Horario copiado como imagen. Ya se puede pegar en WhatsApp.", "success");
   } catch (error) {
     const mensaje = error?.name === "NotAllowedError"
-      ? "El navegador bloqueó el portapapeles. Permití copiar desde este sitio y probá otra vez."
+      ? "El navegador bloqueó el portapapeles. Permita copiar desde este sitio e intente nuevamente."
       : "No se pudo copiar el horario como imagen.";
     toast(mensaje, "error");
   } finally {
