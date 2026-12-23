@@ -282,7 +282,7 @@ function rksPintar() {
 }
 
 // PDF con lo que hizo el chofer en el período: el total a pagarle, cómo se
-// compone, cada servicio y lugar para firmar (el de Rendiciones y pagos)
+// compone, cada servicio y un recuadro de observación (el de Rendiciones y pagos)
 function rksPdf(u, desde, hasta, pend) {
   const q = new URLSearchParams({ chofer: u, desde, hasta, ...(pend ? { pendientes: "1" } : {}) });
   window.open(`/api/corp/rendiciones_pdf?${q}`, "_blank");

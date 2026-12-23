@@ -5098,13 +5098,14 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
 
     Cada chofer ocupa UNA SOLA hoja: arriba lo que hay que pagarle bien
     grande, después el detalle de los servicios que lo justifican, y al pie un
-    espacio para firmar. Al final, una hoja resumen con el total de todos.
+    recuadro de observación que se completa a mano. Al final, una hoja resumen
+    con el total de todos.
 
     Para que la hoja no se parta, el diseño se ajusta a la cantidad de
     servicios: con pocos sale con el formato amplio; si no entra, pasa a un
     formato compacto; y con muchos (un mes entero, por ejemplo) el detalle se
     reparte en dos columnas. Como último recurso se reduce la escala lo justo
-    para que la firma quede en la misma hoja.
+    para que la observación quede en la misma hoja.
     """
     from reportlab.lib.pagesizes import A4, landscape
     from reportlab.lib import colors
@@ -5333,21 +5334,17 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
                     f"- {r.get('fecha_servicio','')} · {r.get('cliente','')} "
                     f"({r.get('tramo','')}): {r.get('observacion','')}", st_susp))
 
-        # ── Firma ──
-        el.append(Spacer(1, 14 if amplio else 6))
-        firma = [["", ""],
-                 ["Firma del chofer", "Firma de Recursos Humanos"]]
-        tf = Table(firma, colWidths=[130*mm, 130*mm],
-                   rowHeights=[16*mm if amplio else 12*mm, 6*mm])
-        tf.setStyle(TableStyle([
-            ("LINEABOVE", (0, 1), (0, 1), 0.6, colors.HexColor("#999999")),
-            ("LINEABOVE", (1, 1), (1, 1), 0.6, colors.HexColor("#999999")),
-            ("ALIGN", (0, 1), (-1, 1), "CENTER"),
-            ("FONTSIZE", (0, 1), (-1, 1), 8),
-            ("TEXTCOLOR", (0, 1), (-1, 1), GRIS),
-            ("TOPPADDING", (0, 1), (-1, 1), 3),
+        # ── Observación: recuadro en blanco que se completa a mano ──
+        el.append(Spacer(1, 8 if amplio else 3))
+        el.append(Paragraph("Observación", secc))
+        renglones = 3 if amplio else 2
+        to = Table([[""]] * renglones, colWidths=[ancho_util],
+                   rowHeights=[8*mm if amplio else 6.5*mm] * renglones)
+        to.setStyle(TableStyle([
+            ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#999999")),
+            ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#DDDDDD")),
         ]))
-        el.append(tf)
+        el.append(to)
         return el
 
     for ci, nom in enumerate(choferes):
@@ -5375,7 +5372,7 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
         if periodo:
             elems.append(Paragraph(periodo, st_per))
         elems.append(Spacer(1, 6))
-        gdata = [["Chofer", "Servicios", "Tramos Gs.", "Plus Gs.", "Total Gs.", "Firma"]]
+        gdata = [["Chofer", "Servicios", "Tramos Gs.", "Plus Gs.", "Total Gs.", "Observación"]]
         for nom in choferes:
             l = liq_idx.get(nom, {})
             gdata.append([nom, str(l.get("servicios", 0)), gs(l.get("monto_tramos", 0)),
