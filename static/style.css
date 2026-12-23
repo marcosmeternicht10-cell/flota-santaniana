@@ -9024,3 +9024,15 @@ select.form-input[size] option { padding: 7px 10px; border-radius: 6px; }
 .resp-op span { flex: 1; display: flex; flex-direction: column; gap: 2px; }
 .resp-op small { font-size: 12px; color: var(--muted); }
 .resp-op input[type=date] { height: 36px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--border); font: inherit; }
+
+/* ── PDF de Rendiciones y pagos: observación por chofer ── */
+.crpdf-lista { display: flex; flex-direction: column; gap: 8px; }
+.crpdf-fila { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); align-items: center; gap: 12px; }
+.crpdf-nom { display: flex; flex-direction: column; min-width: 0; }
+.crpdf-nom b { font-size: 13.5px; color: var(--text); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.crpdf-nom small { font-size: 11.5px; color: var(--muted); }
+.crpdf-in { width: 100%; }
+.crpdf-vaciar { margin-right: auto; }
+@media (max-width: 560px) {
+  .crpdf-fila { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+}

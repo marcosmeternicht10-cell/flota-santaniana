@@ -4193,29 +4193,43 @@ def api_corp_historial_pdf():
                      download_name="historial_pagos.pdf")
 
 
-@bp_corp.route("/api/corp/rendiciones_pdf", methods=["GET"])
+@bp_corp.route("/api/corp/rendiciones_pdf", methods=["GET", "POST"])
 def api_corp_rendiciones_pdf():
     """PDF de la liquidación. Con ?resumen=1 sale la versión corta: una sola
-    hoja con el total de cada chofer, en orden alfabético."""
+    hoja con el total de cada chofer, en orden alfabético.
+
+    Acepta también POST, para las observaciones que se escriben antes de
+    generarlo (campo obs: JSON {usuario: texto}); por GET no entrarían si son
+    muchas. No modifica nada: las observaciones solo se imprimen."""
     if _rol_efectivo() not in ("admin", "auditor", "operador_corp"):
         return jsonify({"error": "Sin permiso"}), 403
     from flask import send_file
     import io
-    chofer = request.args.get("chofer") or None
-    desde = request.args.get("desde") or None
-    hasta = request.args.get("hasta") or None
-    cliente = request.args.get("cliente") or None
-    resumen = request.args.get("resumen") in ("1", "true", "si")
+    import json
+    a = request.values                      # sirve igual por GET y por POST
+    chofer = a.get("chofer") or None
+    desde = a.get("desde") or None
+    hasta = a.get("hasta") or None
+    cliente = a.get("cliente") or None
+    resumen = a.get("resumen") in ("1", "true", "si")
+    obs = {}
+    try:
+        for u, t in (json.loads(a.get("obs") or "{}") or {}).items():
+            t = " ".join(str(t or "").split())[:300]
+            if t:
+                obs[str(u).strip().lower()] = t
+    except (ValueError, AttributeError):
+        obs = {}
     rends = obtener_rendiciones(chofer, desde, hasta, cliente)
-    if request.args.get("pendientes") in ("1", "true", "si"):      # solo lo que falta pagarle
+    if a.get("pendientes") in ("1", "true", "si"):      # solo lo que falta pagarle
         rends = [r for r in rends if not r.get("liquidado")]
     # Liquidación general: solo los choferes y las semanas seleccionados
-    if request.args.get("choferes"):
-        sel = {u.strip().lower() for u in request.args["choferes"].split(",") if u.strip()}
+    if a.get("choferes"):
+        sel = {u.strip().lower() for u in a["choferes"].split(",") if u.strip()}
         rends = [r for r in rends if (r.get("chofer_usuario") or "").lower() in sel]
-    if request.args.get("semanas"):
+    if a.get("semanas"):
         sems = set()
-        for x in request.args["semanas"].split(","):
+        for x in a["semanas"].split(","):
             try:
                 a, w = x.split("-")
                 sems.add((int(a), int(w)))
@@ -4224,10 +4238,10 @@ def api_corp_rendiciones_pdf():
         rends = [r for r in rends if _semana_de(r.get("fecha_servicio")) in sems]
     nombre = rends[0]["chofer_nombre"] if rends else (chofer or "Todos")
     if resumen:
-        pdf_bytes = generar_pdf_resumen_liquidacion(rends, desde, hasta)
+        pdf_bytes = generar_pdf_resumen_liquidacion(rends, desde, hasta, obs)
         archivo = "liquidacion_resumen.pdf"
     else:
-        pdf_bytes = generar_pdf_rendiciones(rends, nombre, desde, hasta)
+        pdf_bytes = generar_pdf_rendiciones(rends, nombre, desde, hasta, obs)
         archivo = f"servicios_{(chofer or 'todos')}_{desde or ''}_{hasta or ''}.pdf".replace("__", "_")
     return send_file(io.BytesIO(pdf_bytes), mimetype="application/pdf",
                      as_attachment=False, download_name=archivo)
@@ -4938,11 +4952,16 @@ def generar_pdf_historial(pagos, desde, hasta, modo="servicio"):
     return buf.getvalue()
 
 
-def generar_pdf_resumen_liquidacion(rends, desde, hasta):
+def generar_pdf_resumen_liquidacion(rends, desde, hasta, obs=None):
     """Versión corta de la liquidación: UNA hoja con el total de cada chofer,
     en orden alfabético. Es lo que Recursos Humanos necesita para saber cuánto
     pagarle a cada uno, sin el detalle de los servicios.
+
+    La última columna es la observación: sale con lo que se escribió antes de
+    generarlo (obs: {usuario: texto}) o en blanco, para completarla a mano.
     """
+    from xml.sax.saxutils import escape
+    obs = obs or {}
     from reportlab.lib.pagesizes import A4
     from reportlab.lib import colors
     from reportlab.lib.units import mm
@@ -4985,7 +5004,10 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
     # Orden alfabético por nombre de chofer
     liq.sort(key=lambda l: (l.get("chofer_nombre") or "").upper())
 
-    data = [["#", "Chofer", "Serv.", "Tramos Gs.", "Plus Gs.", "TOTAL Gs.", "Firma"]]
+    def obs_de(l):
+        return obs.get((l.get("chofer_usuario") or "").strip().lower(), "")
+
+    data = [["#", "Chofer", "Serv.", "Tramos Gs.", "Plus Gs.", "TOTAL Gs.", "Observación"]]
     total_general = 0
     for i, l in enumerate(liq, start=1):
         total_general += l.get("total", 0)
@@ -4996,7 +5018,7 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
             gs(l.get("monto_tramos", 0)),
             gs(l.get("plus", 0)) if l.get("tiene_plus") else "—",
             gs(l.get("total", 0)),
-            "",
+            obs_de(l),
         ])
     data.append(["", "TOTAL A LIQUIDAR", "", "", "", gs(total_general), ""])
 
@@ -5019,11 +5041,11 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
                 while t and stringWidth(t + "…", "Helvetica", letra) > w:
                     t = t[:-1]
                 return t.rstrip() + "…"
-            d = [["#", "Chofer", "Serv.", "TOTAL Gs.", "Firma"]]
+            d = [["#", "Chofer", "Serv.", "TOTAL Gs.", "Observación"]]
             for i in range(desde_i, hasta_i):
                 l = liq[i]
-                d.append([str(i + 1), cortar(l.get("chofer_nombre", ""), 38*mm - 5), str(l.get("servicios", 0)),
-                          gs(l.get("total", 0)), ""])
+                d.append([str(i + 1), cortar(l.get("chofer_nombre", ""), 31*mm - 7), str(l.get("servicios", 0)),
+                          gs(l.get("total", 0)), cortar(obs_de(l), 26*mm - 7)])
             return d
         por_fila = (alto_util - 30) / (mitad + 1)
         pad = max(0.4, min(4, (por_fila - 9) / 2))
@@ -5040,8 +5062,9 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
             ("GRID", (0, 0), (-1, -1), 0.3, colors.HexColor("#DDDDDD")),
             ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, SUAVE]),
             ("TOPPADDING", (0, 0), (-1, -1), pad), ("BOTTOMPADDING", (0, 0), (-1, -1), pad),
+            ("LEFTPADDING", (0, 0), (-1, -1), 3), ("RIGHTPADDING", (0, 0), (-1, -1), 3),
         ])
-        anchos = [7*mm, 38*mm, 9*mm, 20*mm, 15*mm]
+        anchos = [6*mm, 31*mm, 9*mm, 18*mm, 26*mm]
         ti, td = Table(izq, colWidths=anchos), Table(der, colWidths=anchos)
         ti.setStyle(estilo2)
         td.setStyle(estilo2)
@@ -5057,14 +5080,17 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
         elems.append(tot)
     else:
         from reportlab.pdfbase.pdfmetrics import stringWidth
+        st_obs = ParagraphStyle("ob", parent=S["Normal"], fontSize=letra, leading=letra * 1.15)
         for fila in data[1:-1]:
             t_ = str(fila[1] or "")
-            if stringWidth(t_, "Helvetica", letra) > 58*mm - 5:
-                while t_ and stringWidth(t_ + "…", "Helvetica", letra) > 58*mm - 5:
+            if stringWidth(t_, "Helvetica", letra) > 52*mm - 5:
+                while t_ and stringWidth(t_ + "…", "Helvetica", letra) > 52*mm - 5:
                     t_ = t_[:-1]
                 fila[1] = t_.rstrip() + "…"
+            if fila[6]:                      # la observación escrita, en renglones
+                fila[6] = Paragraph(escape(fila[6]), st_obs)
         t = Table(data, repeatRows=1,
-                  colWidths=[9*mm, 58*mm, 13*mm, 26*mm, 24*mm, 28*mm, 24*mm])
+                  colWidths=[9*mm, 52*mm, 11*mm, 23*mm, 21*mm, 25*mm, 41*mm])
         t.setStyle(TableStyle([
             ("BACKGROUND", (0, 0), (-1, 0), AZUL),
             ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
@@ -5074,6 +5100,7 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
             ("ALIGN", (0, 0), (0, -1), "CENTER"),
             ("ALIGN", (2, 0), (5, -1), "RIGHT"),
             ("FONTNAME", (5, 1), (5, -1), "Helvetica-Bold"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#DDDDDD")),
             ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, SUAVE]),
             ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#EAF1F8")),
@@ -5093,13 +5120,14 @@ def generar_pdf_resumen_liquidacion(rends, desde, hasta):
     return buf.getvalue()
 
 
-def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
+def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta, obs=None):
     """Planilla de liquidación para Recursos Humanos, SEPARADA POR CHOFER.
 
     Cada chofer ocupa UNA SOLA hoja: arriba lo que hay que pagarle bien
     grande, después el detalle de los servicios que lo justifican, y al pie un
-    recuadro de observación que se completa a mano. Al final, una hoja resumen
-    con el total de todos.
+    recuadro de observación: sale con lo que se escribió antes de generarlo
+    (obs: {usuario: texto}) o en blanco, para completarlo a mano. Al final, una
+    hoja resumen con el total de todos.
 
     Para que la hoja no se parta, el diseño se ajusta a la cantidad de
     servicios: con pocos sale con el formato amplio; si no entra, pasa a un
@@ -5115,6 +5143,8 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
     from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
     from reportlab.pdfbase.pdfmetrics import stringWidth
     import io
+    from xml.sax.saxutils import escape
+    obs = obs or {}
 
     buf = io.BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(A4),
@@ -5162,10 +5192,15 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
         doc.build(elems)
         return buf.getvalue()
 
-    por_chofer = {}
+    por_chofer, usuario_de = {}, {}
     for r in rends:
         nom = r.get("chofer_nombre") or r.get("chofer_usuario") or "—"
         por_chofer.setdefault(nom, []).append(r)
+        usuario_de.setdefault(nom, (r.get("chofer_usuario") or "").strip().lower())
+    st_obs = ParagraphStyle("ob", parent=S["Normal"], fontSize=9, leading=12)
+
+    def obs_de(nom):
+        return obs.get(usuario_de.get(nom, ""), "")
     liq_idx = {l["chofer_nombre"]: l for l in liquidacion_por_chofer(rends)}
     choferes = sorted(por_chofer.keys())
     total_general = 0
@@ -5338,8 +5373,14 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
         el.append(Spacer(1, 8 if amplio else 3))
         el.append(Paragraph("Observación", secc))
         renglones = 3 if amplio else 2
-        to = Table([[""]] * renglones, colWidths=[ancho_util],
-                   rowHeights=[8*mm if amplio else 6.5*mm] * renglones)
+        alto = 8*mm if amplio else 6.5*mm
+        texto = obs_de(nom)
+        if texto:                # lo escrito arriba; queda un renglón libre a mano
+            to = Table([[Paragraph(escape(texto), st_obs)], [""]], colWidths=[ancho_util],
+                       rowHeights=[None, alto])
+        else:
+            to = Table([[""]] * renglones, colWidths=[ancho_util],
+                       rowHeights=[alto] * renglones)
         to.setStyle(TableStyle([
             ("BOX", (0, 0), (-1, -1), 0.6, colors.HexColor("#999999")),
             ("LINEBELOW", (0, 0), (-1, -2), 0.4, colors.HexColor("#DDDDDD")),
@@ -5377,7 +5418,8 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
             l = liq_idx.get(nom, {})
             gdata.append([nom, str(l.get("servicios", 0)), gs(l.get("monto_tramos", 0)),
                           gs(l.get("plus", 0)) if l.get("tiene_plus") else "—",
-                          gs(l.get("total", 0)), ""])
+                          gs(l.get("total", 0)),
+                          Paragraph(escape(obs_de(nom)), st_obs) if obs_de(nom) else ""])
         gdata.append(["TOTAL A LIQUIDAR", "", "", "", gs(total_general), ""])
         gt = Table(gdata, repeatRows=1,
                    colWidths=[72*mm, 26*mm, 34*mm, 30*mm, 36*mm, 60*mm])
@@ -5387,6 +5429,7 @@ def generar_pdf_rendiciones(rends, nombre_chofer, desde, hasta):
             ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
             ("FONTSIZE", (0, 0), (-1, -1), 9),
             ("ALIGN", (1, 0), (4, -1), "RIGHT"),
+            ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
             ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#DDDDDD")),
             ("ROWBACKGROUNDS", (0, 1), (-1, -2), [colors.white, SUAVE]),
             ("BACKGROUND", (0, -1), (-1, -1), colors.HexColor("#EAF1F8")),

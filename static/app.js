@@ -12906,18 +12906,6 @@ async function darDeAltaChoferes(btn) {
   }
 }
 
-function descargarRendicionesPDF(resumido) {
-  const params = new URLSearchParams();
-  if (resumido) params.set("resumen", "1");
-  const chofer = $("#corp-chofer").value;
-  const desde = $("#corp-desde").value;
-  const hasta = $("#corp-hasta").value;
-  if (chofer) params.set("chofer", chofer);
-  if (desde) params.set("desde", desde);
-  if (hasta) params.set("hasta", hasta);
-  window.open(`/api/corp/rendiciones_pdf?${params.toString()}`, "_blank");
-}
-
 // ─── Liquidación de semanas: le hacés firmar y marcás como pagado ───
 async function abrirLiquidacion(usuario, nombre) {
   const semanas = await api(`/api/corp/semanas_liquidables?chofer=${encodeURIComponent(usuario)}`);

@@ -630,6 +630,7 @@ def proteger_rutas():
     if session.get("rol") == "auditor" and request.method in ("POST", "PUT", "PATCH", "DELETE"):
         permitidos_auditor = (p == "/api/logout" or p.startswith("/api/combustible")
                               or p == "/api/sistema/error_pantalla"   # avisar un error, no modifica datos
+                              or p == "/api/corp/rendiciones_pdf"     # PDF con observaciones: solo las imprime
                               # salvo que se le haya habilitado corregir el km
                               or (re.fullmatch(r"/api/ots/\d+/(km|conductor)", p) is not None and _puede_editar_km_sesion()))
         if not permitidos_auditor:

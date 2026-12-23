@@ -53,8 +53,8 @@ async function renderCorpResumen() {
         <p>Lo que rindió cada chofer, por fechas</p></div>
       <div class="cr-cab-acc">
         ${op ? `<button class="btn btn-success" onclick="lgAbrir()" title="Liquidación conjunta de todos los choferes"><i class="ti ti-cash"></i> Liquidar a todos</button>` : ""}
-        <button class="btn btn-pdf" onclick="descargarRendicionesPDF(true)" title="Una hoja con el total de cada chofer"><i class="ti ti-file-type-pdf"></i> PDF resumido</button>
-        <button class="btn btn-pdf" onclick="descargarRendicionesPDF(false)" title="Una hoja por chofer con el detalle"><i class="ti ti-file-description"></i> PDF detallado</button>
+        <button class="btn btn-pdf" onclick="crPdfAbrir(true)" title="Una hoja con el total de cada chofer"><i class="ti ti-file-type-pdf"></i> PDF resumido</button>
+        <button class="btn btn-pdf" onclick="crPdfAbrir(false)" title="Una hoja por chofer con el detalle"><i class="ti ti-file-description"></i> PDF detallado</button>
         ${op || ges ? `<details class="cr-mas"><summary class="btn btn-ghost"><i class="ti ti-tool"></i> Herramientas <i class="ti ti-chevron-down"></i></summary>
           <div class="cr-mas-menu">
             ${op ? `<button onclick="crCerrarMas();abrirSospechosas()"><i class="ti ti-shield-search"></i><span>Revisar cargas<small>Lo que llama la atención</small></span></button>
@@ -652,4 +652,102 @@ async function lgDeshacer() {
   if (d && !d.error) lg.d = d;
   lgPintar();
   cargarRendiciones();
+}
+
+// ── PDF resumido y detallado, con observación por chofer ──────────────────
+// Antes de generar el PDF se puede escribir una observación para cada chofer;
+// la que quede vacía sale en blanco, para completarla a mano. Se recuerdan en
+// este navegador por período, por si hay que volver a generarlo.
+const CR_OBS_CLAVE = "corp_obs_pdf";
+function crObsLeer() {
+  try { return JSON.parse(localStorage.getItem(CR_OBS_CLAVE) || "{}") || {}; } catch { return {}; }
+}
+function crObsGuardar(periodo, obs) {
+  try {
+    const todo = crObsLeer();
+    delete todo[periodo];
+    if (Object.keys(obs).length) todo[periodo] = obs;
+    const claves = Object.keys(todo);                       // se guardan los últimos 30 períodos
+    while (claves.length > 30) delete todo[claves.shift()];
+    localStorage.setItem(CR_OBS_CLAVE, JSON.stringify(todo));
+  } catch { /* sin almacenamiento no se recuerdan, pero el PDF sale igual */ }
+}
+
+function crPdfAbrir(resumido) {
+  const desde = $("#corp-desde")?.value || cr.desde, hasta = $("#corp-hasta")?.value || cr.hasta;
+  const chofer = $("#corp-chofer")?.value || "";
+  cr.pdf = { resumido, desde, hasta, chofer };
+  const liq = ((cr.d && cr.d.liquidacion) || [])
+    .filter(l => !chofer || (l.chofer_usuario || "").toLowerCase() === chofer.toLowerCase())
+    .slice().sort((a, b) => (a.chofer_nombre || "").localeCompare(b.chofer_nombre || "", "es"));
+  if (!liq.length) { crPdfGenerar({}); return; }           // sin choferes no hay nada que anotar
+  const previas = crObsLeer()[`${desde}|${hasta}`] || {};
+  rvModal({
+    titulo: resumido ? "PDF resumido" : "PDF detallado", icono: resumido ? "file-type-pdf" : "file-description",
+    ancho: 660, clase: "crpdf-modal",
+    sub: `Observaciones del ${crTextoPeriodo(desde, hasta)}. Las que queden vacías salen en blanco, para completarlas a mano.`,
+    cuerpo: `<div class="crpdf-lista">${liq.map((l, i) => {
+      const u = (l.chofer_usuario || "").toLowerCase();
+      return `<label class="crpdf-fila">
+          <span class="crpdf-nom"><b>${crE(l.chofer_nombre)}</b><small>${crGs(l.total)}</small></span>
+          <input class="rv-sel crpdf-in" data-u="${crE(u)}" maxlength="300" value="${crE(previas[u] || "")}"
+                 placeholder="Sin observación" onkeydown="crPdfTecla(event, this)" ${i === 0 ? "autofocus" : ""}>
+        </label>`;
+    }).join("")}</div>`,
+    pie: `<button class="btn btn-ghost crpdf-vaciar" onclick="crPdfVaciar()"><i class="ti ti-eraser"></i> Vaciar</button>
+      <button class="btn btn-ghost" onclick="this.closest('.modal-overlay').remove()">Cancelar</button>
+      <button class="btn btn-primary" onclick="crPdfConfirmar(this)"><i class="ti ti-file-download"></i> Generar PDF</button>`,
+  });
+}
+
+// Enter pasa al chofer siguiente; en el último, genera el PDF
+function crPdfTecla(e, inp) {
+  if (e.key !== "Enter") return;
+  e.preventDefault();
+  const todos = [...document.querySelectorAll(".crpdf-in")];
+  const sig = todos[todos.indexOf(inp) + 1];
+  if (sig) sig.focus();
+  else crPdfConfirmar(inp);
+}
+
+function crPdfVaciar() {
+  document.querySelectorAll(".crpdf-in").forEach(i => { i.value = ""; });
+  document.querySelector(".crpdf-in")?.focus();
+}
+
+function crPdfConfirmar(el) {
+  const obs = {};
+  document.querySelectorAll(".crpdf-in").forEach(i => {
+    const t = i.value.trim();
+    if (t) obs[i.dataset.u] = t;
+  });
+  crObsGuardar(`${cr.pdf.desde}|${cr.pdf.hasta}`, obs);
+  el.closest(".modal-overlay")?.remove();
+  crPdfGenerar(obs);
+}
+
+// Sin observaciones, el mismo enlace de siempre. Con observaciones se mandan
+// por POST: en la dirección no entrarían si son muchas.
+function crPdfGenerar(obs) {
+  const { resumido, desde, hasta, chofer } = cr.pdf;
+  const campos = {};
+  if (resumido) campos.resumen = "1";
+  if (chofer) campos.chofer = chofer;
+  if (desde) campos.desde = desde;
+  if (hasta) campos.hasta = hasta;
+  if (!Object.keys(obs).length) {
+    window.open(`/api/corp/rendiciones_pdf?${new URLSearchParams(campos)}`, "_blank");
+    return;
+  }
+  campos.obs = JSON.stringify(obs);
+  const f = document.createElement("form");
+  f.method = "post"; f.action = "/api/corp/rendiciones_pdf"; f.target = "_blank"; f.style.display = "none";
+  Object.entries(campos).forEach(([k, v]) => {
+    const i = document.createElement("input");
+    i.type = "hidden"; i.name = k; i.value = v;
+    f.appendChild(i);
+  });
+  document.body.appendChild(f);
+  f.submit();
+  f.remove();
 }
