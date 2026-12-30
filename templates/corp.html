@@ -263,6 +263,7 @@
         <div class="campo">
           <label>Fecha del servicio</label>
           <input type="date" id="f-fecha">
+          <div id="aviso-fecha"></div>
         </div>
 
         <div class="campo">
@@ -426,13 +427,59 @@
     }
 
     // Cargar clientes al inicio
+    // ─── La fecha del formulario y el cambio de día ─────────────────────
+    // La fecha se pone sola al abrir la página. Si el chofer deja la app
+    // abierta en el celular de un día para el otro, al volver seguía con la
+    // fecha de ayer y el sistema le decía que el tramo ya estaba marcado
+    // (caso del 30/12/2026). Ahora, al volver a la app en un día nuevo, la
+    // fecha pasa a la de hoy. Entre las 0 y las 5 no se cambia sola, porque
+    // a esa hora suelen cargarse los servicios de la noche anterior: solo se
+    // avisa que la fecha no es la de hoy.
+    const DIAS_SEM = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+    let DIA_PAGINA = hoyLocal();
+    function fechaTxt(iso){
+      if(!iso) return "";
+      const d = new Date(iso + "T12:00:00"), hoy = new Date(hoyLocal() + "T12:00:00");
+      const dif = Math.round((hoy - d) / 86400000);
+      const rel = dif === 0 ? " (hoy)" : dif === 1 ? " (ayer)" : dif === -1 ? " (mañana)" : "";
+      return `${DIAS_SEM[d.getDay()]} ${String(d.getDate()).padStart(2,"0")}/${String(d.getMonth()+1).padStart(2,"0")}${rel}`;
+    }
+    function avisoFecha(){
+      const c = $("aviso-fecha"), f = $("f-fecha").value;
+      if(!c) return;
+      c.innerHTML = f && f !== hoyLocal()
+        ? `<div class="aviso parcial" style="margin-top:8px"><i class="ti ti-calendar-exclamation"></i><span>La fecha elegida es <b>${fechaTxt(f)}</b>, no la de hoy.<br>
+            <button type="button" class="aviso-btn" onclick="fechaHoy()"><i class="ti ti-calendar"></i> Usar la fecha de hoy</button></span></div>`
+        : "";
+    }
+    function fechaHoy(){
+      $("f-fecha").value = hoyLocal();
+      $("f-fecha").onchange();
+    }
+    function revisarDia(){
+      const hoy = hoyLocal();
+      if(hoy === DIA_PAGINA){ avisoFecha(); return; }
+      if(new Date().getHours() < 5){ avisoFecha(); return; }
+      DIA_PAGINA = hoy;
+      if($("f-fecha").value !== hoy){
+        $("f-fecha").value = hoy;
+        if($("f-fecha").onchange) $("f-fecha").onchange();
+        toast(`La fecha se actualizó a hoy, ${fechaTxt(hoy).replace(" (hoy)", "")}`, "ok");
+      }
+      if($("cb-fecha").value && $("cb-fecha").value !== hoy) $("cb-fecha").value = hoy;
+    }
+    document.addEventListener("visibilitychange", () => { if(!document.hidden) revisarDia(); });
+    window.addEventListener("pageshow", revisarDia);
+    window.addEventListener("focus", revisarDia);
+
     async function init(){
       $("f-fecha").value = hoyLocal();
+      DIA_PAGINA = hoyLocal();
       const r = await fetch("/api/corp/config");
       const cfg = await r.json();
       CLIENTES_TRAMOS = cfg.clientes_tramos;
       EMBLEMAS = cfg.emblemas || [];
-      $("f-fecha").onchange = () => { traerOcupados(); chequearDisponibilidad(); };
+      $("f-fecha").onchange = () => { avisoFecha(); traerOcupados(); chequearDisponibilidad(); };
       $("cb-litros").addEventListener("input", chequearLitros);
       const sel = $("f-cliente");
       Object.keys(CLIENTES_TRAMOS).forEach(c => {
@@ -613,10 +660,14 @@
         const mitades = new Set(d.tomados.map(t => t.estado));
         if(completo || (mitades.has("entrante") && mitades.has("saliente"))){
           const soloYo = d.tomados.every(t => t.yo);
+          const otroDia = fecha !== hoyLocal();
+          const btnHoy = otroDia ? `<button type="button" class="aviso-btn" onclick="fechaHoy()"><i class="ti ti-calendar"></i> Es el de hoy: usar la fecha de hoy</button>` : "";
           cont.innerHTML = `<div class="aviso tomado"><i class="ti ti-lock"></i><span>
-            ${soloYo ? "Este tramo <b>ya lo marcaste vos</b> ese día." : "Este tramo ya está marcado:"}
+            ${soloYo ? `El servicio de este tramo del <b>${fechaTxt(fecha)}</b> ya está registrado:` : `Este tramo del <b>${fechaTxt(fecha)}</b> ya está marcado:`}
             ${d.tomados.map(ficha).join("")}
-            ${soloYo ? "No se puede marcar dos veces." : "Si el servicio lo hiciste vos, avisá a la oficina para que lo corrija. Revisá también que la fecha sea la del servicio."}
+            ${soloYo ? `Figura en «Mis cargas»; no es necesario marcarlo de nuevo.${otroDia ? " Si el servicio es de hoy, corresponde cambiar la fecha." : ""}`
+                     : "Si el servicio lo hiciste vos, avisá a la oficina para que lo corrija. Revisá también que la fecha sea la del servicio."}
+            ${btnHoy}
           </span></div>`;
           habilitarEstados(["completado","entrante","saliente"]);
           return;
