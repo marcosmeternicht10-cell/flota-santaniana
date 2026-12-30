@@ -1120,6 +1120,14 @@ def _mitades(estado):
     return set()
 
 
+def _hora_mitad(tramo, mitad):
+    """A qué hora es la mitad marcada (en minutos): el entrante, a la hora de
+    entrada; el saliente, a la de salida. 'ADMIN. TACUMBU (6:00 A 16:00 HS.)'
+    tiene la entrada a las 6:00 y la salida a las 16:00. None si no se sabe."""
+    vs = viajes_servicio(tramo, "", mitad)
+    return round(vs[0][1] * 60) if vs else None
+
+
 # Clientes donde un chofer SÍ puede marcar dos completos del mismo horario
 # (pedido de Marcos, 06/12/2026: en BALL pasa).
 CLIENTES_DOBLE_COMPLETO = {"BALL"}
@@ -1165,7 +1173,12 @@ def completo_mismo_horario(chofer_usuario, fecha, tramo, estado, excluir_id=None
             continue                      # el mismo tramo lo controla tramo_ocupado
         if inicio_servicio(r["tramo"]) != ini:
             continue
-        choca = mias & _mitades(r["estado"])
+        # Empezar a la misma hora no alcanza: cada mitad choca solo si es a la
+        # misma hora. BALL Tramo 4 (6:00 a 18:00) completo y el saliente de
+        # LASCA Tacumbú (6:00 a 16:00) no chocan: una salida es a las 18:00 y
+        # la otra a las 16:00 (caso del 29/12/2026).
+        choca = {m for m in mias & _mitades(r["estado"])
+                 if _hora_mitad(tramo, m) == _hora_mitad(r["tramo"], m)}
         if not choca:
             continue
         if (_estado_norm(estado) == "completado" and _estado_norm(r["estado"]) == "completado"
